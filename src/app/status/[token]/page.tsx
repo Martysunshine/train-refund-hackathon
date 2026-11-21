@@ -1,0 +1,59 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ClaimStatus } from "@/components/pipeline/ClaimStatus";
+import { ContentPage } from "@/components/site/ContentPage";
+import { pipeline } from "@/lib/copy/de";
+import { getClaimView, resolveStatusToken } from "@/lib/pipeline/claims";
+import { withDb } from "@/lib/pipeline/db";
+import { pipelineConfig } from "@/lib/pipeline/service";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Antragsstatus",
+  robots: { index: false, follow: false },
+  referrer: "no-referrer",
+};
+
+export default async function StatusPage({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params;
+  const config = pipelineConfig();
+  if (!config) {
+    return (
+      <ContentPage>
+        <h1>{pipeline.disabledTitle}</h1>
+        <p>{pipeline.disabledBody}</p>
+      </ContentPage>
+    );
+  }
+
+  const loaded = await withDb(config.databaseUrl, async (db) => {
+    const resolved = await resolveStatusToken(db, token, new Date());
+    if (!resolved.ok) return { error: resolved.error } as const;
+    const view = await getClaimView(db, resolved.claimId);
+    return view ? ({ view } as const) : ({ error: "not_found" } as const);
+  });
+
+  if ("error" in loaded) {
+    return (
+      <ContentPage>
+        <h1>{pipeline.status.invalidTitle}</h1>
+        <p>{pipeline.status.invalidBody[loaded.error ?? "not_found"]}</p>
+        <p>
+          <Link href="/">{pipeline.backToCalculator}</Link>
+        </p>
+      </ContentPage>
+    );
+  }
+
+  return (
+    <ContentPage>
+      {loaded.view.synthetic ? (
+        <p className="demo-banner" role="note">
+          {pipeline.demoBanner}
+        </p>
+      ) : null}
+      <h1>{pipeline.status.title}</h1>
+      <ClaimStatus token={token} initial={loaded.view} />
+    </ContentPage>
+  );
+}
