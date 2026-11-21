@@ -12,6 +12,23 @@ export interface ServerEnv {
   ANALYTICS_ENABLED?: string;
   SITE_ENV?: string;
   SITE_URL?: string;
+  // Claims service (we file on the passenger's behalf)
+  AGENT_INTAKE?: string;
+  LIVE_SUBMISSION?: string;
+  DATA_ENCRYPTION_KEY?: string;
+  FEE_BPS?: string;
+  ANTHROPIC_API_KEY?: string;
+  RESEND_API_KEY?: string;
+  RESEND_WEBHOOK_SECRET?: string;
+  EMAIL_FROM?: string;
+  INBOUND_DOMAIN?: string;
+  SANDBOX_EMAIL?: string;
+  DB_CLAIMS_EMAIL?: string;
+  PAYOUT_IBAN?: string;
+  PAYOUT_BIC?: string;
+  PAYOUT_ACCOUNT_HOLDER?: string;
+  ADMIN_PASSWORD?: string;
+  SESSION_SECRET?: string;
 }
 
 const KEYS: (keyof ServerEnv)[] = [
@@ -23,6 +40,22 @@ const KEYS: (keyof ServerEnv)[] = [
   "ANALYTICS_ENABLED",
   "SITE_ENV",
   "SITE_URL",
+  "AGENT_INTAKE",
+  "LIVE_SUBMISSION",
+  "DATA_ENCRYPTION_KEY",
+  "FEE_BPS",
+  "ANTHROPIC_API_KEY",
+  "RESEND_API_KEY",
+  "RESEND_WEBHOOK_SECRET",
+  "EMAIL_FROM",
+  "INBOUND_DOMAIN",
+  "SANDBOX_EMAIL",
+  "DB_CLAIMS_EMAIL",
+  "PAYOUT_IBAN",
+  "PAYOUT_BIC",
+  "PAYOUT_ACCOUNT_HOLDER",
+  "ADMIN_PASSWORD",
+  "SESSION_SECRET",
 ];
 
 export function readEnv(): ServerEnv {
@@ -45,6 +78,14 @@ export interface Features {
   analytics: boolean;
   /** Production site: allow indexing. Staging and local stay out of search results. */
   indexable: boolean;
+  /** Claims service: passengers mandate us to file with DB (needs database and encryption key). */
+  agentIntake: boolean;
+  /** Claim emails really go to DB. Off: everything is redirected to SANDBOX_EMAIL or only stored. */
+  liveSubmission: boolean;
+  /** Ticket and reply reading with Claude. */
+  aiReading: boolean;
+  /** Real email sending through Resend. */
+  emailSending: boolean;
 }
 
 export function getFeatures(env: ServerEnv = readEnv()): Features {
@@ -55,17 +96,37 @@ export function getFeatures(env: ServerEnv = readEnv()): Features {
     submissionEnabled: env.SUBMISSION_ENABLED !== "false",
     analytics: hasDb && env.ANALYTICS_ENABLED === "true",
     indexable: env.SITE_ENV === "production",
+    agentIntake: hasDb && Boolean(env.DATA_ENCRYPTION_KEY) && env.AGENT_INTAKE !== "false",
+    liveSubmission: env.LIVE_SUBMISSION === "true",
+    aiReading: Boolean(env.ANTHROPIC_API_KEY),
+    emailSending: Boolean(env.RESEND_API_KEY),
   };
 }
 
-/** Feature flags safe to pass to client components. */
-export type ClientFeatures = Pick<Features, "delayLookup" | "demoPipeline" | "analytics">;
+/** Commission in basis points (2000 = 20 %). */
+export function feeBps(env: ServerEnv = readEnv()): number {
+  const value = Number(env.FEE_BPS ?? 2000);
+  return Number.isInteger(value) && value >= 0 && value <= 5000 ? value : 2000;
+}
 
-export function clientFeatures(features: Features = getFeatures()): ClientFeatures {
+/** Feature flags safe to pass to client components. */
+export interface ClientFeatures {
+  delayLookup: boolean;
+  demoPipeline: boolean;
+  analytics: boolean;
+  agentIntake: boolean;
+  aiReading: boolean;
+  feeBps: number;
+}
+
+export function clientFeatures(features: Features = getFeatures(), env: ServerEnv = readEnv()): ClientFeatures {
   return {
     delayLookup: features.delayLookup,
     demoPipeline: features.demoPipeline && features.submissionEnabled,
     analytics: features.analytics,
+    agentIntake: features.agentIntake && features.submissionEnabled,
+    aiReading: features.aiReading,
+    feeBps: feeBps(env),
   };
 }
 

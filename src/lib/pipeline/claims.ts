@@ -10,6 +10,7 @@ import {
   fingerprintSource,
   PAYLOAD_VERSION,
 } from "./demo";
+import type { AgentPayload } from "@/lib/claims/types";
 import { pipelineLog } from "./log";
 import type { ClaimState } from "./states";
 
@@ -160,8 +161,21 @@ export interface ClaimEventView {
   at: string;
 }
 
+export interface SettlementView {
+  decidedCents: number | null;
+  receivedCents: number | null;
+  feeCents: number | null;
+  payoutCents: number | null;
+  paidOutAt: string | null;
+}
+
 export interface ClaimStatusView {
   state: ClaimState;
+  /** "demo" (synthetic) or "agent" (claims service). */
+  kind: "demo" | "agent";
+  reference: string | null;
+  feeBps: number | null;
+  settlement: SettlementView | null;
   synthetic: boolean;
   provider: string;
   externalRef: string | null;
@@ -169,7 +183,7 @@ export interface ClaimStatusView {
   linkExpiresAt: string;
   canCancel: boolean;
   events: ClaimEventView[];
-  payload: DemoPayload;
+  payload: DemoPayload | AgentPayload;
 }
 
 export type TokenLookup = { ok: true; claimId: string } | { ok: false; error: "not_found" | "expired" | "revoked" };
@@ -198,9 +212,12 @@ export async function getClaimView(db: Queryable, claimId: string): Promise<Clai
     external_ref: string | null;
     created_at: Date | string;
     status_token_expires_at: Date | string;
-    payload: DemoPayload | string;
+    payload: DemoPayload | AgentPayload | string;
+    kind: "demo" | "agent";
+    reference: string | null;
+    fee_bps: number | null;
   }>(
-    `SELECT state, is_synthetic, provider, external_ref, created_at, status_token_expires_at, payload
+    `SELECT state, is_synthetic, provider, external_ref, created_at, status_token_expires_at, payload, kind, reference, fee_bps
      FROM claims WHERE id = $1`,
     [claimId],
   );
@@ -210,8 +227,32 @@ export async function getClaimView(db: Queryable, claimId: string): Promise<Clai
     "SELECT to_state, code, at FROM claim_events WHERE claim_id = $1 ORDER BY id",
     [claimId],
   );
+  let settlement: SettlementView | null = null;
+  if (row.kind === "agent") {
+    const s = (
+      await db.query<{
+        decided_cents: number | null;
+        received_cents: number | null;
+        fee_cents: number | null;
+        payout_cents: number | null;
+        paid_out_at: Date | string | null;
+      }>("SELECT decided_cents, received_cents, fee_cents, payout_cents, paid_out_at FROM settlements WHERE claim_id = $1", [claimId])
+    ).rows[0];
+    const n = (v: number | null | undefined) => (v === null || v === undefined ? null : Number(v));
+    settlement = {
+      decidedCents: n(s?.decided_cents),
+      receivedCents: n(s?.received_cents),
+      feeCents: n(s?.fee_cents),
+      payoutCents: n(s?.payout_cents),
+      paidOutAt: s?.paid_out_at ? iso(s.paid_out_at) : null,
+    };
+  }
   return {
     state: row.state,
+    kind: row.kind,
+    reference: row.reference,
+    feeBps: row.fee_bps === null ? null : Number(row.fee_bps),
+    settlement,
     synthetic: row.is_synthetic,
     provider: row.provider,
     externalRef: row.external_ref,
@@ -219,7 +260,7 @@ export async function getClaimView(db: Queryable, claimId: string): Promise<Clai
     linkExpiresAt: iso(row.status_token_expires_at),
     canCancel: row.state === "queued",
     events: events.rows.map((e) => ({ to: e.to_state, code: e.code, at: iso(e.at) })),
-    payload: typeof row.payload === "string" ? (JSON.parse(row.payload) as DemoPayload) : row.payload,
+    payload: typeof row.payload === "string" ? (JSON.parse(row.payload) as DemoPayload | AgentPayload) : row.payload,
   };
 }
 
