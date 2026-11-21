@@ -1,5 +1,6 @@
 import { createClaudeAgent } from "@/lib/agent/claude";
-import { readEnv } from "@/lib/config/env";
+import { SAMPLE_EXTRACTION } from "@/lib/agent/fake";
+import { demoReaderOn, readEnv } from "@/lib/config/env";
 import { createRateLimiter, isSameOrigin, json, withinIpLimit } from "@/lib/http/guards";
 import { MAX_TICKET_BYTES, sniffTicketType } from "@/lib/ticket/file";
 
@@ -14,8 +15,10 @@ const allow = createRateLimiter(8, 10 * 60_000);
  */
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return json({ error: "forbidden" }, 403);
-  const apiKey = readEnv().ANTHROPIC_API_KEY;
-  if (!apiKey) return json({ error: "unavailable" }, 503);
+  const env = readEnv();
+  const apiKey = env.ANTHROPIC_API_KEY;
+  const demo = demoReaderOn(env);
+  if (!apiKey && !demo) return json({ error: "unavailable" }, 503);
   if (!withinIpLimit(allow, request)) return json({ error: "rate_limited" }, 429);
 
   let file: File | null = null;
@@ -32,8 +35,11 @@ export async function POST(request: Request) {
   const mediaType = sniffTicketType(bytes);
   if (!mediaType) return json({ error: "type" }, 415);
 
+  // Local testing only: sample data, the picture is not read. The response says so.
+  if (demo) return json({ extraction: SAMPLE_EXTRACTION, demo: true });
+
   try {
-    const extraction = await createClaudeAgent(apiKey).extractTicket({ bytes, mediaType });
+    const extraction = await createClaudeAgent(apiKey!).extractTicket({ bytes, mediaType });
     return json({ extraction });
   } catch {
     console.info(JSON.stringify({ event: "ticket_read_failed" }));

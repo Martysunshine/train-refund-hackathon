@@ -31,6 +31,7 @@ if (production) {
   if (env.EMAIL_LIVE !== "true") problems.push("EMAIL_LIVE is not 'true': passengers would not receive their claim email");
   if (env.SANDBOX_EMAIL) warnings.push("SANDBOX_EMAIL is set; it has no effect while EMAIL_LIVE=true");
   if (!env.ANTHROPIC_API_KEY) problems.push("ANTHROPIC_API_KEY is missing: the ticket photo button would be hidden");
+  if (env.TICKET_READER) problems.push("TICKET_READER is for local testing only: remove it from the public site");
   if (env.ANALYTICS_ENABLED !== "true") warnings.push("ANALYTICS_ENABLED is not 'true': visits are not counted");
 } else {
   warnings.push("SITE_ENV is not 'production': this deployment stays out of search results (noindex). Set it only on the public domain.");

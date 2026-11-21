@@ -16,6 +16,8 @@ export interface ServerEnv {
   BT_SCHLUESSEL?: string;
   /** Reads ticket photos with Claude. Without it, only the by-hand path is offered. */
   ANTHROPIC_API_KEY?: string;
+  /** "demo": local testing only. Uploads return fixed sample data instead of reading the picture. */
+  TICKET_READER?: string;
   /** Sends the claim email through Resend. */
   RESEND_API_KEY?: string;
   EMAIL_FROM?: string;
@@ -31,6 +33,7 @@ const KEYS: (keyof ServerEnv)[] = [
   "ANALYTICS_ENABLED",
   "BT_SCHLUESSEL",
   "ANTHROPIC_API_KEY",
+  "TICKET_READER",
   "RESEND_API_KEY",
   "EMAIL_FROM",
   "EMAIL_LIVE",
@@ -63,13 +66,21 @@ export interface Features {
   emailLive: boolean;
 }
 
+/**
+ * The demo reader returns sample data for any upload, so people can try the upload on a machine
+ * without an Anthropic key. It is ignored on the public site (SITE_ENV=production), and a real key wins.
+ */
+export function demoReaderOn(env: ServerEnv = readEnv()): boolean {
+  return env.TICKET_READER === "demo" && env.SITE_ENV !== "production" && !env.ANTHROPIC_API_KEY;
+}
+
 export function getFeatures(env: ServerEnv = readEnv()): Features {
   const hasDb = Boolean(env.DATABASE_URL);
   return {
     delayLookup: Boolean(env.BT_SCHLUESSEL),
     analytics: hasDb && env.ANALYTICS_ENABLED === "true",
     indexable: env.SITE_ENV === "production",
-    photoReading: Boolean(env.ANTHROPIC_API_KEY),
+    photoReading: Boolean(env.ANTHROPIC_API_KEY) || demoReaderOn(env),
     claimEmail: hasDb,
     emailSending: Boolean(env.RESEND_API_KEY),
     emailLive: env.EMAIL_LIVE === "true",

@@ -64,6 +64,8 @@ export function ClaimFlow({ features }: { features: ClientFeatures }) {
   const [email, setEmail] = useState("");
   const [today] = useState(() => berlinToday());
   const [quickProgress, setQuickProgress] = useState({ band: false, sent: false });
+  /** The last reading came from the local demo reader, not from the picture. */
+  const [demoRead, setDemoRead] = useState(false);
   const request = useRef(0);
   const visitCounted = useRef(false);
   const top = useRef<HTMLDivElement>(null);
@@ -93,8 +95,13 @@ export function ClaimFlow({ features }: { features: ClientFeatures }) {
       const timer = setTimeout(() => controller.abort(), READ_TIMEOUT_MS);
       const response = await fetch("/api/ticket/read", { method: "POST", body, signal: controller.signal });
       clearTimeout(timer);
-      const data = (await response.json().catch(() => ({}))) as { extraction?: TicketExtraction; error?: unknown };
+      const data = (await response.json().catch(() => ({}))) as {
+        extraction?: TicketExtraction;
+        error?: unknown;
+        demo?: boolean;
+      };
       if (id !== request.current) return;
+      setDemoRead(Boolean(data.demo));
       if (!response.ok || !data.extraction) {
         track("photo_failed");
         show({ kind: "form", notice: { kind: "error", code: photoError(response.status, data.error) } });
@@ -117,8 +124,16 @@ export function ClaimFlow({ features }: { features: ClientFeatures }) {
 
   function restart() {
     request.current += 1;
+    setDemoRead(false);
     show({ kind: "form" });
   }
+
+  const demoNotice =
+    demoRead && (stage.kind === "quick" || (stage.kind === "form" && stage.initial)) ? (
+      <p className="notice notice--warning" role="status" data-testid="demo-notice">
+        {t.photo.demoNotice}
+      </p>
+    ) : null;
 
   const photoSteps = (current: number, resultAnswered: boolean, submitting = false) =>
     stepsView({
@@ -179,6 +194,7 @@ export function ClaimFlow({ features }: { features: ClientFeatures }) {
 
       {stage.kind === "quick" ? (
         <>
+          {demoNotice}
           <JourneyTrack sticky view={photoSteps(quickProgress.sent ? 2 : 1, quickProgress.band)} />
           <QuickResult
             reading={stage.reading}
@@ -196,6 +212,7 @@ export function ClaimFlow({ features }: { features: ClientFeatures }) {
 
       {stage.kind === "form" ? (
         <>
+          {demoNotice}
           {notice}
           {features.photoReading ? <UploadBox onFile={handlePhoto} /> : null}
           <CalculatorForm

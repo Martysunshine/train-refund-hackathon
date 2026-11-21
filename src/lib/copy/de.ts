@@ -530,6 +530,8 @@ export const photo = {
     future_date: "Das Reisedatum liegt in der Zukunft.",
   } satisfies Record<ReadIssue, string>,
   retry: "Anderes Foto wählen",
+  demoNotice:
+    "Testmodus: Das sind Beispieldaten. Dein Bild wurde nicht gelesen, weil auf diesem Rechner kein Anthropic-Schlüssel eingerichtet ist.",
 };
 
 export const quick = {

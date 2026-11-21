@@ -561,6 +561,8 @@ export const photo = {
     future_date: "The travel date is in the future.",
   } satisfies Record<ReadIssue, string>,
   retry: "Choose another photo",
+  demoNotice:
+    "Test mode: this is sample data. Your picture was not read, because no Anthropic key is set up on this machine.",
 };
 
 export const quick = {
