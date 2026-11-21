@@ -11,15 +11,16 @@ export const journey = {
     journey: "Preis & Verspätung",
     context: "Angaben",
     result: "Ergebnis",
-    file: "Antrag bei der DB",
+    file: "Antrag stellen",
     officialRoute: "Offizieller Weg",
   },
   pipeline: {
-    reviewed: "Geprüft",
+    authorised: "Beauftragt",
     transmitting: "In Übermittlung",
     submitted: "Eingereicht",
     decided: "Entschieden",
-    paid: "Ausgezahlt",
+    paymentReceived: "Zahlung erhalten",
+    paidOut: "Ausgezahlt",
   },
   /** Read by screen readers after each station name. */
   state: {
@@ -38,5 +39,7 @@ export const journey = {
     failed: "Übermittlung fehlgeschlagen",
     rejected: "Antrag abgelehnt",
     cancelled: "Antrag zurückgezogen",
+    reviewing: "Wir prüfen deinen Antrag",
+    payingOut: "Wir überweisen deinen Anteil",
   },
 };

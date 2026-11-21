@@ -1,14 +1,15 @@
 /**
  * Pure view models for the journey line. No React, no DOM: unit-tested in derive.test.ts.
  *
- * The line reports what is on screen and never predicts. The train reaches "Ergebnis" only
- * while a result is shown, and the filing station never gets a check mark, because opening
- * a link is not a filing.
+ * The line reports what is on screen and never predicts. Inside a form section the train
+ * advances with every answer, but it reaches the next station only when the section is
+ * complete, reaches "Ergebnis" only while a result is shown, and the filing station never
+ * gets a check mark, because opening a link is not a filing.
  */
 import { journey as germanJourney } from "@/lib/copy/de-journey";
+import type { ClaimFacts, EvaluationResult, FieldError, FieldName } from "@/lib/rules/types";
 
 export type JourneyCopy = typeof germanJourney;
-import type { ClaimFacts, EvaluationResult, FieldError, FieldName } from "@/lib/rules/types";
 
 export type StationState = "done" | "current" | "upcoming" | "skipped";
 
@@ -31,11 +32,23 @@ export interface JourneyView {
   /** Accessible name of the line. */
   label: string;
   stations: JourneyStation[];
-  /** Index of the station the train stands at. */
+  /** Index of the current station (aria-current, step counter). */
   position: number;
+  /**
+   * Where the train stands, measured in stations: `position` plus how far the passenger has
+   * come toward the next station (0 up to, never including, 1). Defaults to `position`.
+   */
+  progress?: number;
   status: JourneyStatus;
   /** Short visible note shown next to the line. */
   note?: string;
+}
+
+/** Train position in stations, clamped to the line. */
+export function trainProgress(view: JourneyView): number {
+  const last = Math.max(view.stations.length - 1, 0);
+  const value = view.progress ?? view.position;
+  return Math.min(Math.max(value, 0), last);
 }
 
 /* ------------------------------------------------------------------ */
@@ -88,21 +101,36 @@ function answered(value: string | number | undefined): boolean {
   return typeof value === "number" || value.trim() !== "";
 }
 
-function sectionComplete(section: number, facts: ClaimFacts, visible: SectionVisibility): boolean {
+/**
+ * Required questions of a section as the form currently shows them, answered or not.
+ * The optional "extraordinary circumstances" question never holds the train back.
+ */
+function sectionAnswers(section: number, facts: ClaimFacts, visible: SectionVisibility): boolean[] {
   switch (section) {
     case CASE:
-      return answered(facts.ticketType) && answered(facts.outcome);
+      return [answered(facts.ticketType), answered(facts.outcome)];
     case JOURNEY:
-      return answered(facts.fare) && answered(facts.journeyDate) && answered(facts.arrivalDelayMinutes);
-    case CONTEXT: {
-      if (!answered(facts.ticketValid) || !answered(facts.alreadyFiled)) return false;
-      if (!visible.context) return true;
-      if (!answered(facts.disclosedBeforePurchase) || !answered(facts.fareReimbursement)) return false;
-      return !visible.sameTicket || answered(facts.sameTicket);
-    }
+      return [answered(facts.fare), answered(facts.journeyDate), answered(facts.arrivalDelayMinutes)];
+    case CONTEXT:
+      return [
+        answered(facts.ticketValid),
+        answered(facts.alreadyFiled),
+        ...(visible.context ? [answered(facts.disclosedBeforePurchase), answered(facts.fareReimbursement)] : []),
+        ...(visible.sameTicket ? [answered(facts.sameTicket)] : []),
+      ];
     default:
-      return false;
+      return [];
   }
+}
+
+/**
+ * Share of the way toward the next station: answered / (questions + 1). It never reaches 1,
+ * so the train arrives at the next station only once the section is complete, and after the
+ * last section it waits just short of "Ergebnis" until the passenger calculates.
+ */
+function sectionFraction(answers: boolean[]): number {
+  const done = answers.filter(Boolean).length;
+  return done / (answers.length + 1);
 }
 
 /** What the last station means for a result, or null when no further step applies. */
@@ -134,8 +162,8 @@ function stations(states: StationState[], finalLabel: string, copy: JourneyCopy)
 }
 
 /** Stations before `position` are done, the one at `position` is current, the rest upcoming. */
-function linear(position: number): StationState[] {
-  return [0, 1, 2, 3, 4].map((i) => (i < position ? "done" : i === position ? "current" : "upcoming"));
+function linear(position: number, count = 5): StationState[] {
+  return Array.from({ length: count }, (_, i) => (i < position ? "done" : i === position ? "current" : "upcoming"));
 }
 
 export function deriveJourney(input: CalculatorProgressInput, copy: JourneyCopy = germanJourney): JourneyView {
@@ -151,7 +179,13 @@ export function deriveJourney(input: CalculatorProgressInput, copy: JourneyCopy 
         : [];
   if (fieldErrors.length > 0) {
     const position = Math.min(...fieldErrors.map((e) => SECTION_OF_FIELD[e.field]));
-    return { ...base, stations: stations(linear(position), copy.calculator.file, copy), position, status: "active" };
+    return {
+      ...base,
+      stations: stations(linear(position), copy.calculator.file, copy),
+      position,
+      progress: position,
+      status: "active",
+    };
   }
 
   if (result && result.kind === "needs_information") {
@@ -161,6 +195,7 @@ export function deriveJourney(input: CalculatorProgressInput, copy: JourneyCopy 
       ...base,
       stations: stations(linear(CASE), copy.calculator.file, copy),
       position: CASE,
+      progress: CASE,
       status: waiting ? "waiting" : "active",
       ...(waiting ? { note: copy.notes.ongoing } : {}),
     };
@@ -178,42 +213,136 @@ export function deriveJourney(input: CalculatorProgressInput, copy: JourneyCopy 
       opened ? "done" : "current",
       finalLabel === null ? "skipped" : opened ? "current" : "upcoming",
     ];
+    const position = opened ? FILE : RESULT;
     return {
       ...base,
       stations: stations(states, finalLabel ?? copy.calculator.file, copy),
-      position: opened ? FILE : RESULT,
+      position,
+      progress: position,
       status: stale ? "waiting" : "active",
       ...(stale ? { note: copy.notes.stale } : {}),
     };
   }
 
-  // Filling in: the first section with an unanswered question. All answered: ready to calculate.
+  // Filling in: the first section with an unanswered question, plus how much of it is answered.
   const sections = visible.journey ? [CASE, JOURNEY, CONTEXT] : [CASE];
-  const firstOpen = sections.find((s) => !sectionComplete(s, facts, visible));
-  const position = firstOpen ?? (visible.journey ? CONTEXT : CASE);
-  return { ...base, stations: stations(linear(position), copy.calculator.file, copy), position, status: "active" };
+  const open = sections.find((s) => sectionAnswers(s, facts, visible).includes(false));
+  // Everything answered: the train waits just before "Ergebnis" for the passenger to calculate.
+  const position = open ?? (visible.journey ? CONTEXT : CASE);
+  const progress = position + sectionFraction(sectionAnswers(position, facts, visible));
+  return {
+    ...base,
+    stations: stations(linear(position), copy.calculator.file, copy),
+    position,
+    progress,
+    status: "active",
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Multi-step forms (claim intake)                                     */
+/* ------------------------------------------------------------------ */
+
+export interface FormStep {
+  id: string;
+  label: string;
+  /** One entry per required question on this step, true once answered. Optional fields stay out. */
+  answers: readonly boolean[];
+}
+
+export interface StepsInput {
+  /** Accessible name of the line. */
+  label: string;
+  steps: readonly FormStep[];
+  /** Index of the step on screen. */
+  current: number;
+  /**
+   * Station reached after the last step is sent, e.g. "Beauftragt" for the claim intake, the
+   * first station of the status page, so both lines read as one journey.
+   */
+  goal?: { id: string; label: string };
+  /** The final submit request is running: the train creeps toward the goal. */
+  submitting?: boolean;
+  /** Short visible note, e.g. "Antrag wird übermittelt". */
+  note?: string;
+}
+
+/**
+ * Journey line for a wizard. Steps before `current` are done, the train advances within the
+ * current step with every required answer (same rule as the calculator: answered / (n + 1)),
+ * and it reaches the next station only when the passenger moves on to it.
+ */
+export function stepsView(input: StepsInput): JourneyView {
+  const { steps, goal, submitting = false } = input;
+  const all = goal ? [...steps, { ...goal, answers: [] as readonly boolean[] }] : [...steps];
+  const lastStep = Math.max(steps.length - 1, 0);
+  const current = Math.min(Math.max(input.current, 0), lastStep);
+  const stations: JourneyStation[] = all.map((s, i) => ({
+    id: s.id,
+    label: s.label,
+    state: i < current ? "done" : i === current ? "current" : "upcoming",
+  }));
+  // Without a goal there is no station after the last step to move toward.
+  const hasNext = current < all.length - 1;
+  const fraction = hasNext ? sectionFraction([...(steps[current]?.answers ?? [])]) : 0;
+  return {
+    label: input.label,
+    stations,
+    position: current,
+    progress: current + fraction,
+    status: submitting && hasNext ? "transit" : "active",
+    ...(input.note ? { note: input.note } : {}),
+  };
 }
 
 /* ------------------------------------------------------------------ */
 /* Submission pipeline                                                 */
 /* ------------------------------------------------------------------ */
 
-/** Claim states from trainrefund_reference.md, section 3. */
+/**
+ * Claim states (trainrefund_reference.md, section 3, plus the agent flow):
+ * received → queued → sending → submitted → approved → paid → paid_out, with
+ * needs_review branching off received, submitted or approved.
+ */
 export type PipelineState =
+  | "received"
   | "reviewed"
   | "queued"
   | "sending"
   | "submitted"
   | "approved"
   | "paid"
+  | "paid_out"
+  | "needs_review"
   | "needs_reconciliation"
   | "failed"
   | "rejected"
   | "cancelled";
 
-const PIPELINE_IDS = ["reviewed", "transmitting", "submitted", "decided", "paid"] as const;
+const PIPELINE_IDS = ["authorised", "transmitting", "submitted", "decided", "paymentReceived", "paidOut"] as const;
 
-function pipelineStations(copy: JourneyCopy, position: number, after: "upcoming" | "skipped" = "upcoming", allDone = false) {
+/** Station index of each state on the line (needs_review uses the state it branched from). */
+const PIPELINE_POSITION: Record<Exclude<PipelineState, "needs_review">, number> = {
+  received: 0,
+  reviewed: 0,
+  queued: 1,
+  sending: 1,
+  needs_reconciliation: 1,
+  failed: 1,
+  cancelled: 1,
+  submitted: 2,
+  approved: 3,
+  rejected: 3,
+  paid: 4,
+  paid_out: 5,
+};
+
+function pipelineStations(
+  copy: JourneyCopy,
+  position: number,
+  after: "upcoming" | "skipped" = "upcoming",
+  allDone = false,
+) {
   return PIPELINE_IDS.map(
     (id, i): JourneyStation => ({
       id,
@@ -237,40 +366,56 @@ export function reviewView(submitting: boolean, copy: JourneyCopy = germanJourne
   };
 }
 
-export function pipelineView(state: PipelineState, copy: JourneyCopy = germanJourney): JourneyView {
+interface PipelineOptions {
+  /** For needs_review: the state the claim was in before the manual review (default received). */
+  reviewFrom?: Exclude<PipelineState, "needs_review">;
+}
+
+export function pipelineView(
+  state: PipelineState,
+  copy: JourneyCopy = germanJourney,
+  options: PipelineOptions = {},
+): JourneyView {
   const label = copy.pipelineLabel;
+  const at = (position: number, status: JourneyStatus, note?: string, after?: "skipped"): JourneyView => ({
+    label,
+    stations: pipelineStations(copy, position, after),
+    position,
+    status,
+    ...(note ? { note } : {}),
+  });
+
   switch (state) {
+    case "received":
     case "reviewed":
-      return { label, stations: pipelineStations(copy, 0), position: 0, status: "active" };
+      return at(0, "active");
     case "queued":
-      return { label, stations: pipelineStations(copy, 1), position: 1, status: "waiting", note: copy.notes.queued };
+      return at(1, "waiting", copy.notes.queued);
     case "sending":
-      return { label, stations: pipelineStations(copy, 1), position: 1, status: "transit", note: copy.notes.sending };
+      return at(1, "transit", copy.notes.sending);
     case "needs_reconciliation":
-      return { label, stations: pipelineStations(copy, 1), position: 1, status: "waiting", note: copy.notes.reconciling };
+      return at(1, "waiting", copy.notes.reconciling);
+    case "needs_review":
+      // A person checks the claim: the train waits where it was, it never moves backwards.
+      return at(PIPELINE_POSITION[options.reviewFrom ?? "received"], "waiting", copy.notes.reviewing);
     case "failed":
-      return { label, stations: pipelineStations(copy, 1), position: 1, status: "stopped", note: copy.notes.failed };
+      return at(1, "stopped", copy.notes.failed);
     case "cancelled":
-      return {
-        label,
-        stations: pipelineStations(copy, 1, "skipped"),
-        position: 1,
-        status: "stopped",
-        note: copy.notes.cancelled,
-      };
+      return at(1, "stopped", copy.notes.cancelled, "skipped");
     case "submitted":
-      return { label, stations: pipelineStations(copy, 2), position: 2, status: "active" };
+      return at(2, "active");
     case "approved":
-      return { label, stations: pipelineStations(copy, 3), position: 3, status: "active" };
+      return at(3, "active");
     case "rejected":
+      return at(3, "stopped", copy.notes.rejected, "skipped");
+    case "paid":
+      return at(4, "waiting", copy.notes.payingOut);
+    case "paid_out":
       return {
         label,
-        stations: pipelineStations(copy, 3, "skipped"),
-        position: 3,
-        status: "stopped",
-        note: copy.notes.rejected,
+        stations: pipelineStations(copy, 5, "upcoming", true),
+        position: 5,
+        status: "complete",
       };
-    case "paid":
-      return { label, stations: pipelineStations(copy, 4, "upcoming", true), position: 4, status: "complete" };
   }
 }

@@ -11,15 +11,16 @@ export const journey = {
     journey: "Fare & delay",
     context: "Details",
     result: "Result",
-    file: "Claim with DB",
+    file: "File claim",
     officialRoute: "Official route",
   },
   pipeline: {
-    reviewed: "Reviewed",
+    authorised: "Authorised",
     transmitting: "Sending",
     submitted: "Submitted",
     decided: "Decided",
-    paid: "Paid",
+    paymentReceived: "Payment received",
+    paidOut: "Paid out",
   },
   /** Read by screen readers after each station name. */
   state: {
@@ -38,5 +39,7 @@ export const journey = {
     failed: "Sending failed",
     rejected: "Claim rejected",
     cancelled: "Claim withdrawn",
+    reviewing: "We are reviewing your claim",
+    payingOut: "We are transferring your share",
   },
 };

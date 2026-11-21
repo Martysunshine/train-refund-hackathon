@@ -1,6 +1,7 @@
+import type { CSSProperties } from "react";
 import { trainSide } from "@/components/brand/assets";
 import { useCopy } from "@/lib/i18n/client";
-import type { JourneyView } from "./derive";
+import { type JourneyView, trainProgress } from "./derive";
 
 interface Props {
   view: JourneyView;
@@ -12,15 +13,19 @@ interface Props {
 /**
  * The journey line: stations on a rail and a train that stands at the current one.
  *
- * Presentational only (no hooks), so it renders on server pages too. Position comes from
- * data attributes and CSS custom properties, the train moves with transforms only, and the
- * whole graphic is aria-hidden: screen readers get the ordered list with aria-current.
- * It has no live region of its own; the calculator's result region stays the only announcer.
+ * The train position (--p, 0 to 1 along the line) follows the view's progress, so it advances
+ * with every answer; data-pos is the current station and the CSS fallback. The train moves
+ * with transforms only, and the whole graphic is aria-hidden: screen readers get the ordered
+ * list with aria-current. It has no live region of its own; the calculator's result region
+ * stays the only announcer.
  */
 export function JourneyTrack({ view, sticky = false, className }: Props) {
   const { journey: copy } = useCopy();
   const count = view.stations.length;
   const current = view.stations[view.position];
+  const along = count > 1 ? trainProgress(view) / (count - 1) : 0;
+  // CSP allows inline styles (style-src 'unsafe-inline'); only a number is written here.
+  const style = { "--p": along.toFixed(4) } as CSSProperties;
 
   return (
     <div
@@ -29,9 +34,11 @@ export function JourneyTrack({ view, sticky = false, className }: Props) {
       aria-label={view.label}
       data-count={count}
       data-pos={view.position}
+      data-progress={trainProgress(view).toFixed(2)}
       data-status={view.status}
       data-sticky={sticky ? "true" : undefined}
       data-testid="journey"
+      style={style}
     >
       <p className="journey-head" aria-hidden="true">
         <span className="journey-step">{copy.stepOf(view.position + 1, count)}</span>

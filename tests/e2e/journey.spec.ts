@@ -52,14 +52,43 @@ test("the train follows the form from ticket to filing", async ({ page }) => {
   await expect(page.getByTestId("result-amount")).toHaveText("20,00 €");
   await expect(current(page)).toContainText("Ergebnis");
   await expect(station(page, 4)).toHaveAttribute("data-state", "upcoming");
-  expect(await stationLabel(station(page, 4))).toBe("Antrag bei der DB");
+  expect(await stationLabel(station(page, 4))).toBe("Antrag stellen");
 
   const popup = page.waitForEvent("popup");
   await page.getByRole("link", { name: /Antrag bei der DB stellen/ }).click();
   await (await popup).close();
-  await expect(current(page)).toContainText("Antrag bei der DB");
+  await expect(current(page)).toContainText("Antrag stellen");
   // Opening the link is not a filing: the last station is never marked done.
   await expect(station(page, 4)).toHaveAttribute("data-state", "current");
+});
+
+test("the train moves forward with every answer and arrives at Ergebnis only on calculating", async ({ page }) => {
+  await page.goto("/");
+  const progress = async () => Number(await journey(page).getAttribute("data-progress"));
+  const seen: number[] = [await progress()];
+  const step = async (action: () => Promise<unknown>) => {
+    const before = seen[seen.length - 1]!;
+    await action();
+    await expect.poll(progress).toBeGreaterThan(before);
+    seen.push(await progress());
+  };
+
+  await step(() => page.selectOption("#field-ticket-type", "db_single"));
+  await step(() => page.selectOption("#field-outcome", "arrived_none"));
+  await step(() => page.fill("#field-fare", "80,00"));
+  await step(() => page.fill("#field-journey-date", RECENT_DATE));
+  await step(() => page.fill("#field-delay", "87"));
+  await step(() => page.check("#field-ticket-valid-yes"));
+  await step(() => page.check("#field-already-filed-no"));
+  await step(() => page.check("#field-disclosed-no"));
+  await step(() => page.check("#field-reimbursement-none"));
+  expect(seen.at(-1)).toBeLessThan(3);
+
+  await step(() => page.getByRole("button", { name: "Entschädigung berechnen" }).click());
+  expect(seen.at(-1)).toBe(3);
+  // The rendered position follows the same value: the fill spans 3 of 4 segments.
+  const along = await journey(page).evaluate((el) => getComputedStyle(el).getPropertyValue("--p").trim());
+  expect(Number(along)).toBeCloseTo(0.75, 3);
 });
 
 test("editing after a result keeps the train at Ergebnis with a recalculate note", async ({ page }) => {
