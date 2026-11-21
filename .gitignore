@@ -1,9 +1,31 @@
-dist/
-site.tar.gz
+# dependencies
 node_modules/
+
+# Next.js / OpenNext / Cloudflare build output
+.next/
+out/
+.open-next/
+.wrangler/
+next-env.d.ts
+*.tsbuildinfo
+
+# local database (PGlite)
+.data/
+
+# tests
+playwright-report/
+test-results/
+blob-report/
+
+# secrets and local env
 .env
 .env.*
 !.env.example
 .dev.vars
-.vercel/
+.dev.vars.*
+
+# OS / editor
 .DS_Store
+Thumbs.db
+.vscode/
+.idea/
