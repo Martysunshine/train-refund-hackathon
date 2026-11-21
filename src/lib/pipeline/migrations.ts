@@ -94,4 +94,9 @@ export const MIGRATIONS: Migration[] = [
       )`,
     ],
   },
+  {
+    version: 2,
+    name: "outbox poll fairness",
+    statements: [`ALTER TABLE outbox ADD COLUMN last_polled_at timestamptz`],
+  },
 ];

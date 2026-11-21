@@ -5,7 +5,8 @@ export type FareParseResult =
   | { ok: true; cents: number }
   | { ok: false; code: Extract<FieldErrorCode, `fare_${string}`> | "required" };
 
-const EURO_MARKERS = /^(?:€|eur|euro)\s*|\s*(?:€|eur|euro)$/gi;
+// Longest alternative first, so "Euro 80" is not read as "EUR" + "o 80".
+const EURO_MARKERS = /^(?:€|euro|eur)\s*|\s*(?:€|euro|eur)$/gi;
 const OTHER_CURRENCY = /[$£¥₣₤₹₽]|\b(?:chf|usd|gbp|pln|czk|dkk|sek|nok|huf)\b/i;
 
 /**

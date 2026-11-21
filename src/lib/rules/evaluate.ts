@@ -126,13 +126,10 @@ export function evaluate(facts: ClaimFacts, ctx: EvaluationContext): EvaluationR
   if (facts.ticketValid === "unsure") {
     return { kind: "official_review", reason: "ticket_validity_unsure", ...base("db_overview") };
   }
-  if (facts.alreadyFiled === "unsure") {
-    return { kind: "official_review", reason: "prior_filing_unsure", ...base("db_follow_up") };
-  }
-
   const delayMinutes = delay.minutes;
   const fareCents = fare.cents;
 
+  // Valid ticket and destination delay confirmed: the under-60 result needs nothing else.
   if (delayMinutes < minDelayMinutes) {
     return {
       kind: "no_standard_compensation",
@@ -141,6 +138,11 @@ export function evaluate(facts: ClaimFacts, ctx: EvaluationContext): EvaluationR
       fareCents,
       ...base("db_overview"),
     };
+  }
+
+  // Before any filing action: an unclear prior filing goes to follow-up, not a new claim.
+  if (facts.alreadyFiled === "unsure") {
+    return { kind: "official_review", reason: "prior_filing_unsure", ...base("db_follow_up") };
   }
 
   // 4. From 60 minutes: eligibility facts.

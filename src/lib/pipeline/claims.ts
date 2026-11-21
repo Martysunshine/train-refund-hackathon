@@ -113,13 +113,18 @@ export async function createDemoClaim(db: Db, input: DemoClaimInput, opts: Creat
 
     if (inserted.rows.length === 0) {
       // Same submission key → idempotent repeat: rotate the status link of the existing claim.
-      const existing = await tx.query<{ id: string; revoked: boolean }>(
-        `SELECT id, status_token_revoked_at IS NOT NULL AS revoked FROM claims WHERE submission_key_hash = $1 FOR UPDATE`,
+      const existing = await tx.query<{ id: string; revoked: boolean; payload_hash: string }>(
+        `SELECT id, status_token_revoked_at IS NOT NULL AS revoked, payload_hash FROM claims WHERE submission_key_hash = $1 FOR UPDATE`,
         [submissionKeyHash],
       );
       const row = existing.rows[0];
       if (!row) {
         pipelineLog("claim_duplicate_refused");
+        return { ok: false as const, error: "duplicate_claim" as const };
+      }
+      // A repeat must carry exactly the payload the passenger authorized.
+      if (row.payload_hash !== payloadHash) {
+        pipelineLog("claim_repeat_payload_mismatch", { claimId: row.id });
         return { ok: false as const, error: "duplicate_claim" as const };
       }
       if (row.revoked) return { ok: false as const, error: "link_revoked" as const };
@@ -221,6 +226,9 @@ export async function getClaimView(db: Queryable, claimId: string): Promise<Clai
 /** Passenger withdraws before dispatch. Fails once a worker has started sending. */
 export async function cancelClaim(db: Db, claimId: string, now: Date): Promise<boolean> {
   return db.transaction(async (tx) => {
+    // Lock order everywhere: outbox row first, then claim row (as the dispatcher does),
+    // so a cancel racing a lease cannot deadlock.
+    await tx.query("SELECT id FROM outbox WHERE claim_id = $1 AND state = 'pending' FOR UPDATE", [claimId]);
     const moved = await transition(tx, claimId, ["queued"], "cancelled", "cancelled_by_passenger", now);
     if (moved) {
       await tx.query(

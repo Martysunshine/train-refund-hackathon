@@ -139,6 +139,13 @@ describe("enqueue", () => {
     expect(await resolveStatusToken(db, third.statusToken, clock)).toEqual({ ok: true, claimId: first.claimId });
   });
 
+  it("a repeat key with an edited payload is refused", async () => {
+    const i = input();
+    expect((await create(i)).ok).toBe(true);
+    const edited = { ...i, journey: { ...i.journey, delayMinutes: 130 } };
+    expect(await create(edited)).toEqual({ ok: false, error: "duplicate_claim" });
+  });
+
   it("concurrent identical submissions create one claim", async () => {
     const i = input();
     const results = await Promise.all([create(i), create(i), create(i)]);
@@ -252,7 +259,7 @@ describe("dispatch", () => {
     await vi.waitFor(() => expect(release).toBeTypeOf("function"));
     expect(await claimState(r.claimId)).toMatchObject({ state: "sending" });
 
-    tick(31_000); // lease expired
+    tick(76_000); // lease (submit timeout + 15 s) expired
     await runDispatch(db, () => mock, { now, workerId: "fresh", sendingEnabled: true });
     expect(await claimState(r.claimId)).toMatchObject({ state: "submitted" });
 
@@ -264,6 +271,46 @@ describe("dispatch", () => {
     const codes = await eventCodes(r.claimId);
     expect(codes).toContain("lease_expired");
     expect(codes.filter((c) => c === "provider_receipt")).toHaveLength(1);
+  });
+
+  it("without documented idempotency, an unconfirmed attempt is resent only after the grace period", async () => {
+    const r = await create(input({ scenario: "timeout_before_accept" }));
+    if (!r.ok) throw new Error();
+    const strict: ClaimProvider = { ...createMockProvider(db, now), idempotentAttemptKey: false };
+    const run = () => runDispatch(db, () => strict, { now, workerId: "w", sendingEnabled: true });
+    await run();
+    expect(await claimState(r.claimId)).toMatchObject({ state: "needs_reconciliation" });
+    tick(60_000);
+    await run();
+    expect(await claimState(r.claimId)).toMatchObject({ state: "needs_reconciliation" });
+    expect(await outboxRows(r.claimId)).toMatchObject([{ state: "reconcile", send_count: 1 }]);
+    tick(10 * 60_000);
+    await run();
+    expect(await claimState(r.claimId)).toMatchObject({ state: "submitted" });
+    expect(await outboxRows(r.claimId)).toMatchObject([{ send_count: 2 }]);
+  });
+
+  it("status sync reaches every waiting claim, not only the oldest ten", async () => {
+    const ids: string[] = [];
+    for (let i = 0; i < 12; i++) {
+      const r = await create(input({ journey: { ...input().journey, train: `ICE ${100 + i}` } }));
+      if (!r.ok) throw new Error();
+      ids.push(r.claimId);
+      tick(1_000);
+    }
+    const pass = async () => {
+      tick(5_000);
+      await dispatch();
+    };
+    await pass();
+    await pass();
+    const { mock } = providers();
+    const newest = ids[ids.length - 1]!;
+    await mock.simulateDecision((await attemptKeyFor(db, newest))!, "approved");
+    // With 12 claims waiting and 10 polls per pass, every claim is reached within two passes.
+    await pass();
+    await pass();
+    expect(await claimState(newest)).toMatchObject({ state: "approved" });
   });
 
   it("kill switch: nothing is sent while disabled", async () => {

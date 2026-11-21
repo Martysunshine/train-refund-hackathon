@@ -18,7 +18,8 @@ export function createMockProvider(db: Queryable, now: () => Date = () => new Da
   simulateDecision(attemptKey: string, status: Exclude<ProviderStatus, "received">): Promise<boolean>;
 } {
   async function receive(req: SubmitRequest): Promise<string> {
-    const ref = `MOCK-${req.attemptKey.slice(0, 8).toUpperCase()}`;
+    // Derived from the full attempt key, so references cannot collide.
+    const ref = `MOCK-${req.attemptKey.replace(/[^a-z0-9]/gi, "").toUpperCase()}`;
     const t = now();
     await db.query(
       `INSERT INTO mock_provider_receipts (attempt_key, provider_ref, payload_hash, status, received_at, updated_at)
@@ -36,6 +37,7 @@ export function createMockProvider(db: Queryable, now: () => Date = () => new Da
   return {
     id: "mock",
     recipientLabel: "Mock-Anbieter (simuliert das Servicecenter Fahrgastrechte, keine echte Übermittlung)",
+    idempotentAttemptKey: true,
 
     async submit(req): Promise<SubmitOutcome> {
       const scenario = scenarioOf(req.payload);
