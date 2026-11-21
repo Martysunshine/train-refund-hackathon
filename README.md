@@ -4,7 +4,8 @@ Free, independent tool for DB long-distance delay compensation (Fahrgastrechte, 
 
 A passenger uploads a photo of their ticket (instant result) or enters the journey by hand, sees the expected compensation on the site, and then asks for the claim by email. We send them a ready-to-forward claim and the official EU form with the journey filled in. **They send it to Deutsche Bahn themselves.** We do not file anything, do not touch the money, take no commission, and store only the passenger's email address (when they ask for the claim) and a daily visit count.
 
-- **Setup, local test and Cloudflare deployment:** [docs/SETUP.md](docs/SETUP.md).
+- **Manual for whoever deploys and runs the site: [DEPLOY.md](DEPLOY.md).**
+- **Setup, local test and Cloudflare deployment (reference):** [docs/SETUP.md](docs/SETUP.md).
 - **Plan and rules:** [trainrefund.md](trainrefund.md) and [trainrefund_reference.md](trainrefund_reference.md). The rules sections stay valid; the phase 4 "authorized submission" idea is dropped (see below).
 
 ## Quick start
