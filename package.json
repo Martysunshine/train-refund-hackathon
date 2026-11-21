@@ -1,0 +1,1 @@
+{"name":"bahnrefund","version":"1.0.0","private":true,"type":"module","engines":{"node":">=22"},"scripts":{"dev":"node --env-file-if-exists=.env.local scripts/dev.mjs","start":"node --env-file-if-exists=.env.local scripts/dev.mjs","test":"node --test test/*.test.mjs","build":"bash scripts/build.sh","validate":"node scripts/validate-artifact.mjs"}}
