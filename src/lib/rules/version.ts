@@ -2,13 +2,13 @@
  * Rules version metadata. Bump the version (and keep the old fixtures) whenever
  * a threshold, rounding convention or decision step changes.
  */
-export const RULES_VERSION = "db-domestic-single-v1";
+export const RULES_VERSION = "db-domestic-v2";
 
 export const RULES_META = {
   version: RULES_VERSION,
-  effectiveFrom: "2026-11-21",
+  effectiveFrom: "2026-11-22",
   scope:
-    "One passenger, valid paid domestic one-way DB long-distance ticket (ICE, IC/EC) bought directly from DB, completed journey.",
+    "One passenger, valid paid domestic DB long-distance ticket (ICE, IC/EC) bought directly from DB, completed journey. One-way tickets on the price paid; return tickets with both directions on one ticket on half the price paid.",
   thresholds: {
     minDelayMinutes: 60,
     higherRateDelayMinutes: 120,
@@ -22,9 +22,9 @@ export const RULES_META = {
     maxDelayMinutes: 10_080,
   },
   /**
-   * Pilot rounding convention: keep hundredths of a cent, round half up once.
-   * An exact amount below 400 cents that would round to 400 goes to official
-   * review until DB confirms its rounding order.
+   * Rounding convention: keep hundredths of a cent (halving for return tickets happens before
+   * rounding), round half up once. An exact amount below 400 cents that would round to 400 goes
+   * to official review until DB confirms its rounding order.
    */
   rounding: "half_up_once_on_hundredths_of_cent",
   sources: [

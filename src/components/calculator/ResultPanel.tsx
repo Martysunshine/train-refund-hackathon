@@ -70,7 +70,7 @@ export const ResultPanel = forwardRef<HTMLHeadingElement, Props>(function Result
               {fmt.money(result.estimatedCents)}
             </p>
             <p className="result-explanation">
-              {copy.explanation(result.fareCents, result.ratePercent, result.delayMinutes)}
+              {copy.explanation(result.fareCents, result.ratePercent, result.delayMinutes, result.fareBasis)}
             </p>
             <p className="result-source">{copy.delaySource[result.delaySource]}</p>
             <FilingHandoff

@@ -1,12 +1,12 @@
 /**
- * Engine contract for rules version db-domestic-single-v1.
+ * Engine contract for rules version db-domestic-v2.
  * See trainrefund_reference.md, section 1 "Engine inputs and outputs".
  */
 
-/** Ticket product categories. Only `db_single` is inside the pilot. */
+/** Ticket product categories. `db_single` and `return` are calculated; the rest are routed. */
 export const TICKET_TYPES = [
   "db_single", // paid one-way ticket for ICE/IC/EC, bought directly from DB
-  "return", // return trip ticket (Hin- und Rückfahrt)
+  "return", // outward and return journey on one DB ticket: calculated on half the price paid
   "deutschlandticket",
   "season_pass", // Zeitkarte, BahnCard 100, other passes
   "group", // group ticket or several travellers on one booking
@@ -123,7 +123,6 @@ export type OfficialReviewReason =
   | "journey_older_than_12_months";
 
 export type OutsidePilotReason =
-  | "return"
   | "deutschlandticket"
   | "season_pass"
   | "group"
@@ -139,6 +138,12 @@ export type NeedsInformationReason = "invalid_or_missing" | "journey_ongoing" | 
 
 export type RatePercent = 25 | 50;
 
+/**
+ * What the percentage is applied to. "half_return": a return ticket with both directions on
+ * one ticket, where DB calculates on half the price paid (bahn.de, rechtliche Regelungen).
+ */
+export type FareBasis = "full" | "half_return";
+
 interface ResultBase {
   rulesVersion: string;
   route: RouteId;
@@ -149,7 +154,9 @@ export interface EligibleEstimate extends ResultBase {
   reason: "standard_delay_compensation";
   delayMinutes: number;
   ratePercent: RatePercent;
+  /** Price paid for the whole ticket. */
   fareCents: number;
+  fareBasis: FareBasis;
   estimatedCents: number;
   delaySource: DelaySource;
 }
@@ -160,6 +167,7 @@ export interface NoStandardCompensation extends ResultBase {
   delayMinutes?: number;
   ratePercent?: RatePercent;
   fareCents?: number;
+  fareBasis?: FareBasis;
   /** Only for below_minimum: the calculated (unpaid) amount in cents. */
   calculatedCents?: number;
 }

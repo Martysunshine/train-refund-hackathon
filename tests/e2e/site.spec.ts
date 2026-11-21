@@ -26,7 +26,7 @@ test("security headers and noindex outside production", async ({ request }) => {
 
 test("health endpoint reports features and no secrets", async ({ request }) => {
   const body = await (await request.get("/api/health")).json();
-  expect(body).toMatchObject({ ok: true, rulesVersion: "db-domestic-single-v1" });
+  expect(body).toMatchObject({ ok: true, rulesVersion: "db-domestic-v2" });
   expect(JSON.stringify(body)).not.toMatch(/pglite|postgres|bt_/);
 });
 

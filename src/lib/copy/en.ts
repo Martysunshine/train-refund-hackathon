@@ -10,6 +10,7 @@ import type {
   NoCompensationReason,
   OfficialReviewReason,
   OutsidePilotReason,
+  FareBasis,
   TicketType,
 } from "@/lib/rules/types";
 import type { BookingChannel } from "@/lib/routes/select-route";
@@ -93,7 +94,7 @@ export const form = {
     placeholder: "Please choose",
     options: {
       db_single: "Single long-distance journey (ICE, IC/EC), bought from DB",
-      return: "Return journey",
+      return: "Return journey on one long-distance ticket, bought from DB",
       deutschlandticket: "Deutschlandticket",
       season_pass: "Season ticket, BahnCard 100 or other flat-rate ticket",
       group: "Group ticket, or several travellers on one booking",
@@ -207,10 +208,12 @@ export const result = {
   regionLabel: "Result",
   estimateLabel: "Estimated compensation",
   scope:
-    "Applies to one person with a single DB long-distance journey (ICE, IC/EC) bought from DB. An estimate, not legal advice.",
+    "Applies to one person with a DB long-distance ticket (ICE, IC/EC) bought from DB. An estimate, not legal advice.",
   rulesVersion: (v: string) => `Rules as of: ${v}`,
-  explanation: (fareCents: number, rate: number, delay: number) =>
-    `${formatCentsEn(fareCents)} fare × ${rate}% for ${articleFor(delay)} ${delay}-minute delay at the destination station.`,
+  explanation: (fareCents: number, rate: number, delay: number, basis: FareBasis = "full") =>
+    basis === "half_return"
+      ? `Return ticket: half of ${formatCentsEn(fareCents)} × ${rate}% for ${articleFor(delay)} ${delay}-minute delay at the destination station.`
+      : `${formatCentsEn(fareCents)} fare × ${rate}% for ${articleFor(delay)} ${delay}-minute delay at the destination station.`,
   whoFiles: "You submit the claim to DB. DB checks your entitlement.",
   whoPays: "DB pays any compensation directly to you, usually by bank transfer.",
   delaySource: {
@@ -257,7 +260,7 @@ export const noCompensation: Record<NoCompensationReason, { title: string; body:
   below_minimum: {
     title: "Amount below the minimum",
     body: (d) =>
-      `The calculation gives ${formatCentsEn(d.calculatedCents ?? 0)} (${formatCentsEn(d.fareCents ?? 0)} × ${d.ratePercent ?? 25}%). DB only pays delay compensation of €4.00 or more per ticket.`,
+      `The calculation gives ${formatCentsEn(d.calculatedCents ?? 0)} (${d.fareBasis === "half_return" ? "half of " : ""}${formatCentsEn(d.fareCents ?? 0)} × ${d.ratePercent ?? 25}%). DB only pays delay compensation of €4.00 or more per ticket.`,
   },
   disclosed_before_purchase: {
     title: "No standard compensation",
@@ -275,6 +278,7 @@ export interface NoCompDetails {
   delayMinutes?: number;
   fareCents?: number;
   ratePercent?: number;
+  fareBasis?: FareBasis;
   calculatedCents?: number;
 }
 
@@ -311,12 +315,12 @@ export const outsidePilot: {
 } = {
   title: "There is a different official route for this",
   scope:
-    "During the pilot, this calculator covers completed single journeys on DB long-distance trains that were bought from DB.",
+    "This calculator works out completed single and return journeys on DB long-distance trains that were bought from DB.",
   body: {
-    return: "Return tickets have their own calculation rules. DB explains how to claim compensation.",
     deutschlandticket:
-      "The Deutschlandticket has its own flat-rate compensation rules. DB explains what you are entitled to.",
-    season_pass: "Season tickets and flat-rate tickets have fixed amounts. DB explains the rules.",
+      "For the Deutschlandticket, DB pays a flat €1.50 for each delay of 60 minutes or more on regional trains. It only pays out from €4.00, and at most 25% of the ticket price in total. Collect your delays and claim them together with DB.",
+    season_pass:
+      "For season tickets, DB pays a fixed amount for each delay of 60 minutes or more: regional €1.50 (1st class €2.25), long-distance €5.00 (€7.50), BahnCard 100 €10.00 (€15.00). It pays out from €4.00, and at most 25% of the season ticket's value in total. For season tickets other than the BahnCard 100 you can claim several delays together.",
     group: "For group tickets or several travellers, DB calculates compensation per ticket and per person.",
     international: "For international journeys, other companies and rules may apply.",
     regional_only: "For regional trains, other companies and rules may apply.",
@@ -332,7 +336,6 @@ export const outsidePilot: {
       "If you gave up the journey because of a delay or cancellation, you may be entitled to a refund, possibly including the journey back. DB explains the conditions.",
   },
   action: {
-    return: "Passenger rights at DB",
     deutschlandticket: "Passenger rights at DB",
     season_pass: "Passenger rights at DB",
     group: "Passenger rights at DB",

@@ -254,7 +254,7 @@ describe("deriveJourney with a result on screen", () => {
 
   it.each([
     ["deutschlandticket", { ticketType: "deutschlandticket" }],
-    ["return ticket", { ticketType: "return" }],
+    ["season ticket", { ticketType: "season_pass" }],
     ["trip never started", { ticketType: "db_single", outcome: "not_started" }],
     ["trip abandoned", { ticketType: "db_single", outcome: "abandoned" }],
   ] as const)("routed early (%s): skipped sections, official route ahead", (_name, facts) => {

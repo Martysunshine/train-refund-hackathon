@@ -4,6 +4,7 @@ import type {
   ClaimFacts,
   EvaluationContext,
   EvaluationResult,
+  FareBasis,
   FieldError,
   OutsidePilotReason,
   RatePercent,
@@ -16,7 +17,6 @@ const { minDelayMinutes, higherRateDelayMinutes, lowerRatePercent, higherRatePer
   RULES_META.thresholds;
 
 const UNSUPPORTED_TICKETS: Partial<Record<TicketType, OutsidePilotReason>> = {
-  return: "return",
   deutschlandticket: "deutschlandticket",
   season_pass: "season_pass",
   group: "group",
@@ -26,7 +26,6 @@ const UNSUPPORTED_TICKETS: Partial<Record<TicketType, OutsidePilotReason>> = {
 };
 
 const OUTSIDE_ROUTE: Record<OutsidePilotReason, RouteId> = {
-  return: "db_overview",
   deutschlandticket: "db_overview",
   season_pass: "db_overview",
   group: "db_overview",
@@ -58,7 +57,21 @@ export function roundHalfUpToCents(hundredthsOfCent: number): number {
 }
 
 /**
- * Evaluate a passenger's facts against rules version db-domestic-single-v1.
+ * Amount for fare × rate, divided by `divisor` (2 for a return ticket), rounded half up once.
+ * `scaled` = fare cents × percent, i.e. hundredths of a cent before the division, so the
+ * comparison with the minimum and the rounding stay in exact integer arithmetic.
+ */
+function amount(fareCents: number, ratePercent: number, divisor: 1 | 2) {
+  const scaled = fareCents * ratePercent;
+  const unit = 100 * divisor;
+  return {
+    belowMinimum: scaled < minimumPayoutCents * unit,
+    cents: Math.floor((scaled + unit / 2) / unit),
+  };
+}
+
+/**
+ * Evaluate a passenger's facts against rules version db-domestic-v2.
  * Pure and synchronous. The decision order follows trainrefund_reference.md:
  *
  *  1. a prior filing returns follow_up before any new filing action;
@@ -197,12 +210,13 @@ export function evaluate(facts: ClaimFacts, ctx: EvaluationContext): EvaluationR
     return { kind: "official_review", reason: "extraordinary_circumstances", delayMinutes, ...base("db_overview") };
   }
 
-  // 5. Amount: integer cents × percent = hundredths of a cent. Round once, half up.
-  const exactHundredths = fareCents * ratePercent;
-  const minimumHundredths = minimumPayoutCents * 100;
+  // 5. Amount: integer cents × percent = hundredths of a cent (halved for a return ticket).
+  // Round once, half up.
+  const fareBasis: FareBasis = facts.ticketType === "return" ? "half_return" : "full";
+  const { belowMinimum, cents } = amount(fareCents, ratePercent, fareBasis === "half_return" ? 2 : 1);
 
-  if (exactHundredths < minimumHundredths) {
-    const calculatedCents = roundHalfUpToCents(exactHundredths);
+  if (belowMinimum) {
+    const calculatedCents = cents;
     if (calculatedCents >= minimumPayoutCents) {
       // Rounds up to the minimum, but DB's rounding order is unconfirmed.
       return { kind: "official_review", reason: "rounding_threshold", delayMinutes, ...base("db_overview") };
@@ -213,6 +227,7 @@ export function evaluate(facts: ClaimFacts, ctx: EvaluationContext): EvaluationR
       delayMinutes,
       ratePercent,
       fareCents,
+      fareBasis,
       calculatedCents,
       ...base("db_overview"),
     };
@@ -234,7 +249,8 @@ export function evaluate(facts: ClaimFacts, ctx: EvaluationContext): EvaluationR
     delayMinutes,
     ratePercent,
     fareCents,
-    estimatedCents: roundHalfUpToCents(exactHundredths),
+    fareBasis,
+    estimatedCents: cents,
     delaySource: facts.delaySource ?? "passenger",
     ...base("db_filing"),
   };

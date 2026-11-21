@@ -54,7 +54,8 @@ describe("form model", () => {
   it("shows the journey section only for a supported branch", () => {
     expect(visibility(EMPTY_FORM, today).journey).toBe(false);
     expect(visibility({ ...EMPTY_FORM, ticketType: "db_single", outcome: "arrived_none" }, today).journey).toBe(true);
-    expect(visibility({ ...EMPTY_FORM, ticketType: "return", outcome: "arrived_none" }, today).journey).toBe(false);
+    expect(visibility({ ...EMPTY_FORM, ticketType: "return", outcome: "arrived_none" }, today).journey).toBe(true);
+    expect(visibility({ ...EMPTY_FORM, ticketType: "season_pass", outcome: "arrived_none" }, today).journey).toBe(false);
   });
 
   it("shows context questions from 60 minutes and same-ticket only for missed connections", () => {

@@ -10,6 +10,7 @@ import type {
   NoCompensationReason,
   OfficialReviewReason,
   OutsidePilotReason,
+  FareBasis,
   TicketType,
 } from "@/lib/rules/types";
 import type { BookingChannel } from "@/lib/routes/select-route";
@@ -62,7 +63,7 @@ export const form = {
     placeholder: "Bitte auswählen",
     options: {
       db_single: "Einfache Fahrt im Fernverkehr (ICE, IC/EC), bei der DB gekauft",
-      return: "Hin- und Rückfahrt",
+      return: "Hin- und Rückfahrt auf einer Fahrkarte im Fernverkehr, bei der DB gekauft",
       deutschlandticket: "Deutschlandticket",
       season_pass: "Zeitkarte, BahnCard 100 oder andere Pauschalfahrkarte",
       group: "Gruppenfahrkarte oder mehrere Reisende in einer Buchung",
@@ -176,10 +177,12 @@ export const result = {
   regionLabel: "Ergebnis",
   estimateLabel: "Voraussichtliche Entschädigung",
   scope:
-    "Gilt für eine Person mit einer einfachen Fahrt im DB-Fernverkehr (ICE, IC/EC), bei der DB gekauft. Schätzung, keine Rechtsberatung.",
+    "Gilt für eine Person mit einer Fahrkarte im DB-Fernverkehr (ICE, IC/EC), bei der DB gekauft. Schätzung, keine Rechtsberatung.",
   rulesVersion: (v: string) => `Regelstand: ${v}`,
-  explanation: (fareCents: number, rate: number, delay: number) =>
-    `${formatCents(fareCents)} Fahrpreis × ${rate} % bei ${delay} Minuten Verspätung am Zielbahnhof.`,
+  explanation: (fareCents: number, rate: number, delay: number, basis: FareBasis = "full") =>
+    basis === "half_return"
+      ? `Hin- und Rückfahrt: die Hälfte von ${formatCents(fareCents)} × ${rate} % bei ${delay} Minuten Verspätung am Zielbahnhof.`
+      : `${formatCents(fareCents)} Fahrpreis × ${rate} % bei ${delay} Minuten Verspätung am Zielbahnhof.`,
   whoFiles: "Du reichst den Antrag bei der DB ein. Die DB prüft deinen Anspruch.",
   whoPays: "Die DB zahlt eine Entschädigung direkt an dich aus, in der Regel per Überweisung.",
   delaySource: {
@@ -226,7 +229,7 @@ export const noCompensation: Record<NoCompensationReason, { title: string; body:
   below_minimum: {
     title: "Betrag unter der Mindestgrenze",
     body: (d) =>
-      `Rechnerisch ergeben sich ${formatCents(d.calculatedCents ?? 0)} (${formatCents(d.fareCents ?? 0)} × ${d.ratePercent ?? 25} %). Die DB zahlt Verspätungsentschädigungen erst ab 4,00 € pro Fahrkarte aus.`,
+      `Rechnerisch ergeben sich ${formatCents(d.calculatedCents ?? 0)} (${d.fareBasis === "half_return" ? "die Hälfte von " : ""}${formatCents(d.fareCents ?? 0)} × ${d.ratePercent ?? 25} %). Die DB zahlt Verspätungsentschädigungen erst ab 4,00 € pro Fahrkarte aus.`,
   },
   disclosed_before_purchase: {
     title: "Keine Standard-Entschädigung",
@@ -244,6 +247,7 @@ export interface NoCompDetails {
   delayMinutes?: number;
   fareCents?: number;
   ratePercent?: number;
+  fareBasis?: FareBasis;
   calculatedCents?: number;
 }
 
@@ -280,12 +284,12 @@ export const outsidePilot: {
 } = {
   title: "Dafür gibt es einen anderen offiziellen Weg",
   scope:
-    "Dieser Rechner deckt im Pilot einfache Fahrten im DB-Fernverkehr ab, die bei der DB gekauft wurden und abgeschlossen sind.",
+    "Dieser Rechner berechnet einfache Fahrten sowie Hin- und Rückfahrten im DB-Fernverkehr, die bei der DB gekauft wurden und abgeschlossen sind.",
   body: {
-    return: "Für Hin- und Rückfahrkarten gelten eigene Berechnungsregeln. Die DB erklärt, wie du Entschädigung beantragst.",
     deutschlandticket:
-      "Für das Deutschlandticket gelten eigene, pauschale Entschädigungsregeln. Die DB erklärt, was dir zusteht.",
-    season_pass: "Für Zeitkarten und Pauschalfahrkarten gelten pauschale Beträge. Die DB erklärt die Regeln.",
+      "Für das Deutschlandticket zahlt die DB pauschal 1,50 € je Verspätung ab 60 Minuten im Nahverkehr. Ausgezahlt wird erst ab 4,00 €, insgesamt höchstens 25 % des Ticketpreises. Sammle deine Verspätungen und beantrage sie gemeinsam bei der DB.",
+    season_pass:
+      "Für Zeitkarten zahlt die DB je Verspätung ab 60 Minuten einen festen Betrag: Nahverkehr 1,50 € (1. Klasse 2,25 €), Fernverkehr 5,00 € (7,50 €), BahnCard 100 10,00 € (15,00 €). Ausgezahlt wird ab 4,00 €, insgesamt höchstens 25 % des Zeitkartenwerts. Bei Zeitkarten außer der BahnCard 100 kannst du mehrere Verspätungen gemeinsam beantragen.",
     group: "Bei Gruppenfahrkarten oder mehreren Reisenden berechnet die DB die Entschädigung je Fahrkarte und Person.",
     international: "Bei internationalen Fahrten können andere Unternehmen und Regeln zuständig sein.",
     regional_only: "Im Nahverkehr können andere Unternehmen und Regeln zuständig sein.",
@@ -301,7 +305,6 @@ export const outsidePilot: {
       "Wenn du die Fahrt wegen einer Verspätung oder eines Ausfalls abgebrochen hast, kann dir eine Erstattung zustehen, unter Umständen auch für die Rückfahrt. Die DB erklärt die Voraussetzungen.",
   },
   action: {
-    return: "Fahrgastrechte bei der DB",
     deutschlandticket: "Fahrgastrechte bei der DB",
     season_pass: "Fahrgastrechte bei der DB",
     group: "Fahrgastrechte bei der DB",

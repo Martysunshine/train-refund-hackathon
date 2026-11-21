@@ -1,7 +1,8 @@
 import type { ClaimFacts, EvaluationResult } from "./types";
 
 /**
- * Acceptance fixtures from trainrefund_reference.md, section 1.
+ * Acceptance fixtures from trainrefund_reference.md, section 1, plus return tickets
+ * (rules db-domestic-v2: half the price paid, bahn.de "rechtliche Regelungen").
  * Each uses a valid, paid, domestic, one-way DB long-distance ticket with no prior
  * reimbursement, filing or disqualifying facts unless stated otherwise.
  */
@@ -128,9 +129,44 @@ export const ACCEPTANCE_FIXTURES: Fixture[] = [
     expected: { kind: "outside_pilot", reason: "deutschlandticket" },
   },
   {
-    name: "Return ticket → outside pilot",
-    facts: { ticketType: "return" },
-    expected: { kind: "outside_pilot", reason: "return" },
+    name: "Return ticket €120, 87 min late → €15.00 (25 % of half the price)",
+    facts: { ticketType: "return", fare: "120,00", arrivalDelayMinutes: "87" },
+    expected: { kind: "eligible_estimate", estimatedCents: 1500, ratePercent: 25, fareCents: 12000, fareBasis: "half_return" },
+  },
+  {
+    name: "Return ticket €120, 125 min late → €30.00 (50 % of half the price)",
+    facts: { ticketType: "return", fare: "120,00", arrivalDelayMinutes: "125" },
+    expected: { kind: "eligible_estimate", estimatedCents: 3000, ratePercent: 50, fareBasis: "half_return" },
+  },
+  {
+    name: "Return ticket €79.99, 120 min late → €20.00 (€19.9975 rounded half up once)",
+    facts: { ticketType: "return", fare: "79,99", arrivalDelayMinutes: "120" },
+    expected: { kind: "eligible_estimate", estimatedCents: 2000 },
+  },
+  {
+    name: "Return ticket €32.00, 60 min late → €4.00",
+    facts: { ticketType: "return", fare: "32,00", arrivalDelayMinutes: "60" },
+    expected: { kind: "eligible_estimate", estimatedCents: 400 },
+  },
+  {
+    name: "Return ticket €31.92, 60 min late → no payout, calculated €3.99",
+    facts: { ticketType: "return", fare: "31,92", arrivalDelayMinutes: "60" },
+    expected: { kind: "no_standard_compensation", reason: "below_minimum", calculatedCents: 399, fareBasis: "half_return" },
+  },
+  {
+    name: "Return ticket €31.99, 60 min late → official review (€3.99875 below threshold before rounding)",
+    facts: { ticketType: "return", fare: "31,99", arrivalDelayMinutes: "60" },
+    expected: { kind: "official_review", reason: "rounding_threshold" },
+  },
+  {
+    name: "Single ticket result says the full price is the basis",
+    facts: { fare: "80,00", arrivalDelayMinutes: "87" },
+    expected: { kind: "eligible_estimate", fareBasis: "full" },
+  },
+  {
+    name: "Season ticket → own flat-rate route",
+    facts: { ticketType: "season_pass" },
+    expected: { kind: "outside_pilot", reason: "season_pass" },
   },
   {
     name: "International ticket → outside pilot",
