@@ -6,8 +6,7 @@ import type { Copy } from "@/lib/copy";
 import { useCopy } from "@/lib/i18n/client";
 import { OFFICIAL_LINKS } from "@/lib/routes/official-links";
 import { type FilingRouteKey, selectRouteTarget } from "@/lib/routes/select-route";
-import { IntakeOffer } from "@/components/intake/IntakeOffer";
-import type { ClaimFacts, Disruption, EvaluationResult } from "@/lib/rules/types";
+import type { Disruption, EvaluationResult } from "@/lib/rules/types";
 import { FilingHandoff } from "./FilingHandoff";
 
 interface Props {
@@ -15,11 +14,6 @@ interface Props {
   journeyDate: string;
   disruption: Disruption;
   stale: boolean;
-  showDemoLink: boolean;
-  /** Claims service on: offer to file for the passenger. */
-  agentIntake: boolean;
-  feeBps: number;
-  facts: ClaimFacts;
   onRouteOpen: (route: FilingRouteKey) => void;
   onFilingReported: () => void;
 }
@@ -79,13 +73,9 @@ export const ResultPanel = forwardRef<HTMLHeadingElement, Props>(function Result
               {copy.explanation(result.fareCents, result.ratePercent, result.delayMinutes)}
             </p>
             <p className="result-source">{copy.delaySource[result.delaySource]}</p>
-            {props.agentIntake && !stale ? (
-              <IntakeOffer result={result} facts={props.facts} feeBps={props.feeBps} onStart={() => onRouteOpen("intake")} />
-            ) : null}
             <FilingHandoff
               onRouteOpen={onRouteOpen}
               onFilingReported={props.onFilingReported}
-              showDemoLink={props.showDemoLink}
               prefillSeed={{
                 journeyDate: props.journeyDate,
                 fareCents: result.fareCents,

@@ -4,8 +4,9 @@ const PORT = Number(process.env.E2E_PORT ?? 3230);
 const baseURL = `http://localhost:${PORT}`;
 
 /**
- * Browser tests run against a production build with the demo pipeline on an
- * in-memory PGlite database. No external service or credential is needed.
+ * Browser tests run against a production build on an in-memory PGlite database.
+ * No external service or credential is needed: ticket reading is mocked in the browser
+ * (page.route) and email stays in sandbox mode without a provider, so nothing is sent.
  */
 export default defineConfig({
   testDir: "tests/e2e",
@@ -33,27 +34,17 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       DATABASE_URL: "pglite:memory",
-      DEMO_MODE: "true",
-      SUBMISSION_ENABLED: "true",
       SITE_ENV: "test",
       SITE_URL: baseURL,
       BT_SCHLUESSEL: "",
       ANALYTICS_ENABLED: "false",
-      PIPELINE_LOG: "off",
-      // Claims service in sandbox mode: no AI, no email provider, nothing leaves the machine.
-      AGENT_INTAKE: "true",
-      DATA_ENCRYPTION_KEY: "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
-      FEE_BPS: "2000",
-      LIVE_SUBMISSION: "false",
-      SANDBOX_EMAIL: "",
-      ANTHROPIC_API_KEY: "",
+      // A non-empty key shows the photo button; the browser tests intercept the request, so it
+      // never reaches Anthropic.
+      ANTHROPIC_API_KEY: "e2e-not-a-real-key",
+      // No provider and no sandbox address: the claim email is composed but never sent.
       RESEND_API_KEY: "",
-      RESEND_WEBHOOK_SECRET: "",
-      INBOUND_DOMAIN: "",
-      PAYOUT_IBAN: "DE89370400440532013000",
-      PAYOUT_ACCOUNT_HOLDER: "BahnRefund Test GmbH",
-      ADMIN_PASSWORD: "e2e-admin-password",
-      SESSION_SECRET: "e2e-session-secret-0123456789abcdef0123",
+      EMAIL_LIVE: "false",
+      SANDBOX_EMAIL: "",
     },
   },
 });

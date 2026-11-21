@@ -16,7 +16,6 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
-    "worker": "tsx --env-file-if-exists=.env.local scripts/worker.ts",
     "check:links": "tsx scripts/check-links.ts",
     "check:release": "tsx --env-file-if-exists=.env.local scripts/check-release.ts",
     "check": "npm run typecheck && npm run lint && npm test",

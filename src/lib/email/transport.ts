@@ -1,10 +1,10 @@
 /**
  * Outbound email. One interface, two transports:
  *  - Resend (RESEND_API_KEY set): real delivery with an idempotency key per message;
- *  - Log: nothing leaves the server; the message is only stored and shown in the back office.
+ *  - Log: nothing leaves the server and nothing is kept.
  * Every message passes the live/sandbox guard first (see guard.ts).
  */
-import { base64Encode } from "@/lib/security/crypto";
+import { base64Encode } from "@/lib/encoding/base64";
 
 export interface EmailAttachment {
   filename: string;

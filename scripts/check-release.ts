@@ -1,5 +1,5 @@
 /**
- * Release gate for the public pilot.
+ * Release gate.
  *   npm run check:release                  (checks the code and .env.local)
  *   SITE_ENV=production SITE_URL=https://… npm run check:release
  * Fails on anything that must not reach the public site.
@@ -25,22 +25,16 @@ const env = process.env;
 const production = env.SITE_ENV === "production";
 if (production) {
   if (!env.SITE_URL?.startsWith("https://")) problems.push("SITE_URL must be the canonical https:// origin in production");
-  if (env.DEMO_MODE === "true") problems.push("DEMO_MODE=true in production: synthetic claims belong in demo and test environments only");
-  if (env.ANALYTICS_ENABLED === "true")
-    warnings.push("ANALYTICS_ENABLED=true: confirm the legal basis (GDPR, TDDDG § 25) was reviewed and the privacy notice is current");
+  if (!env.DATABASE_URL || env.DATABASE_URL.startsWith("pglite:"))
+    problems.push("DATABASE_URL must be a Postgres connection string in production (email addresses, send limit, visit count)");
+  if (!env.RESEND_API_KEY) problems.push("RESEND_API_KEY is missing: the claim email cannot be sent");
+  if (env.EMAIL_LIVE !== "true") problems.push("EMAIL_LIVE is not 'true': passengers would not receive their claim email");
+  if (env.SANDBOX_EMAIL) warnings.push("SANDBOX_EMAIL is set; it has no effect while EMAIL_LIVE=true");
+  if (!env.ANTHROPIC_API_KEY) problems.push("ANTHROPIC_API_KEY is missing: the ticket photo button would be hidden");
+  if (env.ANALYTICS_ENABLED !== "true") warnings.push("ANALYTICS_ENABLED is not 'true': visits are not counted");
 } else {
   warnings.push("SITE_ENV is not 'production': this deployment stays out of search results (noindex). Set it only on the public domain.");
-}
-// Claims service: live filing for passengers.
-if (env.LIVE_SUBMISSION === "true") {
-  if (!env.DATA_ENCRYPTION_KEY) problems.push("LIVE_SUBMISSION needs DATA_ENCRYPTION_KEY");
-  if (!env.RESEND_API_KEY) problems.push("LIVE_SUBMISSION needs RESEND_API_KEY (emails to DB)");
-  if (!env.PAYOUT_IBAN || !env.PAYOUT_ACCOUNT_HOLDER) problems.push("LIVE_SUBMISSION needs PAYOUT_IBAN and PAYOUT_ACCOUNT_HOLDER (DB pays there)");
-  if (!env.ADMIN_PASSWORD || (env.SESSION_SECRET ?? "").length < 32) problems.push("LIVE_SUBMISSION needs ADMIN_PASSWORD and a SESSION_SECRET of 32+ characters");
-  if (!env.INBOUND_DOMAIN || !env.RESEND_WEBHOOK_SECRET) warnings.push("No INBOUND_DOMAIN/RESEND_WEBHOOK_SECRET: DB replies will not reach the back office automatically");
-  warnings.push("LIVE_SUBMISSION=true: confirm the legal review (RDG registration, payment handling, terms) is done");
-} else if (env.AGENT_INTAKE !== "false" && env.DATA_ENCRYPTION_KEY) {
-  warnings.push("Claims service is on in SANDBOX mode: no email reaches DB or passengers");
+  if (env.EMAIL_LIVE === "true") warnings.push("EMAIL_LIVE=true outside production: test runs will email real addresses");
 }
 if (env.BT_SCHLUESSEL)
   warnings.push("Delay lookup enabled: confirm bahnhoftafel.de terms allow your use and keep the source attribution visible");

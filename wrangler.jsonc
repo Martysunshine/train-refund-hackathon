@@ -24,7 +24,7 @@
     { "pattern": "bahnrefund.com", "custom_domain": true },
     { "pattern": "www.bahnrefund.com", "custom_domain": true }
   ]
-  // No "vars" here on purpose: set SITE_ENV, SITE_URL, DEMO_MODE, SUBMISSION_ENABLED,
-  // ANALYTICS_ENABLED as variables and DATABASE_URL, DISPATCH_SECRET, BT_SCHLUESSEL as
-  // secrets in the Cloudflare dashboard or with `npx wrangler secret put`. See docs/SETUP.md.
+  // No "vars" here on purpose: set SITE_ENV, SITE_URL, ANALYTICS_ENABLED, EMAIL_LIVE, EMAIL_FROM
+  // as variables and DATABASE_URL, ANTHROPIC_API_KEY, RESEND_API_KEY, BT_SCHLUESSEL as secrets
+  // in the Cloudflare dashboard or with `npx wrangler secret put`. See docs/SETUP.md.
 }

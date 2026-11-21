@@ -19,8 +19,7 @@ export type FilingRouteKey =
   | "db_follow_up"
   | "operator_list"
   | "eu_form"
-  | "eu_email"
-  | "intake";
+  | "eu_email";
 
 /** DB filing entry point for an eligible estimate, depending on how the ticket was bought. */
 export function selectFilingTarget(channel: BookingChannel): FilingTarget {

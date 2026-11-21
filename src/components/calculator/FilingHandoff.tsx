@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { useCopy } from "@/lib/i18n/client";
@@ -10,14 +9,13 @@ import { EuFormAssistant, type PrefillSeed } from "./EuFormAssistant";
 interface Props {
   onRouteOpen: (route: FilingRouteKey) => void;
   onFilingReported: () => void;
-  showDemoLink: boolean;
   prefillSeed: PrefillSeed;
 }
 
 const CHANNELS: BookingChannel[] = ["account", "guest", "unknown"];
 
 /** DB handoff for an eligible estimate: booking channel, one primary action, EU form as secondary path. */
-export function FilingHandoff({ onRouteOpen, onFilingReported, showDemoLink, prefillSeed }: Props) {
+export function FilingHandoff({ onRouteOpen, onFilingReported, prefillSeed }: Props) {
   const { result: copy } = useCopy();
   const [channel, setChannel] = useState<BookingChannel | "">("");
   const [reported, setReported] = useState(false);
@@ -79,15 +77,6 @@ export function FilingHandoff({ onRouteOpen, onFilingReported, showDemoLink, pre
           </>
         )}
       </div>
-
-      {showDemoLink ? (
-        <p className="demo-link">
-          {/* No prefetch: the calculator result must not trigger any request. */}
-          <Link href="/demo/einreichen" prefetch={false}>
-            {copy.demoLink}
-          </Link>
-        </p>
-      ) : null}
     </div>
   );
 }

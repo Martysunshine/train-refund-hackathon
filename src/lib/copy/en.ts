@@ -246,7 +246,6 @@ export const result = {
     thanks: "Thank you! DB will contact you directly with its decision.",
     note: "Voluntary and anonymous. Clicking the DB link does not count as a claim.",
   },
-  demoLink: "Demo: try submitting through us (synthetic data)",
 };
 
 export const noCompensation: Record<NoCompensationReason, { title: string; body: (d: NoCompDetails) => string }> = {
@@ -484,7 +483,6 @@ export const footer = {
   disclaimer:
     "All information is provided without guarantee and is not legal advice. DB checks every claim and makes its own decision.",
   impressum: "Legal notice",
-  terms: "Terms",
   privacy: "Privacy",
   contact: "Contact",
   lookupAttribution: "Delay archive: bahnhoftafel.de",
@@ -518,111 +516,7 @@ export const lookup = {
   sourceNote: "Source: bahnhoftafel.de (own recordings), delay reports from DB InfraGO.",
 };
 
-export const pipeline = {
-  demoBanner: "Demo with synthetic data. Nothing is sent to DB and nobody gets paid.",
-  demoTitle: (product: string) => `Submit a claim through ${product} (demo)`,
-  demoIntro:
-    "This is what an authorised submission would look like once DB or an authorised partner opens an official way to send claims. Until then, you make your real claim with DB yourself.",
-  disabledTitle: "Demo not enabled",
-  disabledBody:
-    "The submission demo is switched off in this environment. Make your real claim directly with DB.",
-  backToCalculator: "Back to the calculator",
-  regenerate: "Generate new demo data",
-  scenarioLabel: "Behaviour of the simulated recipient",
-  scenarios: {
-    accept: "Accepts the claim",
-    reject_submission: "Rejects the submission (error before acceptance)",
-    timeout_after_accept: "Reply gets lost, claim had arrived",
-    timeout_before_accept: "Reply gets lost, claim had not arrived",
-  },
-  fareLabel: "Fare (synthetic)",
-  delayLabel: "Delay at destination station (synthetic)",
-  reviewTitle: "Check the claim",
-  reviewIntro: "Exactly these details will be sent. If anything changes, you have to confirm again.",
-  review: {
-    recipient: "Recipient",
-    passenger: "Claimant",
-    email: "Email",
-    journey: "Journey",
-    delay: "Delay at destination station",
-    fare: "Fare",
-    estimate: "Estimated compensation",
-    payout: "Payment",
-    payoutValue: "Directly from the recipient to you (demo: no payment)",
-    rules: "Rules as of",
-  },
-  authorityLegend: "Authorisation",
-  authorityDemoNote: "Demo: no real authorisation is created.",
-  authorityRequired: "Confirm the authorisation to submit the claim.",
-  submit: "Submit binding claim",
-  submitting: "Submitting …",
-  notEligible: "These details do not give any compensation that can be paid out. Change the fare or the delay.",
-  errors: {
-    duplicate_claim:
-      "There is already an open claim for this person and journey. Each entitlement is claimed only once. Generate new demo data.",
-    not_eligible: "The server checked the rules again: no compensation can be paid out.",
-    link_revoked: "The status link for this claim has been revoked.",
-    submissions_paused: "Submissions are paused right now. Please try again later.",
-    rate_limited: "Too many attempts. Please wait a moment.",
-    generic: "The submission did not work. Please try again. Nothing was submitted twice.",
-  },
-  status: {
-    title: "Status of your claim",
-    privateNote:
-      "This link is private and valid for 30 days. Anyone who has it can see the status. Do not share it.",
-    refresh: "Refresh",
-    refreshing: "Refreshing …",
-    cancel: "Withdraw claim",
-    cancelHint: "Possible as long as the claim has not been sent yet.",
-    cancelFailed: "The claim is already being sent and can no longer be withdrawn.",
-    revoke: "Disable status link",
-    revokeConfirm: "Really disable it? After that you can no longer view the status.",
-    revokeYes: "Yes, disable link",
-    revoked: "The link is now disabled.",
-    simulateTitle: "Demo: simulate the recipient's decision",
-    simulateNote: "The status only changes when we fetch the decision from the recipient.",
-    simulate: { approved: "Approve", rejected: "Reject", paid: "Pay out" },
-    reference: "Recipient's reference",
-    timeline: "History",
-    summary: "Submitted details",
-    support:
-      "Problems with your claim? Write to us via the contact page. If your claim is rejected, you can contact DB or the arbitration body (Schlichtungsstelle).",
-    unavailable: "The status cannot be loaded right now. Please try again in a few minutes.",
-    invalidTitle: "Link not valid",
-    invalidBody: {
-      not_found: "This status link does not exist.",
-      expired: "This status link has expired.",
-      revoked: "This status link has been disabled.",
-    },
-  },
-  states: {
-    reviewed: { label: "Checked and authorised", body: "You checked the details and gave the authorisation." },
-    queued: { label: "In the queue", body: "The claim will be sent shortly. You can still withdraw it." },
-    sending: { label: "Sending", body: "The claim is being sent to the recipient now." },
-    needs_reconciliation: {
-      label: "Checking",
-      body: "The connection was lost. Before we send again, we ask the recipient whether the claim arrived. This way nothing is submitted twice.",
-    },
-    submitted: {
-      label: "Submitted",
-      body: "The recipient has confirmed receipt. It is now checking your entitlement.",
-    },
-    approved: { label: "Approved", body: "The recipient has approved the claim. Payment will follow." },
-    paid: { label: "Paid", body: "The recipient reports that it has paid you." },
-    failed: {
-      label: "Not submitted",
-      body: "The recipient refused the submission before accepting the claim. You can submit a corrected claim or claim directly with DB.",
-    },
-    rejected: {
-      label: "Rejected",
-      body: "The recipient has rejected the claim. The reason comes from the recipient. You can contact DB or the arbitration body (Schlichtungsstelle).",
-    },
-    cancelled: { label: "Withdrawn", body: "The claim was withdrawn before it was sent. Nothing was sent." },
-  },
-};
-
 export { journey } from "./en-journey";
-export { claims } from "./en-claims";
 
 /** Locale-specific formatting. Money and dates are formatted at render time. */
 export const fmt = {
@@ -634,10 +528,6 @@ export const fmt = {
     const [y, mo, d] = isoDate.split("-");
     return y && mo && d ? `${d}/${mo}/${y}` : isoDate;
   },
-  dateTime: (iso: string) =>
-    new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "medium", timeZone: "Europe/Berlin" }).format(
-      new Date(iso),
-    ),
 };
 
 /** Page metadata and site chrome. */
@@ -651,8 +541,6 @@ export const meta = {
     impressum: "Legal notice",
     privacy: "Privacy",
     contact: "Contact",
-    demo: "Demo: submission",
-    status: "Claim status",
   },
 };
 
@@ -671,14 +559,8 @@ export const chrome = {
     body: "This page does not exist (any more).",
     back: "Go to the compensation calculator",
   },
-  cancel: "Cancel",
-  /** Must stay identical in meaning to authorityText in src/lib/pipeline/demo.ts (version demo-authority-v1). */
-  authorityText: (product: string) =>
-    `I authorise ${product} to send exactly this claim on my behalf to the recipient shown. I can withdraw this authorisation as long as the claim has not been sent yet. The recipient pays the compensation directly to me.`,
-  mockRecipient: "Mock provider (simulates the Servicecenter Fahrgastrechte, nothing is really sent)",
   announceResult: "Result",
   announceHint: "Note",
-  minutesUnit: (m: number) => formatMinutesEn(m),
   missedConnectionStation: "Station of the missed connection",
   euFormLanguageNote:
     "The official form is in German. DB also accepts it in English and then replies in English; the prefilled version is the German form.",

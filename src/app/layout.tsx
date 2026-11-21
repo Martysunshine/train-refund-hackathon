@@ -8,8 +8,6 @@ import { LocaleProvider } from "@/lib/i18n/client";
 import { getCopy, getLocale } from "@/lib/i18n/server";
 import "./globals.css";
 import "@/design/index.css";
-import "@/design/claims.css";
-import "@/design/admin.css";
 
 // Render every page per request: robots/noindex and feature flags come from runtime
 // variables, so nothing environment-specific is frozen into the build.

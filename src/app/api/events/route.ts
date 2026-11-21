@@ -1,7 +1,7 @@
 import { readEnv, getFeatures } from "@/lib/config/env";
 import { isFunnelEvent } from "@/lib/analytics/events";
 import { clientKey, createRateLimiter, isSameOrigin, json, readJson } from "@/lib/http/guards";
-import { withDb } from "@/lib/pipeline/db";
+import { withDb } from "@/lib/db/client";
 import { berlinToday } from "@/lib/rules/dates";
 
 export const dynamic = "force-dynamic";

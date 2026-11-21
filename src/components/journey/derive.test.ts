@@ -5,9 +5,6 @@ import {
   type CalculatorProgressInput,
   deriveJourney,
   type JourneyView,
-  type PipelineState,
-  pipelineView,
-  reviewView,
   type SectionVisibility,
   stepsView,
   trainProgress,
@@ -166,7 +163,7 @@ describe("deriveJourney: the train advances with every answer", () => {
   });
 });
 
-describe("stepsView (multi-step intake)", () => {
+describe("stepsView (multi-step flow)", () => {
   const steps = (answers: boolean[][]) =>
     ["ticket", "journey", "personal", "review"].map((id, i) => ({ id, label: id, answers: answers[i] ?? [] }));
   const goal = { id: "authorised", label: "Beauftragt" };
@@ -339,90 +336,5 @@ describe("deriveJourney invariants", () => {
     expect(v.stations).toHaveLength(5);
     expect(v.stations.filter((s) => s.state === "current")).toHaveLength(1);
     expect(v.stations[v.position]?.state).toBe("current");
-  });
-});
-
-describe("pipelineView", () => {
-  const all: PipelineState[] = [
-    "received",
-    "reviewed",
-    "queued",
-    "sending",
-    "submitted",
-    "approved",
-    "paid",
-    "paid_out",
-    "needs_review",
-    "needs_reconciliation",
-    "failed",
-    "rejected",
-    "cancelled",
-  ];
-
-  it.each(all)("%s has six stations and a train position in range", (state) => {
-    const v = pipelineView(state);
-    expect(v.stations).toHaveLength(6);
-    expect(v.position).toBeGreaterThanOrEqual(0);
-    expect(v.position).toBeLessThan(6);
-    expect(v.stations[v.position]?.state).toBe(state === "paid_out" ? "done" : "current");
-  });
-
-  it("maps the agent flow in order and never moves backwards", () => {
-    const flow: PipelineState[] = ["received", "queued", "sending", "submitted", "approved", "paid", "paid_out"];
-    const positions = flow.map((s) => pipelineView(s).position);
-    expect(positions).toEqual([0, 1, 1, 2, 3, 4, 5]);
-  });
-
-  it("the first station matches the intake goal so both lines read as one journey", () => {
-    expect(pipelineView("received").stations[0]).toMatchObject({ id: "authorised", label: "Beauftragt" });
-  });
-
-  it("needs_review waits where the claim was, with a note", () => {
-    expect(pipelineView("needs_review").position).toBe(0);
-    const v = pipelineView("needs_review", undefined, { reviewFrom: "approved" });
-    expect(v.position).toBe(3);
-    expect(v.status).toBe("waiting");
-    expect(v.note).toBe("Wir prüfen deinen Antrag");
-  });
-
-  it("paid by DB: waiting for the payout; paid out: complete", () => {
-    const paid = pipelineView("paid");
-    expect(paid.status).toBe("waiting");
-    expect(paid.note).toBe("Wir überweisen deinen Anteil");
-    expect(paid.stations[5]?.state).toBe("upcoming");
-    const out = pipelineView("paid_out");
-    expect(out.status).toBe("complete");
-    expect(states(out)).toEqual(["done", "done", "done", "done", "done", "done"]);
-  });
-
-  it("shows submitted only after the provider acknowledged receipt", () => {
-    for (const s of ["queued", "sending", "needs_reconciliation", "failed"] as const) {
-      expect(pipelineView(s).stations[2]?.state).toBe("upcoming");
-    }
-  });
-
-  it("moves while sending and waits while reconciling", () => {
-    expect(pipelineView("sending").status).toBe("transit");
-    expect(pipelineView("needs_reconciliation").status).toBe("waiting");
-  });
-
-  it("stops on failure, rejection and cancellation with a note", () => {
-    for (const s of ["failed", "rejected", "cancelled"] as const) {
-      const v = pipelineView(s);
-      expect(v.status).toBe("stopped");
-      expect(v.note).toBeTruthy();
-    }
-    expect(states(pipelineView("cancelled")).slice(2)).toEqual(["skipped", "skipped", "skipped", "skipped"]);
-  });
-
-  it("review screen: at the first station, moving only while submitting", () => {
-    const idle = reviewView(false);
-    expect(idle.position).toBe(0);
-    expect(idle.status).toBe("active");
-    expect(idle.note).toBeUndefined();
-    const sending = reviewView(true);
-    expect(sending.status).toBe("transit");
-    expect(sending.note).toBe("Antrag wird übermittelt");
-    expect(states(sending)).toEqual(["current", "upcoming", "upcoming", "upcoming", "upcoming", "upcoming"]);
   });
 });

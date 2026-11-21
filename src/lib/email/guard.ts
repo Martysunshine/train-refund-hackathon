@@ -1,8 +1,7 @@
 /**
- * Live/sandbox guard. With LIVE_SUBMISSION off, no email reaches its real recipient:
+ * Live/sandbox guard. With EMAIL_LIVE off, no email reaches its real recipient:
  * it is redirected to SANDBOX_EMAIL (subject marked) or, without a sandbox address,
- * only stored. This applies to DB and passenger emails alike, so local tests with made-up
- * addresses never send real mail and DB never receives a test claim.
+ * not sent at all. Local runs and tests with made-up addresses therefore never mail anyone.
  */
 import { type EmailTransport, logTransport, type OutboundEmail, resendTransport } from "./transport";
 

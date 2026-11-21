@@ -15,9 +15,9 @@ export type StationState = "done" | "current" | "upcoming" | "skipped";
 
 /**
  * active: the train stands at the current station.
- * waiting: paused with a note (trip still ongoing, edits not yet recalculated, queued).
- * transit: moving slowly toward the next station while the server works.
- * stopped: halted with a note (failed, rejected, cancelled).
+ * waiting: paused with a note (trip still ongoing, edits not yet recalculated).
+ * transit: moving slowly toward the next station while the server works (reading a ticket).
+ * stopped: halted with a note.
  * complete: every station done.
  */
 export type JourneyStatus = "active" | "waiting" | "transit" | "stopped" | "complete";
@@ -240,7 +240,7 @@ export function deriveJourney(input: CalculatorProgressInput, copy: JourneyCopy 
 }
 
 /* ------------------------------------------------------------------ */
-/* Multi-step forms (claim intake)                                     */
+/* Multi-step flows                                                     */
 /* ------------------------------------------------------------------ */
 
 export interface FormStep {
@@ -256,14 +256,11 @@ export interface StepsInput {
   steps: readonly FormStep[];
   /** Index of the step on screen. */
   current: number;
-  /**
-   * Station reached after the last step is sent, e.g. "Beauftragt" for the claim intake, the
-   * first station of the status page, so both lines read as one journey.
-   */
+  /** Station reached after the last step, e.g. the claim email in the inbox. */
   goal?: { id: string; label: string };
-  /** The final submit request is running: the train creeps toward the goal. */
+  /** A request for the current step is running: the train creeps toward the next station. */
   submitting?: boolean;
-  /** Short visible note, e.g. "Antrag wird übermittelt". */
+  /** Short visible note, e.g. "Fahrkarte wird gelesen". */
   note?: string;
 }
 
@@ -293,129 +290,4 @@ export function stepsView(input: StepsInput): JourneyView {
     status: submitting && hasNext ? "transit" : "active",
     ...(input.note ? { note: input.note } : {}),
   };
-}
-
-/* ------------------------------------------------------------------ */
-/* Submission pipeline                                                 */
-/* ------------------------------------------------------------------ */
-
-/**
- * Claim states (trainrefund_reference.md, section 3, plus the agent flow):
- * received → queued → sending → submitted → approved → paid → paid_out, with
- * needs_review branching off received, submitted or approved.
- */
-export type PipelineState =
-  | "received"
-  | "reviewed"
-  | "queued"
-  | "sending"
-  | "submitted"
-  | "approved"
-  | "paid"
-  | "paid_out"
-  | "needs_review"
-  | "needs_reconciliation"
-  | "failed"
-  | "rejected"
-  | "cancelled";
-
-const PIPELINE_IDS = ["authorised", "transmitting", "submitted", "decided", "paymentReceived", "paidOut"] as const;
-
-/** Station index of each state on the line (needs_review uses the state it branched from). */
-const PIPELINE_POSITION: Record<Exclude<PipelineState, "needs_review">, number> = {
-  received: 0,
-  reviewed: 0,
-  queued: 1,
-  sending: 1,
-  needs_reconciliation: 1,
-  failed: 1,
-  cancelled: 1,
-  submitted: 2,
-  approved: 3,
-  rejected: 3,
-  paid: 4,
-  paid_out: 5,
-};
-
-function pipelineStations(
-  copy: JourneyCopy,
-  position: number,
-  after: "upcoming" | "skipped" = "upcoming",
-  allDone = false,
-) {
-  return PIPELINE_IDS.map(
-    (id, i): JourneyStation => ({
-      id,
-      label: copy.pipeline[id],
-      state: allDone || i < position ? "done" : i === position ? "current" : after,
-    }),
-  );
-}
-
-/**
- * Review screen before a binding submission: the passenger is at the first station.
- * While the submit request runs, the train creeps toward "In Übermittlung" as the loading state.
- */
-export function reviewView(submitting: boolean, copy: JourneyCopy = germanJourney): JourneyView {
-  return {
-    label: copy.pipelineLabel,
-    stations: pipelineStations(copy, 0),
-    position: 0,
-    status: submitting ? "transit" : "active",
-    ...(submitting ? { note: copy.notes.submitting } : {}),
-  };
-}
-
-interface PipelineOptions {
-  /** For needs_review: the state the claim was in before the manual review (default received). */
-  reviewFrom?: Exclude<PipelineState, "needs_review">;
-}
-
-export function pipelineView(
-  state: PipelineState,
-  copy: JourneyCopy = germanJourney,
-  options: PipelineOptions = {},
-): JourneyView {
-  const label = copy.pipelineLabel;
-  const at = (position: number, status: JourneyStatus, note?: string, after?: "skipped"): JourneyView => ({
-    label,
-    stations: pipelineStations(copy, position, after),
-    position,
-    status,
-    ...(note ? { note } : {}),
-  });
-
-  switch (state) {
-    case "received":
-    case "reviewed":
-      return at(0, "active");
-    case "queued":
-      return at(1, "waiting", copy.notes.queued);
-    case "sending":
-      return at(1, "transit", copy.notes.sending);
-    case "needs_reconciliation":
-      return at(1, "waiting", copy.notes.reconciling);
-    case "needs_review":
-      // A person checks the claim: the train waits where it was, it never moves backwards.
-      return at(PIPELINE_POSITION[options.reviewFrom ?? "received"], "waiting", copy.notes.reviewing);
-    case "failed":
-      return at(1, "stopped", copy.notes.failed);
-    case "cancelled":
-      return at(1, "stopped", copy.notes.cancelled, "skipped");
-    case "submitted":
-      return at(2, "active");
-    case "approved":
-      return at(3, "active");
-    case "rejected":
-      return at(3, "stopped", copy.notes.rejected, "skipped");
-    case "paid":
-      return at(4, "waiting", copy.notes.payingOut);
-    case "paid_out":
-      return {
-        label,
-        stations: pipelineStations(copy, 5, "upcoming", true),
-        position: 5,
-        status: "complete",
-      };
-  }
 }

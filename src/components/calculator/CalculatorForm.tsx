@@ -319,10 +319,6 @@ export function CalculatorForm({ features }: Props) {
           journeyDate={resultFacts.journeyDate ?? ""}
           disruption={resultFacts.disruption ?? "none"}
           stale={stale}
-          showDemoLink={features.demoPipeline}
-          agentIntake={features.agentIntake}
-          feeBps={features.feeBps}
-          facts={resultFacts}
           onRouteOpen={handleRouteOpen}
           onFilingReported={() => track("filing_reported")}
         />

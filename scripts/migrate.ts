@@ -1,10 +1,10 @@
 /**
  * Apply database migrations to DATABASE_URL.
  *   npm run db:migrate
- * Postgres (Neon etc.): run once per environment before enabling the pipeline.
+ * Postgres (Neon etc.): run once per environment before deploying code that needs a new table.
  * PGlite (pglite:…): migrates automatically on first use; running this is optional.
  */
-import { runMigrations, withDb } from "../src/lib/pipeline/db";
+import { runMigrations, withDb } from "../src/lib/db/client";
 
 const url = process.env.DATABASE_URL;
 if (!url) {

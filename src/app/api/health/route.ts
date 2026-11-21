@@ -12,10 +12,12 @@ export function GET() {
     rulesVersion: RULES_VERSION,
     features: {
       delayLookup: f.delayLookup,
-      demoPipeline: f.demoPipeline,
-      submissionEnabled: f.submissionEnabled,
       analytics: f.analytics,
       indexable: f.indexable,
+      photoReading: f.photoReading,
+      claimEmail: f.claimEmail,
+      emailSending: f.emailSending,
+      emailLive: f.emailLive,
     },
   });
 }

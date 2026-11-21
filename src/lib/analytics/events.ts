@@ -24,7 +24,6 @@ const ROUTE_KEYS: FilingRouteKey[] = [
   "operator_list",
   "eu_form",
   "eu_email",
-  "intake",
 ];
 
 export const FUNNEL_EVENTS = [
