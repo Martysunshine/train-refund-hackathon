@@ -555,6 +555,7 @@ export const pipeline = {
     summary: "Eingereichte Angaben",
     support:
       "Probleme mit deinem Antrag? Schreib uns über die Kontaktseite. Bei einer Ablehnung kannst du dich an die DB oder die Schlichtungsstelle wenden.",
+    unavailable: "Der Status ist gerade nicht abrufbar. Bitte versuche es in ein paar Minuten erneut.",
     invalidTitle: "Link nicht gültig",
     invalidBody: {
       not_found: "Diesen Statuslink gibt es nicht.",

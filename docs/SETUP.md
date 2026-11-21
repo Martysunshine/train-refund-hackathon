@@ -104,7 +104,13 @@ npm run deploy
 
 This builds the Next.js app with OpenNext, removes any local `.env` values from the bundle, and deploys the Worker `trainrefund`. The first deploy prints the address, e.g. `https://trainrefund.<your-subdomain>.workers.dev`.
 
-> **Windows note.** OpenNext states Windows support is not guaranteed. If `npm run deploy` fails on Windows, run the same commands in WSL (Ubuntu), or connect the GitHub repository in the Cloudflare dashboard (Workers & Pages → Create → Import a repository) with build command `npm run cf:build` and deploy command `npx wrangler deploy --keep-vars`. That uses Cloudflare's build service, not GitHub Actions.
+> **Windows note.** The OpenNext bundling step creates symbolic links. On Windows without Developer Mode it stops with `EPERM: operation not permitted, symlink … node_modules\pg`. This was reproduced on the development machine. Pick one:
+>
+> 1. **Enable Developer Mode** (Windows Settings → System → For developers → Developer Mode: On), open a new terminal, run `npm run deploy` again. Simplest.
+> 2. **WSL**: `wsl --install -d Ubuntu`, clone the repo inside Ubuntu, install Node 22 there and run `npm install && npm run deploy`.
+> 3. **Cloudflare builds from Git**: dashboard → Workers & Pages → Create → Import a repository, select the repo and branch, build command `npm run cf:build`, deploy command `npx wrangler deploy --keep-vars`. That uses Cloudflare's build service, not GitHub Actions.
+>
+> `npm run dev`, `npm run build`, `npm start` and all tests work on Windows without any of this.
 
 ### 6.3 Variables and secrets
 

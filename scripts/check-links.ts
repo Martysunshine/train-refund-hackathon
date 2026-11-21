@@ -19,8 +19,11 @@ for (const [key, url] of Object.entries(OFFICIAL_LINKS)) {
     const res = await get(url);
     // EUR-Lex answers automated clients with 202 + a challenge page; treat as reachable.
     const ok = res.ok || (res.status === 202 && url.includes("eur-lex.europa.eu"));
-    console.log(`${ok ? "OK  " : "FAIL"} ${res.status} ${key} ${url}${res.redirected ? ` -> ${res.url}` : ""}`);
-    if (!ok) failures += 1;
+    // 429 = the site throttles automated checks; the page exists. Re-check by hand if it persists.
+    const throttled = res.status === 429;
+    const label = ok ? "OK  " : throttled ? "WARN" : "FAIL";
+    console.log(`${label} ${res.status} ${key} ${url}${res.redirected ? ` -> ${res.url}` : ""}`);
+    if (!ok && !throttled) failures += 1;
   } catch (error) {
     failures += 1;
     console.log(`FAIL ---- ${key} ${url} (${error instanceof Error ? error.message : "error"})`);

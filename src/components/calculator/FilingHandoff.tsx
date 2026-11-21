@@ -81,7 +81,10 @@ export function FilingHandoff({ onRouteOpen, onFilingReported, showDemoLink, pre
 
       {showDemoLink ? (
         <p className="demo-link">
-          <Link href="/demo/einreichen">{copy.demoLink}</Link>
+          {/* No prefetch: the calculator result must not trigger any request. */}
+          <Link href="/demo/einreichen" prefetch={false}>
+            {copy.demoLink}
+          </Link>
         </p>
       ) : null}
     </div>
