@@ -3,6 +3,7 @@ import { Value } from "@/components/site/ContentPage";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { SITE } from "@/config/site";
 import type { Features } from "@/lib/config/env";
+import { RETENTION_MONTHS } from "@/lib/db/contacts";
 
 export function DatenschutzDe({ features }: { features: Features }) {
   const o = SITE.operator;
@@ -23,20 +24,19 @@ export function DatenschutzDe({ features }: { features: Features }) {
       <h2>Das Wichtigste in Kürze</h2>
       <ul>
         <li>
-          Der kostenlose Entschädigungsrechner läuft vollständig in deinem Browser. Deine Eingaben im Rechner
-          (Fahrkarte, Fahrpreis, Datum, Verspätung, Antworten) werden nicht an uns übertragen, nicht gespeichert, nicht
-          in Adressen (URLs) übernommen und nicht ausgewertet. Beim Neuladen der Seite sind sie weg.
+          Wir speichern nur deine E-Mail-Adresse, und nur wenn du den Antrag per E-Mail anforderst. Sie dient dazu, dir
+          den fertigen Antrag zu schicken. Werbung schicken wir dir nicht, und wir geben die Adresse nicht weiter.
         </li>
         <li>
-          Nur wenn du uns beauftragst, deinen Antrag bei der DB einzureichen (Einreichungsservice), verarbeiten wir die
-          dafür nötigen Daten: Reisedaten, Fahrkarte, Name, Anschrift, Kontaktdaten und Bankverbindung. Details stehen
-          unten.
+          Ein Foto deiner Fahrkarte wird nur ausgelesen und nicht gespeichert. Reisedaten speichern wir nicht.
         </li>
-        <li>Personenbezogene Daten, Dateien und Bankdaten speichern wir verschlüsselt.</li>
-        <li>
-          Wir setzen kein Tracking, keine Tracking- oder Analyse-Cookies, keine Werbung und keine Sitzungsaufzeichnung
-          ein.
-        </li>
+        <li>Wir reichen nichts bei der DB ein. Den Antrag schickst du selbst an die DB.</li>
+        {features.analytics ? (
+          <li>
+            Besuche zählen wir nur als Summe pro Tag, ohne Kennung, ohne Cookie und ohne etwas auf deinem Gerät zu
+            speichern.
+          </li>
+        ) : null}
         <li>
           Das einzige Cookie ist „lang“. Es wird nur gesetzt, wenn du die Sprache umschaltest, und speichert nur „de“
           oder „en“.
@@ -56,6 +56,68 @@ export function DatenschutzDe({ features }: { features: Features }) {
           Datenschutzhinweise des Hosting-Dienstes
         </ExternalLink>
       </p>
+
+      <h2>Deine E-Mail-Adresse</h2>
+      <p>
+        Wenn du den Antrag per E-Mail anforderst und dafür deine E-Mail-Adresse eingibst, speichern wir sie zusammen mit deiner Sprache, dem Zeitpunkt der Eingabe
+        und der Zahl der Anträge, die wir an diese Adresse geschickt haben. Die Zahl brauchen wir, um Missbrauch zu
+        verhindern: An eine Adresse geht höchstens ein Antrag alle zwei Minuten und höchstens fünf pro Tag. Reisedaten,
+        Beträge oder Fotos speichern wir dazu nicht.
+      </p>
+      <p>
+        <strong>Zweck und Rechtsgrundlage:</strong> Wir verwenden die Adresse, um dir auf deine Anforderung hin den
+        Antrag zu schicken (Art. 6 Abs. 1 lit. b DSGVO), und um unseren Dienst vor Missbrauch zu schützen sowie die Zahl
+        der Nutzer zu kennen (Art. 6 Abs. 1 lit. f DSGVO). Werbung schicken wir dir nicht.
+      </p>
+      <p>
+        <strong>Speicherdauer:</strong> Wir löschen die Adresse {RETENTION_MONTHS} Monate nach deiner letzten Anforderung,
+        oder früher, wenn du es verlangst. Schreib uns dazu an die oben genannte Adresse.
+      </p>
+      <p>
+        <strong>Dienstleister:</strong> Die Adresse liegt in einer Datenbank bei Neon Inc. (Speicherort EU-Region
+        Frankfurt). Die E-Mail mit deinem Antrag versenden wir über Resend Inc. Beide verarbeiten die Daten nur in
+        unserem Auftrag (Art. 28 DSGVO).
+      </p>
+
+      <h2>Foto deiner Fahrkarte</h2>
+      <p>
+        Wenn du ein Foto, einen Screenshot oder ein PDF deiner Fahrkarte hochlädst, senden wir die Datei an Anthropic
+        PBC, um Fahrpreis, Datum, Strecke, Zug und Auftragsnummer auszulesen. Dein Browser verkleinert große Fotos vorher.
+        Wir speichern die Datei nicht; sie existiert bei uns nur für die Dauer der Anfrage. Anthropic verarbeitet sie in
+        unserem Auftrag (Art. 28 DSGVO) und verwendet sie nicht zum Training seiner Modelle. Rechtsgrundlage ist Art. 6
+        Abs. 1 lit. b DSGVO (du forderst das Auslesen an). Was ausgelesen wurde, siehst du vor dem Ergebnis und kannst
+        es ändern.
+      </p>
+
+      <h2>Antrag per E-Mail</h2>
+      <p>
+        Wenn du den Antrag per E-Mail anforderst, senden wir die Angaben zu deiner Fahrt (Fahrkartenart, Fahrpreis,
+        Reisedatum, Verspätung und, falls angegeben, Bahnhöfe, Zug, Auftragsnummer und Uhrzeiten) an unseren Server. Er
+        berechnet die Entschädigung erneut, erstellt den Antragstext und das vorausgefüllte EU-Formular und schickt beides
+        an deine E-Mail-Adresse. Die Reisedaten speichern wir dabei nicht. Name, Anschrift und Bankverbindung fragen wir
+        nicht ab; die trägst du selbst in das Formular ein. Den Antrag sendest du selbst an die DB. Für die DB gelten
+        dann ihre eigenen Datenschutzhinweise.
+      </p>
+
+      <h2>Übermittlung in die USA</h2>
+      <p>
+        Neon, Resend und Anthropic haben ihren Sitz in den USA. Soweit Daten in die USA übermittelt werden oder von dort
+        darauf zugegriffen werden kann, stützt sich das auf den Angemessenheitsbeschluss zum EU-US Data Privacy
+        Framework, soweit der Anbieter darunter zertifiziert ist, und/oder auf EU-Standardvertragsklauseln (Art. 46
+        Abs. 2 lit. c DSGVO).
+      </p>
+
+      {features.analytics ? (
+        <>
+          <h2>Zählung der Besuche</h2>
+          <p>
+            Wir zählen, wie oft die Startseite aufgerufen wird und wie oft der Rechner, das Foto-Auslesen und der Versand
+            des Antrags genutzt werden. Übertragen wird nur der Name des Ereignisses; er wird pro Tag aufsummiert. Es
+            werden keine Eingaben, keine Kennungen und keine Cookies verwendet und nichts auf deinem Gerät gespeichert.
+            Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Verbesserung des Angebots).
+          </p>
+        </>
+      ) : null}
 
       <h2>Cookie für die Spracheinstellung</h2>
       <p>
@@ -77,84 +139,12 @@ export function DatenschutzDe({ features }: { features: Features }) {
         </>
       ) : null}
 
-      {features.analytics ? (
-        <>
-          <h2>Anonyme Nutzungszählung</h2>
-          <p>
-            Wir zählen, wie oft der Rechner gestartet wird, welche Ergebnisart angezeigt wird und welcher offizielle Weg
-            geöffnet wird. Dabei wird nur der Name des Ereignisses übertragen und pro Tag aufsummiert. Es werden keine
-            Eingaben, keine Identifikatoren und keine Cookies verwendet und nichts auf deinem Gerät gespeichert.
-            Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Verbesserung des Angebots).
-          </p>
-        </>
-      ) : null}
-
-      <h2>Einreichung deines Antrags (Einreichungsservice)</h2>
-      <p>
-        Wenn du uns beauftragst, deinen Antrag auf Entschädigung bei der DB einzureichen, verarbeiten wir folgende
-        Daten:
-      </p>
-      <ul>
-        <li>Reisedaten (zum Beispiel Datum, Zug, Start- und Zielbahnhof, Fahrpreis, Verspätung),</li>
-        <li>die hochgeladene Fahrkarte als Datei,</li>
-        <li>Name, Anschrift, E-Mail-Adresse und, wenn du sie angibst, Telefonnummer,</li>
-        <li>IBAN, BIC und Kontoinhaber,</li>
-        <li>
-          die erteilte Vollmacht und Zahlungsanweisung (Zeitpunkt deiner Zustimmung und Fassung des Textes, dem du
-          zugestimmt hast),
-        </li>
-        <li>den Schriftverkehr mit der DB zu deinem Antrag,</li>
-        <li>die Beträge, die wir von der DB erhalten und an dich auszahlen.</li>
-      </ul>
-      <p>
-        <strong>Zweck und Rechtsgrundlage:</strong> Wir verarbeiten diese Daten, um den Vertrag mit dir zu erfüllen:
-        den Antrag einzureichen, ihn zu verfolgen, das Geld entgegenzunehmen und an dich weiterzuleiten (Art. 6 Abs. 1
-        lit. b DSGVO). Buchungsbelege wie Abrechnungen und Zahlungsnachweise bewahren wir auf, weil wir gesetzlich dazu
-        verpflichtet sind (Art. 6 Abs. 1 lit. c DSGVO in Verbindung mit § 147 AO und § 257 HGB).
-      </p>
-      <p>
-        <strong>Bereitstellung:</strong> Die Angaben sind für den Vertrag nötig. Die Telefonnummer ist freiwillig. Ohne
-        die übrigen Angaben können wir deinen Antrag nicht einreichen.
-      </p>
-      <p>
-        <strong>Speicherung und Löschung:</strong> Personenbezogene Daten, Dateien und Bankdaten speichern wir
-        verschlüsselt. Die Daten zu deinem Antrag löschen wir 12 Monate nach Abschluss des Antrags. Ausgenommen sind
-        Buchungsbelege: Sie bewahren wir so lange auf, wie es das Steuer- und Handelsrecht vorschreibt, je nach Art der
-        Unterlage 6 bis 10 Jahre, und löschen sie danach.
-      </p>
-      <p>
-        <strong>Empfänger:</strong> Empfänger deines Antrags ist die DB Fernverkehr AG (Servicecenter Fahrgastrechte).
-        Ihr senden wir das ausgefüllte EU-Formular, deine Fahrkarte und deine Vollmacht. Für die DB gelten ihre eigenen
-        Datenschutzhinweise. Außerdem setzen wir folgende Dienstleister ein, die Daten nur in unserem Auftrag und nach
-        unseren Weisungen verarbeiten (Auftragsverarbeitung nach Art. 28 DSGVO):
-      </p>
-      <ul>
-        <li>{SITE.hosting.name} (Hosting der Website und der Anwendung),</li>
-        <li>Neon Inc. (Datenbank, Speicherort in der EU-Region Frankfurt),</li>
-        <li>Resend Inc. (Versand und Empfang von E-Mails, auch an und von der DB),</li>
-        <li>
-          Anthropic PBC (KI-gestütztes Auslesen von Fahrkarten und E-Mails; Anthropic verwendet die Daten nicht zum
-          Training seiner Modelle).
-        </li>
-      </ul>
-      <p>
-        <strong>Übermittlung in die USA:</strong> Diese Dienstleister haben ihren Sitz in den USA. Soweit Daten in die USA
-        übermittelt werden oder von dort darauf zugegriffen werden kann, stützt sich das auf den Angemessenheitsbeschluss
-        zum EU-US Data Privacy Framework, soweit der Anbieter darunter zertifiziert ist, und/oder auf
-        EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO).
-      </p>
-      <p>
-        <strong>E-Mails an dich:</strong> Wir schreiben dir per E-Mail, wenn dein Antrag eingegangen ist und wenn sich
-        sein Stand ändert, zum Beispiel wenn die DB antwortet oder wir Geld an dich auszahlen. Das gehört zur Erfüllung
-        des Vertrags (Art. 6 Abs. 1 lit. b DSGVO). Werbung schicken wir dir nicht.
-      </p>
-
       <h2>Links zur DB und zur EU-Kommission</h2>
       <p>
         Wenn du einem Link zur DB oder zur EU-Kommission folgst, verlässt du unsere Website. Wir geben dabei keine
         Eingaben und keine Herkunftsadresse (Referrer) weiter. Auf diesen Seiten gelten die Datenschutzhinweise der
-        jeweiligen Anbieter. Das Vorausfüllen des EU-Formulars geschieht nur in deinem Browser. Ein E-Mail-Entwurf wird
-        in deinem eigenen E-Mail-Programm geöffnet und erst gesendet, wenn du selbst auf Senden klickst.
+        jeweiligen Anbieter. Das Herunterladen des vorausgefüllten EU-Formulars auf der Website geschieht nur in deinem
+        Browser.
       </p>
 
       <h2>Kontakt per E-Mail</h2>
@@ -172,13 +162,11 @@ export function DatenschutzDe({ features }: { features: Features }) {
         (Art. 77 DSGVO), zum Beispiel in dem Bundesland, in dem du wohnst.
       </p>
 
-      <h2>Automatisierte Verarbeitung, keine automatisierte Entscheidung</h2>
+      <h2>Keine automatisierte Entscheidung</h2>
       <p>
-        Die Schätzung im Rechner ist ein Hinweis für dich. Im Einreichungsservice liest eine Software, darunter ein
-        KI-Modell, deine Fahrkarte und die Antworten der DB aus. Die KI entnimmt dabei nur Angaben (zum Beispiel
-        Zugnummer, Datum oder die Entscheidung der DB); sie entscheidet nichts. Unklare Fälle prüft ein Mensch. Über
-        deinen Anspruch entscheidet allein die DB. Es findet keine automatisierte Entscheidung im Sinne von Art. 22
-        DSGVO durch uns statt.
+        Die Berechnung ist eine Schätzung nach festen Regeln und ein Hinweis für dich. Das KI-Modell liest nur Angaben
+        von deiner Fahrkarte aus; es entscheidet nichts und berechnet keine Beträge. Über deinen Anspruch entscheidet
+        allein die DB. Es findet keine automatisierte Entscheidung im Sinne von Art. 22 DSGVO durch uns statt.
       </p>
     </>
   );

@@ -4,13 +4,15 @@
  */
 export const journey = {
   calculatorLabel: "Progress of your check",
+  photoLabel: "Progress with your ticket photo",
+  photo: { photo: "Photo", result: "Result", email: "Claim by email" },
   stepOf: (step: number, total: number) => `Step ${step} of ${total}`,
   calculator: {
     case: "Ticket & journey",
     journey: "Fare & delay",
     context: "Details",
     result: "Result",
-    file: "File claim",
+    file: "Claim by email",
     officialRoute: "Official route",
   },
   /** Read by screen readers after each station name. */
@@ -23,5 +25,6 @@ export const journey = {
   notes: {
     ongoing: "Continue after you arrive at your destination station",
     stale: "Details changed: calculate again",
+    reading: "Reading your ticket",
   },
 };

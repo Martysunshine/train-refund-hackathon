@@ -2,26 +2,22 @@
  * Email addresses: the only personal data the site keeps. One row per address, no journey data.
  * The row also carries the send limit for the claim email, so the endpoint cannot be used to
  * flood an inbox: at most one email per address every MIN_GAP_MINUTES, MAX_PER_DAY per day.
+ * An address is stored only when the passenger asks for the claim by email. Addresses not used
+ * for RETENTION_MONTHS are deleted whenever a claim email is sent, so the retention limit holds
+ * without a scheduled job.
  */
 import type { Queryable } from "./client";
 
 export const MIN_GAP_MINUTES = 2;
 export const MAX_PER_DAY = 5;
+/** Stated in the privacy notice. */
+export const RETENTION_MONTHS = 24;
 
 export type ContactLocale = "de" | "en";
 
 /** Lower-case and trim. Validation of the format happens at the request boundary. */
 export function normaliseEmail(email: string): string {
   return email.trim().toLowerCase();
-}
-
-/** Remember an address (first screen). Never changes the send counters. */
-export async function saveContact(db: Queryable, email: string, locale: ContactLocale): Promise<void> {
-  await db.query(
-    `INSERT INTO contacts (email, locale) VALUES ($1, $2)
-     ON CONFLICT (email) DO UPDATE SET locale = EXCLUDED.locale`,
-    [normaliseEmail(email), locale],
-  );
 }
 
 /**
@@ -36,11 +32,12 @@ export async function reserveSend(
   today: string,
 ): Promise<boolean> {
   const r = await db.query(
-    `INSERT INTO contacts (email, locale, last_sent_at, sends_day, sends_on_day, claims_sent)
-     VALUES ($1, $2, $3::timestamptz, $4::date, 1, 1)
+    `INSERT INTO contacts (email, locale, last_sent_at, last_seen_at, sends_day, sends_on_day, claims_sent)
+     VALUES ($1, $2, $3::timestamptz, $3::timestamptz, $4::date, 1, 1)
      ON CONFLICT (email) DO UPDATE SET
        locale = EXCLUDED.locale,
        last_sent_at = EXCLUDED.last_sent_at,
+       last_seen_at = EXCLUDED.last_seen_at,
        sends_on_day = CASE WHEN contacts.sends_day = EXCLUDED.sends_day THEN contacts.sends_on_day + 1 ELSE 1 END,
        sends_day = EXCLUDED.sends_day,
        claims_sent = contacts.claims_sent + 1
@@ -60,4 +57,13 @@ export async function releaseSend(db: Queryable, email: string): Promise<void> {
      WHERE email = $1`,
     [normaliseEmail(email)],
   );
+}
+
+/** Delete addresses not used for RETENTION_MONTHS. Returns how many were deleted. */
+export async function purgeOldContacts(db: Queryable, now = new Date()): Promise<number> {
+  const r = await db.query(
+    `DELETE FROM contacts WHERE last_seen_at < $1::timestamptz - make_interval(months => $2)`,
+    [now.toISOString(), RETENTION_MONTHS],
+  );
+  return r.rowCount;
 }

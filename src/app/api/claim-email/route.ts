@@ -2,8 +2,9 @@ import { sendClaimEmail } from "@/lib/claim-email/send";
 import { claimEmailRequestSchema } from "@/lib/claim-email/request";
 import { emailFrom, getFeatures, readEnv, siteUrl } from "@/lib/config/env";
 import { withDb } from "@/lib/db/client";
+import { purgeOldContacts } from "@/lib/db/contacts";
 import { createMailer } from "@/lib/email/guard";
-import { clientKey, createRateLimiter, isSameOrigin, json, readJson } from "@/lib/http/guards";
+import { createRateLimiter, isSameOrigin, json, readJson, withinIpLimit } from "@/lib/http/guards";
 import { berlinToday } from "@/lib/rules/dates";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
   if (!isSameOrigin(request)) return json({ error: "forbidden" }, 403);
   const env = readEnv();
   if (!getFeatures(env).claimEmail || !env.DATABASE_URL) return json({ error: "unavailable" }, 503);
-  if (!allow(clientKey(request))) return json({ error: "rate_limited" }, 429);
+  if (!withinIpLimit(allow, request)) return json({ error: "rate_limited" }, 429);
 
   let body: unknown;
   try {
@@ -49,6 +50,8 @@ export async function POST(request: Request) {
         from: emailFrom(env),
         siteHost: new URL(siteUrl(env)).host,
       });
+      // Enforces the retention limit in the privacy notice without a scheduled job.
+      await purgeOldContacts(db, now).catch(() => undefined);
       if (result.ok && getFeatures(env).analytics) {
         await db
           .query(

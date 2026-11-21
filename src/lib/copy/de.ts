@@ -14,16 +14,17 @@ import type {
   TicketType,
 } from "@/lib/rules/types";
 import type { BookingChannel } from "@/lib/routes/select-route";
+import type { ReadIssue } from "@/lib/ticket/to-form";
 import { formatCents, formatMinutes, spokenCents } from "./format";
 
 export const newTab: string = "(öffnet in einem neuen Tab)";
 
 export const hero = {
-  eyebrow: "Unabhängiger Rechner für den DB-Fernverkehr",
-  headline: "Zug verspätet? Prüfe deine mögliche Entschädigung.",
-  lede: "Gib Fahrpreis und Verspätung am Zielbahnhof ein. Du siehst sofort, wie viel Entschädigung dir voraussichtlich zusteht, und kommst direkt zum offiziellen Antrag bei der DB.",
+  eyebrow: "Kostenlos · ohne Provision · DB-Fernverkehr",
+  headline: "Zug verspätet? Hol dir dein Geld zurück.",
+  lede: "Lade ein Foto deiner Fahrkarte hoch oder gib die Fahrt selbst ein. Du siehst sofort, wie viel dir zusteht, und bekommst den fertigen Antrag per E-Mail. Den schickst du selbst an die DB.",
   cta: "Jetzt prüfen",
-  trust: ["Kostenlos", "Ohne Anmeldung", "Deine Angaben bleiben im Browser"],
+  trust: ["Kostenlos, ohne Provision", "Sofort-Ergebnis per Foto", "Gespeichert wird nur deine E-Mail"],
   example: {
     tag: "Beispiel",
     label: "Mögliche Entschädigung",
@@ -183,7 +184,7 @@ export const result = {
     basis === "half_return"
       ? `Hin- und Rückfahrt: die Hälfte von ${formatCents(fareCents)} × ${rate} % bei ${delay} Minuten Verspätung am Zielbahnhof.`
       : `${formatCents(fareCents)} Fahrpreis × ${rate} % bei ${delay} Minuten Verspätung am Zielbahnhof.`,
-  whoFiles: "Du reichst den Antrag bei der DB ein. Die DB prüft deinen Anspruch.",
+  whoFiles: "Du stellst den Antrag selbst bei der DB. Die DB prüft deinen Anspruch.",
   whoPays: "Die DB zahlt eine Entschädigung direkt an dich aus, in der Regel per Überweisung.",
   delaySource: {
     passenger: "Grundlage sind deine Angaben. Die DB prüft die tatsächliche Verspätung.",
@@ -374,7 +375,7 @@ export const euForm = {
   copyFailed: "Kopieren nicht möglich. Bitte markiere den Text.",
   instructionsLink: "Anleitung der DB zum EU-Formular",
   prefill: {
-    title: "Formular mit deinen Reisedaten vorausfüllen (optional)",
+    title: "Formular mit deinen Reisedaten herunterladen (optional)",
     intro:
       "Wir tragen deine Reisedaten direkt in deinem Browser in das offizielle Formular ein. Nichts wird an uns gesendet. Persönliche Daten, Bankverbindung und Bestätigung trägst du selbst ein.",
     origin: "Abfahrtsbahnhof",
@@ -398,16 +399,16 @@ export const how = {
   title: "So funktioniert’s",
   steps: [
     {
-      title: "Fahrt eingeben",
-      body: "Fahrkarte, Fahrpreis und Verspätung am Zielbahnhof. Ohne Konto und ohne Upload.",
+      title: "Fahrkarte zeigen",
+      body: "Lade ein Foto oder einen Screenshot der Fahrkarte hoch. Oder gib Fahrkarte, Preis und Verspätung selbst ein.",
     },
     {
-      title: "Schätzung sehen",
-      body: "Ab 60 Minuten Verspätung 25 %, ab 120 Minuten 50 % des Fahrpreises. Die DB zahlt ab 4 €.",
+      title: "Ergebnis sehen",
+      body: "Ab 60 Minuten Verspätung 25 %, ab 120 Minuten 50 % des Fahrpreises. Bei Hin- und Rückfahrt zählt der halbe Preis. Die DB zahlt ab 4 €.",
     },
     {
-      title: "Bei der DB einreichen",
-      body: "Reiche selbst kostenlos bei der DB ein, oder beauftrage uns: Wir stellen den Antrag und überweisen dir das Geld. Provision nur bei Erfolg.",
+      title: "Antrag per E-Mail bekommen und weiterleiten",
+      body: "Gib am Ende deine E-Mail-Adresse ein. Du bekommst den fertigen Antrag und das ausgefüllte EU-Formular. Name und Bankverbindung ergänzen, an die DB weiterleiten. Die DB zahlt direkt an dich.",
     },
   ],
 };
@@ -423,11 +424,11 @@ export const faq: {
   items: [
     {
       q: "Wer zahlt die Entschädigung?",
-      a: "Die DB entscheidet und zahlt. Reichst du selbst ein, zahlt sie direkt an dich, ohne Kosten. Beauftragst du uns, stellen wir den Antrag als dein Vertreter, die DB zahlt an uns und wir überweisen dir den Betrag abzüglich unserer Erfolgsprovision (siehe AGB). Wir sind unabhängig und kein Angebot der Deutschen Bahn.",
+      a: "Die DB entscheidet und zahlt direkt an dich. Du stellst den Antrag selbst, wir bereiten ihn nur vor. Wir nehmen keine Provision und sind kein Angebot der Deutschen Bahn.",
     },
     {
       q: "Wie wird die Entschädigung berechnet?",
-      a: "Bei einer abgeschlossenen Fahrt zählt die Verspätung am Zielbahnhof deiner Fahrkarte. Ab 60 Minuten sind es 25 %, ab 120 Minuten 50 % des gezahlten Fahrpreises. Beträge unter 4 € zahlt die DB nicht aus. Ausnahmen sind möglich, zum Beispiel wenn du beim Kauf schon von der Verspätung wusstest.",
+      a: "Bei einer abgeschlossenen Fahrt zählt die Verspätung am Zielbahnhof deiner Fahrkarte. Ab 60 Minuten sind es 25 %, ab 120 Minuten 50 % des gezahlten Fahrpreises, bei einer Hin- und Rückfahrkarte des halben Preises. Beträge unter 4 € zahlt die DB nicht aus. Ausnahmen sind möglich, zum Beispiel wenn du beim Kauf schon von der Verspätung wusstest.",
     },
     {
       q: "Zählt die Verspätung bei der Abfahrt?",
@@ -435,12 +436,16 @@ export const faq: {
     },
     {
       q: "Welche Fahrkarten werden unterstützt?",
-      a: "Im Pilot: einfache Fahrten im Fernverkehr (ICE, IC/EC), bei der DB gekauft, für eine Person. Für andere Fahrkarten zeigen wir dir den passenden offiziellen Weg.",
+      a: "Einfache Fahrten sowie Hin- und Rückfahrten im Fernverkehr (ICE, IC/EC), bei der DB gekauft, für eine Person. Für Deutschlandticket, Zeitkarten und andere Fahrkarten zeigen wir dir die festen Beträge und den offiziellen Weg.",
     },
     {
       q: "Was passiert mit meinen Angaben?",
-      a: "Die Berechnung läuft vollständig in deinem Browser. Deine Angaben werden nicht an uns gesendet, nicht gespeichert und nicht ausgewertet. Beim Neuladen der Seite sind sie weg.",
+      a: "Wir speichern nur deine E-Mail-Adresse, und nur wenn du den Antrag per E-Mail anforderst, um ihn dir zu schicken. Besuche zählen wir ohne Namen oder Kennung. Ein Foto deiner Fahrkarte wird nur gelesen (mit Claude von Anthropic) und nicht gespeichert. Deine Reisedaten gehen nur dann an unseren Server, wenn du den Antrag per E-Mail anforderst, und werden auch dann nicht gespeichert. Keine Werbung, keine Weitergabe.",
       privacy: true,
+    },
+    {
+      q: "Muss ich den Antrag per E-Mail stellen?",
+      a: "Nein. Du kannst auch online im DB-Konto oder über die Auftragssuche auf bahn.de beantragen. Stelle jeden Anspruch nur einmal.",
     },
     {
       q: "Bis wann muss ich den Antrag stellen?",
@@ -488,6 +493,119 @@ export const lookup = {
   sourceNote: "Quelle: bahnhoftafel.de (eigene Aufzeichnung), Verspätungsmeldungen DB InfraGO.",
 };
 
+export const start = {
+  title: "Was steht dir zu?",
+  intro: "Zeig uns deine Fahrkarte oder gib die Fahrt selbst ein. Das Ergebnis siehst du sofort hier. Deine E-Mail-Adresse brauchen wir erst ganz am Ende.",
+  privacyNote: "Gespeichert wird nur deine E-Mail-Adresse, und nur wenn du den Antrag per E-Mail anforderst.",
+  privacyLink: "Datenschutz",
+  photoButton: "Ticket-Foto hochladen",
+  photoBadge: "Sofort-Ergebnis",
+  photoHint: "Foto, Screenshot oder PDF. Wir lesen die Fahrkarte und speichern sie nicht.",
+  manualButton: "Selbst eingeben",
+  manualHint: "Fahrkarte, Preis und Verspätung von Hand eintragen.",
+  startOver: "Neu starten",
+};
+
+export const photo = {
+  reading: "Wir lesen deine Fahrkarte …",
+  readingNote: "Das dauert meist nur ein paar Sekunden.",
+  failed: {
+    read_failed: "Wir konnten die Fahrkarte nicht lesen. Trag die Angaben bitte selbst ein.",
+    type: "Dieses Dateiformat können wir nicht lesen. Nimm ein Foto (JPG, PNG), einen Screenshot oder ein PDF.",
+    size: "Die Datei ist zu groß. Höchstens 5 MB.",
+    rate_limited: "Zu viele Fotos in kurzer Zeit. Trag die Angaben selbst ein oder versuch es gleich noch einmal.",
+    unavailable: "Das Lesen von Fotos ist gerade nicht verfügbar. Trag die Angaben bitte selbst ein.",
+  },
+  checkTitle: "Bitte prüfe die Angaben",
+  checkIntro: "Was wir lesen konnten, ist schon eingetragen.",
+  issues: {
+    not_a_ticket: "Das sieht nicht nach einer Bahnfahrkarte aus.",
+    low_confidence: "Das Foto war schwer zu lesen. Prüfe die Angaben.",
+    unknown_ticket_type: "Welche Fahrkarte es ist, konnten wir nicht erkennen.",
+    missing_fare: "Den Fahrpreis konnten wir nicht lesen.",
+    foreign_currency: "Der Preis ist nicht in Euro angegeben.",
+    missing_date: "Das Reisedatum konnten wir nicht lesen.",
+    future_date: "Das Reisedatum liegt in der Zukunft.",
+  } satisfies Record<ReadIssue, string>,
+  retry: "Anderes Foto wählen",
+};
+
+export const quick = {
+  readTitle: "Von deiner Fahrkarte gelesen",
+  labels: { route: "Strecke", date: "Reisedatum", train: "Zug", fare: "Fahrpreis", ticket: "Fahrkarte" },
+  edit: "Angaben ändern",
+  bandQuestion: "Wie viel später bist du am Zielbahnhof angekommen?",
+  bandHint: "Die Verspätung steht nicht auf der Fahrkarte. Wähle deine, der Betrag steht schon daneben.",
+  bands: { under60: "Weniger als 60 Minuten", "60to119": "60 bis 119 Minuten", "120plus": "120 Minuten oder mehr" },
+  noMoney: "0 €",
+  reviewAmount: "prüft die DB",
+  ticketNames: {
+    db_single: "Einfache Fahrt",
+    return: "Hin- und Rückfahrt",
+    deutschlandticket: "Deutschlandticket",
+    season_pass: "Zeitkarte oder BahnCard 100",
+    group: "Mehrere Reisende",
+    international: "Internationale Fahrt",
+    regional_only: "Nur Nahverkehr",
+    other_carrier: "Anderes Bahnunternehmen",
+    unsure: "Unklar",
+  } satisfies Record<TicketType, string>,
+  bandPhrase: { "60to119": "60 bis 119 Minuten", "120plus": "mindestens 120 Minuten" },
+  explanation: (fareCents: number, rate: number, phrase: string, basis: FareBasis) =>
+    basis === "half_return"
+      ? `Hin- und Rückfahrt: die Hälfte von ${formatCents(fareCents)} × ${rate} % bei ${phrase} Verspätung am Zielbahnhof.`
+      : `${formatCents(fareCents)} Fahrpreis × ${rate} % bei ${phrase} Verspätung am Zielbahnhof.`,
+  delayFromPicture: (m: number) => `Laut deinem Bild ${formatMinutes(m)} Verspätung am Zielbahnhof.`,
+  confirm:
+    "Das stimmt: Ich bin mit dieser gültigen Fahrkarte am Ziel angekommen, habe für diese Fahrt noch keinen Antrag gestellt, wusste beim Kauf nichts von der Verspätung und habe den Fahrpreis nicht erstattet bekommen.",
+  confirmError: "Bestätige bitte diese Angaben, bevor wir den Antrag schicken.",
+  notTrue: "Trifft etwas davon nicht zu, oder hast du einen Anschluss verpasst?",
+  notTrueAction: "Schritt für Schritt prüfen",
+};
+
+export const claimEmail = {
+  title: "Dein Antrag per E-Mail",
+  intro:
+    "Wir schicken dir den fertigen Antrag an die DB und das offizielle EU-Formular, schon mit deinen Reisedaten ausgefüllt. Du ergänzt Name und Bankverbindung und leitest die E-Mail selbst an die DB weiter.",
+  free: "Kostenlos. Wir reichen nichts für dich ein und bekommen nichts von deiner Entschädigung.",
+  detailsLegend: "Reisedaten für den Antrag (empfohlen)",
+  detailsHint: "Was du hier einträgst, steht schon im Antrag und im Formular. Alles freiwillig.",
+  fields: {
+    origin: "Abfahrtsbahnhof",
+    destination: "Zielbahnhof laut Fahrkarte",
+    train: "Zug, z. B. ICE 597",
+    bookingNumber: "Auftragsnummer",
+    scheduledArrival: "Planmäßige Ankunft (HH:MM)",
+    actualArrival: "Tatsächliche Ankunft (HH:MM)",
+  },
+  timeError: "Gib die Uhrzeit als HH:MM ein, z. B. 14:05.",
+  previewTitle: "So sieht dein Antrag an die DB aus",
+  previewNote: "Name, Anschrift und Bankverbindung trägst du selbst im Formular ein. Wir sehen sie nie.",
+  emailLabel: "Deine E-Mail-Adresse",
+  emailPlaceholder: "name@beispiel.de",
+  emailHint: "Dorthin schicken wir den Antrag. Gespeichert wird nur diese Adresse.",
+  emailError: "Gib eine gültige E-Mail-Adresse ein, z. B. name@beispiel.de.",
+  button: "Erstattungsantrag an meine E-Mail senden",
+  sending: "Wird gesendet …",
+  sent: (email: string) => `Gesendet an ${email}.`,
+  sentNext:
+    "Öffne die E-Mail und folge den drei Schritten darin. Kommt sie nicht in ein paar Minuten, sieh im Spam-Ordner nach.",
+  sandboxSent: (email: string) => `Testbetrieb: Die E-Mail ging an die Testadresse statt an ${email}.`,
+  sandboxNotSent: "Testbetrieb: Der Antrag wurde erstellt, aber keine E-Mail versendet.",
+  errors: {
+    address_limit: "An diese Adresse ging gerade schon ein Antrag. Warte zwei Minuten; höchstens fünf Anträge pro Tag.",
+    not_eligible: "Mit diesen Angaben ergibt sich keine auszahlbare Entschädigung.",
+    rate_limited: "Zu viele Versuche. Bitte warte kurz.",
+    send_uncertain:
+      "Wir wissen nicht sicher, ob die E-Mail rausging. Sieh in ein paar Minuten in dein Postfach, bevor du es noch einmal versuchst.",
+    generic: "Das Senden hat nicht geklappt. Versuche es noch einmal, oder kopiere den Antrag unten.",
+  },
+  unavailable: "Der E-Mail-Versand ist hier nicht eingerichtet. Kopiere den Antrag und lade das Formular unten herunter.",
+  copyText: "Antragstext kopieren",
+  copied: "Kopiert",
+  otherWays: "Andere Wege: online bei der DB oder Formular selbst ausfüllen",
+};
+
 export { journey } from "./de-journey";
 
 /** Locale-specific formatting. Money and dates are formatted at render time. */
@@ -508,7 +626,7 @@ export const meta = {
   ogLocale: "de_DE",
   tagline: "Entschädigung bei Zugverspätung prüfen",
   description:
-    "Unabhängiger Rechner für die Verspätungsentschädigung im DB-Fernverkehr. Kostenlos, ohne Anmeldung, deine Angaben bleiben im Browser.",
+    "Zug verspätet? Foto der Fahrkarte hochladen, Entschädigung sofort sehen und den fertigen Antrag per E-Mail bekommen. Kostenlos, ohne Provision.",
   titles: {
     impressum: "Impressum",
     privacy: "Datenschutz",

@@ -11,7 +11,7 @@ export const SITE = {
   name: "BahnRefund",
   tagline: "Entschädigung bei Zugverspätung prüfen",
   description:
-    "Unabhängiger Rechner für die Verspätungsentschädigung im DB-Fernverkehr. Kostenlos, ohne Anmeldung, deine Angaben bleiben im Browser.",
+    "Zug verspätet? Foto der Fahrkarte hochladen, Entschädigung sofort sehen und den fertigen Antrag per E-Mail bekommen. Kostenlos, ohne Provision.",
   /** Canonical origin without trailing slash. Overridden at runtime by SITE_URL. */
   defaultUrl: "http://localhost:3000",
   operator: {

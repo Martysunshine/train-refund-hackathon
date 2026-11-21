@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { berlinDaysAgo } from "./helpers";
+import { berlinDaysAgo, startByHand } from "./helpers";
 
 test("German by default; switching to English keeps typed values and re-renders in place", async ({ page }) => {
   await page.goto("/");
@@ -7,6 +7,7 @@ test("German by default; switching to English keeps typed values and re-renders 
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Zug verspätet?");
 
   // Start filling in German, then switch.
+  await startByHand(page);
   await page.locator("#field-ticket-type").selectOption("db_single");
   await page.locator("#field-outcome").selectOption("arrived_none");
   await page.locator("#field-fare").fill("80,00");
@@ -27,7 +28,7 @@ test("German by default; switching to English keeps typed values and re-renders 
   await page.getByRole("button", { name: "Calculate compensation" }).click();
   await expect(page.getByTestId("result-amount")).toHaveText("€20.00");
   await expect(page.getByRole("heading", { name: "Estimated compensation" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Claim with DB/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Email the refund claim to me" })).toBeVisible();
 
   // The choice persists across pages; legal pages say the German text is binding.
   await page.goto("/impressum");

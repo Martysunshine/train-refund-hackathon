@@ -70,7 +70,7 @@ export function SelectField<T extends string>(props: SelectFieldProps<T>) {
 interface TextFieldProps extends BaseProps {
   value: string;
   onChange: (value: string) => void;
-  type?: "text" | "date";
+  type?: "text" | "date" | "email";
   inputMode?: "decimal" | "numeric" | "text";
   autoComplete?: string;
   max?: string;

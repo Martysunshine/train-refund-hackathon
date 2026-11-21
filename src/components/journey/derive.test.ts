@@ -233,7 +233,7 @@ describe("deriveJourney with a result on screen", () => {
     const v = deriveJourney(input({ facts: COMPLETE, visible: CONTEXT, result }));
     expect(v.position).toBe(3);
     expect(states(v)).toEqual(["done", "done", "done", "current", "upcoming"]);
-    expect(labels(v)[4]).toBe("Antrag stellen");
+    expect(labels(v)[4]).toBe("Antrag per E-Mail");
   });
 
   it("eligible estimate with the DB link opened: filing is current, never done", () => {

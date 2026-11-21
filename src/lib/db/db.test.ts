@@ -1,7 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { type Db, pgliteDb, runMigrations } from "./client";
-import { MAX_PER_DAY, normaliseEmail, releaseSend, reserveSend, saveContact } from "./contacts";
+import { MAX_PER_DAY, normaliseEmail, purgeOldContacts, releaseSend, reserveSend } from "./contacts";
 import { MIGRATIONS } from "./migrations";
 
 let pg: PGlite;
@@ -45,22 +45,22 @@ describe("migrations", () => {
 
 describe("contacts", () => {
   it("stores addresses lower-case and trimmed, one row per address", async () => {
-    await saveContact(db, "  Erika@Example.COM ", "de");
-    await saveContact(db, "erika@example.com", "en");
+    expect(await reserveSend(db, "  Erika@Example.COM ", "de", T0, TODAY)).toBe(true);
+    expect(await reserveSend(db, "erika@example.com", "en", at(3), TODAY)).toBe(true);
     const all = (await db.query("SELECT email FROM contacts")).rows;
     expect(all).toEqual([{ email: "erika@example.com" }]);
     expect((await row("erika@example.com"))?.locale).toBe("en");
     expect(normaliseEmail(" A@B.DE ")).toBe("a@b.de");
   });
 
-  it("refuses upper-case addresses at the database level as well", async () => {
-    await expect(db.query("INSERT INTO contacts (email) VALUES ('Erika@example.com')")).rejects.toThrow();
+  it("an address is stored only when a claim email is reserved", async () => {
+    expect((await db.query("SELECT 1 FROM contacts")).rows).toHaveLength(0);
+    await reserveSend(db, "erika@example.com", "de", T0, TODAY);
+    expect((await db.query("SELECT 1 FROM contacts")).rows).toHaveLength(1);
   });
 
-  it("saving an address never touches the send counters", async () => {
-    expect(await reserveSend(db, "erika@example.com", "de", T0, TODAY)).toBe(true);
-    await saveContact(db, "erika@example.com", "de");
-    expect(await row("erika@example.com")).toMatchObject({ claims_sent: 1, sends_on_day: 1 });
+  it("refuses upper-case addresses at the database level as well", async () => {
+    await expect(db.query("INSERT INTO contacts (email) VALUES ('Erika@example.com')")).rejects.toThrow();
   });
 
   it("allows one claim email per address every two minutes", async () => {
@@ -78,6 +78,16 @@ describe("contacts", () => {
     expect(await reserveSend(db, "erika@example.com", "de", at(60), TODAY)).toBe(false);
     expect(await reserveSend(db, "erika@example.com", "de", at(24 * 60), "2026-11-22")).toBe(true);
     expect(await row("erika@example.com")).toMatchObject({ sends_on_day: 1, claims_sent: MAX_PER_DAY + 1 });
+  });
+
+  it("deletes addresses not used for 24 months, and only those", async () => {
+    expect(await reserveSend(db, "old@example.com", "de", new Date("2024-11-20T10:00:00Z"), "2024-11-20")).toBe(true);
+    expect(await reserveSend(db, "recent@example.com", "de", new Date("2025-01-10T10:00:00Z"), "2025-01-10")).toBe(true);
+    expect(await reserveSend(db, "returning@example.com", "de", new Date("2024-01-01T10:00:00Z"), "2024-01-01")).toBe(true);
+    expect(await reserveSend(db, "returning@example.com", "de", new Date("2026-11-01T10:00:00Z"), "2026-11-01")).toBe(true);
+    expect(await purgeOldContacts(db, T0)).toBe(1);
+    const left = (await db.query<{ email: string }>("SELECT email FROM contacts ORDER BY email")).rows.map((r) => r.email);
+    expect(left).toEqual(["recent@example.com", "returning@example.com"]);
   });
 
   it("a released reservation can be retried at once", async () => {

@@ -191,4 +191,12 @@ export const MIGRATIONS: Migration[] = [
       )`,
     ],
   },
+  {
+    version: 5,
+    name: "contacts: last use, for the retention limit",
+    statements: [
+      `ALTER TABLE contacts ADD COLUMN last_seen_at timestamptz NOT NULL DEFAULT now()`,
+      `CREATE INDEX contacts_last_seen ON contacts (last_seen_at)`,
+    ],
+  },
 ];

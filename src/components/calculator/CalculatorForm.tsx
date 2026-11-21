@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { ClaimEmailPanel } from "@/components/flow/ClaimEmailPanel";
 import { deriveJourney } from "@/components/journey/derive";
+import { EMPTY_JOURNEY, type JourneyDetails } from "@/lib/ticket/journey";
 import { JourneyTrack } from "@/components/journey/JourneyTrack";
 import { useCopy } from "@/lib/i18n/client";
 import type { ClientFeatures } from "@/lib/config/env";
@@ -35,13 +37,20 @@ import { announcement, ResultPanel } from "./ResultPanel";
 
 interface Props {
   features: ClientFeatures;
+  /** Answers and journey details read from a ticket photo. */
+  initial?: { values: FormValues; journey: JourneyDetails };
+  /** Shown above the form, e.g. what to check after a photo. */
+  notice?: ReactNode;
+  email: string;
+  onEmailChange: (email: string) => void;
 }
 
 /**
- * The public calculator. All passenger input lives in this component's memory:
- * nothing is written to the URL, browser storage, logs or analytics.
+ * The calculator, by hand. All passenger input lives in this component's memory: nothing is
+ * written to the URL, browser storage, logs or analytics, and nothing leaves the browser until
+ * the passenger asks for the claim by email.
  */
-export function CalculatorForm({ features }: Props) {
+export function CalculatorForm({ features, initial, notice, email, onEmailChange }: Props) {
   const t = useCopy();
   const copy = t.form;
   const fieldErrorMessage = t.fieldErrorMessage;
@@ -51,7 +60,7 @@ export function CalculatorForm({ features }: Props) {
     { value: "unsure", label: copy.triState.unsure },
   ];
   const [today] = useState(() => berlinToday());
-  const [values, setValues] = useState<FormValues>(EMPTY_FORM);
+  const [values, setValues] = useState<FormValues>(initial?.values ?? EMPTY_FORM);
   const [delaySource, setDelaySource] = useState<DelaySource>("passenger");
   const [submitted, setSubmitted] = useState<{ result: EvaluationResult; values: FormValues; delaySource: DelaySource } | null>(null);
   const [errors, setErrors] = useState<FieldError[]>([]);
@@ -147,6 +156,7 @@ export function CalculatorForm({ features }: Props) {
     <div className="calc" data-handoff-opened={handoffOpened ? "true" : "false"} data-result-kind={result?.kind ?? ""}>
       <JourneyTrack sticky view={deriveJourney({ facts, visible, errors, result, stale, handoffOpened }, t.journey)} />
       <form className="calc-form" noValidate onSubmit={handleSubmit} aria-describedby="calc-intro">
+        {notice}
         <p className="calc-intro" id="calc-intro">
           {copy.intro}
         </p>
@@ -319,6 +329,25 @@ export function CalculatorForm({ features }: Props) {
           journeyDate={resultFacts.journeyDate ?? ""}
           disruption={resultFacts.disruption ?? "none"}
           stale={stale}
+          emailPanel={
+            result.kind === "eligible_estimate" &&
+            submitted &&
+            (resultFacts.ticketType === "db_single" || resultFacts.ticketType === "return") ? (
+              <ClaimEmailPanel
+                result={result}
+                ticketType={resultFacts.ticketType}
+                disruption={resultFacts.disruption ?? "none"}
+                fare={submitted.values.fare}
+                journeyDate={resultFacts.journeyDate ?? ""}
+                delay={{ minutes: result.delayMinutes, exact: true }}
+                initialJourney={initial?.journey ?? EMPTY_JOURNEY}
+                email={email}
+                onEmailChange={onEmailChange}
+                available={features.claimEmail}
+                onSent={() => setHandoffOpened(true)}
+              />
+            ) : null
+          }
           onRouteOpen={handleRouteOpen}
           onFilingReported={() => track("filing_reported")}
         />

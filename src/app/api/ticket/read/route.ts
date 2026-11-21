@@ -1,6 +1,6 @@
 import { createClaudeAgent } from "@/lib/agent/claude";
 import { readEnv } from "@/lib/config/env";
-import { clientKey, createRateLimiter, isSameOrigin, json } from "@/lib/http/guards";
+import { createRateLimiter, isSameOrigin, json, withinIpLimit } from "@/lib/http/guards";
 import { MAX_TICKET_BYTES, sniffTicketType } from "@/lib/ticket/file";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   if (!isSameOrigin(request)) return json({ error: "forbidden" }, 403);
   const apiKey = readEnv().ANTHROPIC_API_KEY;
   if (!apiKey) return json({ error: "unavailable" }, 503);
-  if (!allow(clientKey(request))) return json({ error: "rate_limited" }, 429);
+  if (!withinIpLimit(allow, request)) return json({ error: "rate_limited" }, 429);
 
   let file: File | null = null;
   try {

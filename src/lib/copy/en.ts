@@ -14,6 +14,7 @@ import type {
   TicketType,
 } from "@/lib/rules/types";
 import type { BookingChannel } from "@/lib/routes/select-route";
+import type { ReadIssue } from "@/lib/ticket/to-form";
 
 const euro = new Intl.NumberFormat("en-IE", {
   style: "currency",
@@ -50,11 +51,11 @@ function articleFor(n: number): "a" | "an" {
 export const newTab = "(opens in a new tab)";
 
 export const hero = {
-  eyebrow: "Independent calculator for DB long-distance trains",
-  headline: "Train delayed? Check the compensation you could get.",
-  lede: "Enter your fare and the delay at your destination station. You will see straight away how much compensation you are likely to get, and you can go directly to the official claim with DB.",
+  eyebrow: "Free · no commission · DB long-distance trains",
+  headline: "Train delayed? Get your money back.",
+  lede: "Upload a photo of your ticket or enter the journey yourself. You see straight away how much you are owed and get the finished claim by email. You send it to DB yourself.",
   cta: "Check now",
-  trust: ["Free", "No sign-up", "Your details stay in your browser"],
+  trust: ["Free, no commission", "Instant result from a photo", "Only your email is stored"],
   example: {
     tag: "Example",
     label: "Possible compensation",
@@ -214,7 +215,7 @@ export const result = {
     basis === "half_return"
       ? `Return ticket: half of ${formatCentsEn(fareCents)} × ${rate}% for ${articleFor(delay)} ${delay}-minute delay at the destination station.`
       : `${formatCentsEn(fareCents)} fare × ${rate}% for ${articleFor(delay)} ${delay}-minute delay at the destination station.`,
-  whoFiles: "You submit the claim to DB. DB checks your entitlement.",
+  whoFiles: "You make the claim with DB yourself. DB checks your entitlement.",
   whoPays: "DB pays any compensation directly to you, usually by bank transfer.",
   delaySource: {
     passenger: "Based on the details you entered. DB checks the actual delay.",
@@ -405,7 +406,7 @@ export const euForm = {
   copyFailed: "Copying is not possible. Please select the text.",
   instructionsLink: "DB's guide to the EU form",
   prefill: {
-    title: "Prefill the form with your journey details (optional)",
+    title: "Download the form with your journey details (optional)",
     intro:
       "We enter your journey details into the official form directly in your browser. Nothing is sent to us. You add your personal details, bank details and confirmation yourself.",
     origin: "Departure station",
@@ -429,16 +430,16 @@ export const how = {
   title: "How it works",
   steps: [
     {
-      title: "Enter your journey",
-      body: "Ticket, fare and delay at your destination station. No account and no upload.",
+      title: "Show your ticket",
+      body: "Upload a photo or screenshot of your ticket. Or enter the ticket, fare and delay yourself.",
     },
     {
-      title: "See your estimate",
-      body: "From 60 minutes' delay you get 25% of the fare, from 120 minutes 50%. DB pays amounts from €4.",
+      title: "See your result",
+      body: "From 60 minutes' delay you get 25% of the fare, from 120 minutes 50%. For a return ticket, half the price counts. DB pays amounts from €4.",
     },
     {
-      title: "Claim with DB",
-      body: "Claim from DB yourself for free, or let us do it: we file the claim and transfer the money to you. Commission only if it succeeds.",
+      title: "Get the claim by email and forward it",
+      body: "At the end, enter your email address. You receive the finished claim and the completed EU form. Add your name and bank details and forward it to DB. DB pays you directly.",
     },
   ],
 };
@@ -454,11 +455,11 @@ export const faq: {
   items: [
     {
       q: "Who pays the compensation?",
-      a: "DB decides and pays. If you claim yourself, DB pays you directly at no cost. If you ask us to, we file the claim as your representative, DB pays us and we transfer the amount to you minus our success fee (see Terms). We are independent and not a Deutsche Bahn service.",
+      a: "DB decides and pays you directly. You make the claim yourself; we only prepare it. We take no commission and are not a Deutsche Bahn service.",
     },
     {
       q: "How is the compensation calculated?",
-      a: "For a completed journey, what counts is the delay at the destination station on your ticket. From 60 minutes it is 25%, from 120 minutes 50% of the fare you paid. DB does not pay out amounts under €4. Exceptions are possible, for example if you already knew about the delay when you bought the ticket.",
+      a: "For a completed journey, what counts is the delay at the destination station on your ticket. From 60 minutes it is 25%, from 120 minutes 50% of the fare you paid, or of half the price for a return ticket. DB does not pay out amounts under €4. Exceptions are possible, for example if you already knew about the delay when you bought the ticket.",
     },
     {
       q: "Does a late departure count?",
@@ -466,12 +467,16 @@ export const faq: {
     },
     {
       q: "Which tickets are supported?",
-      a: "In the pilot: single long-distance journeys (ICE, IC/EC) bought from DB, for one person. For other tickets we show you the right official route.",
+      a: "Single and return journeys on long-distance trains (ICE, IC/EC) bought from DB, for one person. For the Deutschlandticket, season tickets and other tickets we show you the fixed amounts and the official route.",
     },
     {
       q: "What happens to my details?",
-      a: "The calculation runs entirely in your browser. Your details are not sent to us, not stored and not analysed. They are gone when you reload the page.",
+      a: "We store only your email address, and only when you ask for the claim by email, to send it to you. We count visits without names or identifiers. A photo of your ticket is only read (with Claude by Anthropic) and not stored. Your journey details reach our server only when you ask for the claim by email, and are not stored then either. No advertising, no passing on.",
       privacy: true,
+    },
+    {
+      q: "Do I have to claim by email?",
+      a: "No. You can also claim online in your DB account or through the order search on bahn.de. Claim each entitlement only once.",
     },
     {
       q: "When do I have to make my claim?",
@@ -519,6 +524,117 @@ export const lookup = {
   sourceNote: "Source: bahnhoftafel.de (own recordings), delay reports from DB InfraGO.",
 };
 
+export const start = {
+  title: "What are you owed?",
+  intro: "Show us your ticket or enter the journey yourself. You see the result right here. We only need your email address at the very end.",
+  privacyNote: "The only thing we store is your email address, and only when you ask for the claim by email.",
+  privacyLink: "Privacy",
+  photoButton: "Upload ticket photo",
+  photoBadge: "Instant result",
+  photoHint: "Photo, screenshot or PDF. We read the ticket and do not store it.",
+  manualButton: "Enter it yourself",
+  manualHint: "Type in the ticket, fare and delay.",
+  startOver: "Start again",
+};
+
+export const photo = {
+  reading: "Reading your ticket …",
+  readingNote: "This usually takes a few seconds.",
+  failed: {
+    read_failed: "We could not read the ticket. Please enter the details yourself.",
+    type: "We cannot read this file type. Use a photo (JPG, PNG), a screenshot or a PDF.",
+    size: "The file is too large. 5 MB at most.",
+    rate_limited: "Too many photos in a short time. Enter the details yourself or try again in a moment.",
+    unavailable: "Reading photos is not available right now. Please enter the details yourself.",
+  },
+  checkTitle: "Please check the details",
+  checkIntro: "What we could read is already filled in.",
+  issues: {
+    not_a_ticket: "This does not look like a train ticket.",
+    low_confidence: "The photo was hard to read. Check the details.",
+    unknown_ticket_type: "We could not tell which kind of ticket it is.",
+    missing_fare: "We could not read the fare.",
+    foreign_currency: "The price is not in euros.",
+    missing_date: "We could not read the travel date.",
+    future_date: "The travel date is in the future.",
+  } satisfies Record<ReadIssue, string>,
+  retry: "Choose another photo",
+};
+
+export const quick = {
+  readTitle: "Read from your ticket",
+  labels: { route: "Route", date: "Travel date", train: "Train", fare: "Fare", ticket: "Ticket" },
+  edit: "Change details",
+  bandQuestion: "How late did you arrive at your destination station?",
+  bandHint: "The delay is not on the ticket. Pick yours; the amount is already next to it.",
+  bands: { under60: "Less than 60 minutes", "60to119": "60 to 119 minutes", "120plus": "120 minutes or more" },
+  noMoney: "€0",
+  reviewAmount: "DB decides",
+  ticketNames: {
+    db_single: "Single journey",
+    return: "Return journey",
+    deutschlandticket: "Deutschlandticket",
+    season_pass: "Season ticket or BahnCard 100",
+    group: "Several travellers",
+    international: "International journey",
+    regional_only: "Regional trains only",
+    other_carrier: "Another rail company",
+    unsure: "Unclear",
+  } satisfies Record<TicketType, string>,
+  bandPhrase: { "60to119": "60 to 119 minutes", "120plus": "120 minutes or more" },
+  explanation: (fareCents: number, rate: number, phrase: string, basis: FareBasis) =>
+    basis === "half_return"
+      ? `Return ticket: half of ${formatCentsEn(fareCents)} × ${rate}% for a delay of ${phrase} at the destination station.`
+      : `${formatCentsEn(fareCents)} fare × ${rate}% for a delay of ${phrase} at the destination station.`,
+  delayFromPicture: (m: number) => `Your picture shows a delay of ${formatMinutesEn(m)} at the destination station.`,
+  confirm:
+    "That's right: I arrived at my destination with this valid ticket, have not claimed for this journey yet, did not know about the delay when I bought the ticket, and have not had the fare refunded.",
+  confirmError: "Please confirm these details before we send the claim.",
+  notTrue: "Does any of this not apply, or did you miss a connection?",
+  notTrueAction: "Check step by step",
+};
+
+export const claimEmail = {
+  title: "Your claim by email",
+  intro:
+    "We send you the finished claim to DB and the official EU form, already filled in with your journey. You add your name and bank details and forward the email to DB yourself.",
+  free: "Free. We do not submit anything for you and get nothing from your compensation.",
+  detailsLegend: "Journey details for the claim (recommended)",
+  detailsHint: "What you enter here is already in the claim and the form. All optional.",
+  fields: {
+    origin: "Departure station",
+    destination: "Destination station on your ticket",
+    train: "Train, e.g. ICE 597",
+    bookingNumber: "Order number",
+    scheduledArrival: "Scheduled arrival (HH:MM)",
+    actualArrival: "Actual arrival (HH:MM)",
+  },
+  timeError: "Enter the time as HH:MM, e.g. 14:05.",
+  previewTitle: "This is your claim to DB",
+  previewNote: "You add your name, address and bank details in the form yourself. We never see them.",
+  emailLabel: "Your email address",
+  emailPlaceholder: "name@example.com",
+  emailHint: "We send the claim there. This address is the only thing we store.",
+  emailError: "Enter a valid email address, e.g. name@example.com.",
+  button: "Email the refund claim to me",
+  sending: "Sending …",
+  sent: (email: string) => `Sent to ${email}.`,
+  sentNext: "Open the email and follow the three steps in it. If it has not arrived in a few minutes, check your spam folder.",
+  sandboxSent: (email: string) => `Test mode: the email went to the test address instead of ${email}.`,
+  sandboxNotSent: "Test mode: the claim was created, but no email was sent.",
+  errors: {
+    address_limit: "A claim was just sent to this address. Wait two minutes; at most five claims a day.",
+    not_eligible: "These details do not give any compensation that can be paid out.",
+    rate_limited: "Too many attempts. Please wait a moment.",
+    send_uncertain: "We are not sure whether the email went out. Check your inbox in a few minutes before trying again.",
+    generic: "Sending did not work. Try again, or copy the claim below.",
+  },
+  unavailable: "Sending email is not set up here. Copy the claim and download the form below.",
+  copyText: "Copy claim text",
+  copied: "Copied",
+  otherWays: "Other ways: online with DB, or fill in the form yourself",
+};
+
 export { journey } from "./en-journey";
 
 /** Locale-specific formatting. Money and dates are formatted at render time. */
@@ -539,7 +655,7 @@ export const meta = {
   ogLocale: "en_GB",
   tagline: "Check compensation for train delays",
   description:
-    "Independent calculator for delay compensation on DB long-distance trains. Free, no sign-up, your details stay in your browser.",
+    "Train delayed? Upload a photo of your ticket, see your compensation straight away and get the finished claim by email. Free, no commission.",
   titles: {
     impressum: "Legal notice",
     privacy: "Privacy",

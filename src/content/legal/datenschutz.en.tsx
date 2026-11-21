@@ -3,6 +3,7 @@ import { Value } from "@/components/site/ContentPage";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { SITE } from "@/config/site";
 import type { Features } from "@/lib/config/env";
+import { RETENTION_MONTHS } from "@/lib/db/contacts";
 import { countryEn } from "./country";
 
 export function DatenschutzEn({ features }: { features: Features }) {
@@ -27,19 +28,18 @@ export function DatenschutzEn({ features }: { features: Features }) {
       <h2>The key points</h2>
       <ul>
         <li>
-          The free compensation calculator runs entirely in your browser. Your inputs in the calculator (ticket, fare,
-          date, delay, answers) are not sent to us, not stored, not added to addresses (URLs) and not analysed. When you
-          reload the page, they are gone.
+          We store only your email address, and only when you ask for the claim by email. We use it to send you the
+          finished claim. We do not send you advertising and do not pass the address on.
         </li>
-        <li>
-          Only if you instruct us to file your claim with DB (claim filing service) do we process the data needed for
-          it: journey details, ticket, name, address, contact details and bank details. Details are below.
-        </li>
-        <li>We store personal data, files and bank details encrypted.</li>
-        <li>We use no tracking, no tracking or analytics cookies, no advertising and no session recording.</li>
-        <li>
-          The only cookie is “lang”. It is set only when you switch the language, and it stores only “de” or “en”.
-        </li>
+        <li>A photo of your ticket is only read, not stored. We do not store journey details.</li>
+        <li>We do not submit anything to DB. You send the claim to DB yourself.</li>
+        {features.analytics ? (
+          <li>
+            We count visits only as a daily total, without identifiers, without cookies and without storing anything on
+            your device.
+          </li>
+        ) : null}
+        <li>The only cookie is “lang”. It is set only when you switch the language, and it stores only “de” or “en”.</li>
       </ul>
 
       <h2>Providing the website (hosting)</h2>
@@ -54,6 +54,64 @@ export function DatenschutzEn({ features }: { features: Features }) {
           Privacy notice of the hosting service
         </ExternalLink>
       </p>
+
+      <h2>Your email address</h2>
+      <p>
+        When you ask for the claim by email and enter your email address for it, we store it together with your language, the time you entered it and the
+        number of claims we have sent to it. We need that number to prevent abuse: one address receives at most one claim
+        every two minutes and at most five a day. We do not store journey details, amounts or photos with it.
+      </p>
+      <p>
+        <strong>Purpose and legal basis:</strong> We use the address to send you the claim when you ask for it (Art.
+        6(1)(b) GDPR), and to protect our service against abuse and know how many people use it (Art. 6(1)(f) GDPR). We
+        do not send you advertising.
+      </p>
+      <p>
+        <strong>Retention:</strong> We delete the address {RETENTION_MONTHS} months after you last asked for a claim, or
+        earlier if you ask us to. To do so, write to the address above.
+      </p>
+      <p>
+        <strong>Service providers:</strong> The address is kept in a database at Neon Inc. (stored in the EU region
+        Frankfurt). We send the email with your claim through Resend Inc. Both process the data only on our behalf (Art.
+        28 GDPR).
+      </p>
+
+      <h2>Photo of your ticket</h2>
+      <p>
+        When you upload a photo, screenshot or PDF of your ticket, we send the file to Anthropic PBC to read the fare,
+        date, route, train and order number. Your browser scales large photos down first. We do not store the file; it
+        exists on our side only for the duration of the request. Anthropic processes it on our behalf (Art. 28 GDPR) and
+        does not use it to train its models. The legal basis is Art. 6(1)(b) GDPR (you ask for the reading). You see what
+        was read before the result and can change it.
+      </p>
+
+      <h2>Claim by email</h2>
+      <p>
+        When you ask for the claim by email, we send your journey details (ticket type, fare, travel date, delay and, if
+        you entered them, stations, train, order number and times) to our server. It calculates the compensation again,
+        creates the claim text and the pre-filled EU form, and sends both to your email address. We do not store the
+        journey details. We do not ask for your name, address or bank details; you add them to the form yourself. You
+        send the claim to DB yourself, and DB’s own privacy notice then applies.
+      </p>
+
+      <h2>Transfer to the USA</h2>
+      <p>
+        Neon, Resend and Anthropic are based in the USA. Where data is transferred to the USA or can be accessed from
+        there, this is based on the adequacy decision for the EU-US Data Privacy Framework, where the provider is
+        certified under it, and/or on EU standard contractual clauses (Art. 46(2)(c) GDPR).
+      </p>
+
+      {features.analytics ? (
+        <>
+          <h2>Counting visits</h2>
+          <p>
+            We count how often the start page is opened and how often the calculator, photo reading and claim email are
+            used. Only the name of the event is transmitted, and it is totalled per day. No inputs, no identifiers and no
+            cookies are used, and nothing is stored on your device. The legal basis is Art. 6(1)(f) GDPR (improving the
+            service).
+          </p>
+        </>
+      ) : null}
 
       <h2>Cookie for the language setting</h2>
       <p>
@@ -75,78 +133,11 @@ export function DatenschutzEn({ features }: { features: Features }) {
         </>
       ) : null}
 
-      {features.analytics ? (
-        <>
-          <h2>Anonymous usage count</h2>
-          <p>
-            We count how often the calculator is started, which type of result is shown and which official route is
-            opened. Only the name of the event is transmitted, and it is totalled per day. No inputs, no identifiers and
-            no cookies are used, and nothing is stored on your device. The legal basis is Art. 6(1)(f) GDPR (improving
-            the service).
-          </p>
-        </>
-      ) : null}
-
-      <h2>Filing your claim (claim filing service)</h2>
-      <p>If you instruct us to file your compensation claim with DB, we process the following data:</p>
-      <ul>
-        <li>journey details (for example date, train, departure and destination station, fare, delay),</li>
-        <li>the uploaded ticket file,</li>
-        <li>name, address, email address and, if you provide it, phone number,</li>
-        <li>IBAN, BIC and account holder,</li>
-        <li>
-          the authorisation and payment instruction you gave (time of your consent and the version of the text you
-          agreed to),
-        </li>
-        <li>correspondence with DB about your claim,</li>
-        <li>the amounts we receive from DB and pay out to you.</li>
-      </ul>
-      <p>
-        <strong>Purpose and legal basis:</strong> We process this data to perform our contract with you: to file the
-        claim, follow it up, receive the money and pass it on to you (Art. 6(1)(b) GDPR). We keep accounting records
-        such as statements and proof of payment because the law requires us to (Art. 6(1)(c) GDPR in conjunction with §
-        147 AO and § 257 HGB).
-      </p>
-      <p>
-        <strong>Providing data:</strong> The details are needed for the contract. The phone number is optional. Without
-        the other details we cannot file your claim.
-      </p>
-      <p>
-        <strong>Storage and deletion:</strong> We store personal data, files and bank details encrypted. We delete the
-        data about your claim 12 months after the claim is closed. Accounting records are an exception: we keep them for
-        as long as tax and commercial law requires, 6 to 10 years depending on the type of record, and delete them
-        afterwards.
-      </p>
-      <p>
-        <strong>Recipients:</strong> The recipient of your claim is DB Fernverkehr AG (Servicecenter Fahrgastrechte). We
-        send them the completed EU form, your ticket and your authorisation. DB’s own privacy notice applies to DB. We
-        also use the following service providers, who process data only on our behalf and according to our instructions
-        (data processing under Art. 28 GDPR):
-      </p>
-      <ul>
-        <li>{SITE.hosting.name} (hosting of the website and the application),</li>
-        <li>Neon Inc. (database, stored in the EU region Frankfurt),</li>
-        <li>Resend Inc. (sending and receiving emails, including to and from DB),</li>
-        <li>Anthropic PBC (AI-assisted reading of tickets and emails; Anthropic does not use the data to train its models).</li>
-      </ul>
-      <p>
-        <strong>Transfer to the USA:</strong> These service providers are based in the USA. Where data is transferred to
-        the USA or can be accessed from there, this is based on the adequacy decision for the EU-US Data Privacy
-        Framework, where the provider is certified under it, and/or on EU standard contractual clauses (Art. 46(2)(c)
-        GDPR).
-      </p>
-      <p>
-        <strong>Emails to you:</strong> We email you when we have received your claim and when its status changes, for
-        example when DB replies or when we pay money out to you. This is part of performing the contract (Art. 6(1)(b)
-        GDPR). We do not send you advertising.
-      </p>
-
       <h2>Links to DB and the European Commission</h2>
       <p>
         When you follow a link to DB or the European Commission, you leave our website. We do not pass on any inputs or
         the referring address (referrer). The privacy notices of the respective providers apply on those sites.
-        Pre-filling the EU form happens only in your browser. An email draft opens in your own email program and is only
-        sent when you click send yourself.
+        Downloading the pre-filled EU form on the website happens only in your browser.
       </p>
 
       <h2>Contact by email</h2>
@@ -164,11 +155,10 @@ export function DatenschutzEn({ features }: { features: Features }) {
         the federal state (Bundesland) where you live.
       </p>
 
-      <h2>Automated processing, no automated decision-making</h2>
+      <h2>No automated decision-making</h2>
       <p>
-        The calculator’s estimate is guidance for you. In the claim filing service, software, including an AI model,
-        reads your ticket and DB’s replies. The AI only extracts information (for example train number, date or DB’s
-        decision); it decides nothing. A person checks unclear cases. Only DB decides on your claim. We do not make any
+        The calculation is an estimate based on fixed rules and guidance for you. The AI model only reads details from
+        your ticket; it decides nothing and calculates no amounts. Only DB decides on your claim. We do not make any
         automated decision within the meaning of Art. 22 GDPR.
       </p>
     </>

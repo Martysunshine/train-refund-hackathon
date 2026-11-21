@@ -19,6 +19,17 @@ export function isSameOrigin(request: Request): boolean {
   }
 }
 
+/**
+ * Per-IP limit for routes that cost money or send mail. Keyed only on cf-connecting-ip, which
+ * Cloudflare sets and clients cannot forge. Without it (local runs, tests) the IP limit is
+ * skipped and the route's own limits (e.g. per email address in the database) still apply.
+ * x-forwarded-for is not used here: a client can send any value and dodge the limit.
+ */
+export function withinIpLimit(allow: (key: string) => boolean, request: Request): boolean {
+  const ip = request.headers.get("cf-connecting-ip");
+  return ip === null || allow(ip);
+}
+
 /** Best-effort client key for in-memory rate limiting. Never logged or stored. */
 export function clientKey(request: Request): string {
   return (

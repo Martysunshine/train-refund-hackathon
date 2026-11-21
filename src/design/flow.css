@@ -1,0 +1,438 @@
+/* The check on the start page: email + two ways in, photo reading, instant result, claim email. */
+
+.flow {
+  scroll-margin-top: var(--space-4);
+}
+
+.flow-bar {
+  margin: 0 0 var(--space-3);
+}
+
+.flow-restart {
+  min-height: 36px;
+  padding-inline: 0;
+  font-size: var(--text-sm);
+}
+
+/* ------------------------------------------------------------------ */
+/* Start                                                               */
+/* ------------------------------------------------------------------ */
+
+.start-intro {
+  margin: 0 0 var(--space-5);
+  color: var(--muted);
+}
+
+.start-email {
+  margin-bottom: var(--space-5);
+}
+
+.start-email .field {
+  max-width: 30rem;
+}
+
+.start-privacy {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+
+.start-actions {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .start-actions {
+    grid-template-columns: 1.25fr 1fr;
+    align-items: start;
+  }
+
+  .start-actions--single {
+    grid-template-columns: minmax(0, 22rem);
+  }
+}
+
+.start-action {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.start-action .btn {
+  width: 100%;
+  min-height: 60px;
+}
+
+.start-photo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  font-size: var(--text-lg);
+  box-shadow: var(--shadow-raised);
+}
+
+.start-photo-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.16);
+}
+
+.start-photo-text {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--space-2);
+  text-align: left;
+}
+
+.start-badge {
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--lime);
+  color: var(--ink);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.01em;
+}
+
+.start-manual {
+  font-size: var(--text-md);
+}
+
+.start-hint {
+  margin: 0;
+  color: var(--subtle);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+/* ------------------------------------------------------------------ */
+/* Reading the photo                                                   */
+/* ------------------------------------------------------------------ */
+
+.reading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+}
+
+.reading-title {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.reading-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--line);
+  border-top-color: var(--green);
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spinner {
+    animation: flow-spin 0.9s linear infinite;
+  }
+}
+
+@keyframes flow-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Instant result                                                      */
+/* ------------------------------------------------------------------ */
+
+.quick-read {
+  margin: var(--space-4) 0 var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--soft);
+}
+
+.quick-read-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.quick-read-title {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.quick-read-head .btn-link {
+  min-height: 36px;
+  padding: 0;
+  font-size: var(--text-sm);
+}
+
+.quick-read-list {
+  display: grid;
+  gap: var(--space-2) var(--space-5);
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  margin: 0;
+}
+
+.quick-read-list dt {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.quick-read-list dd {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.quick-read .notice {
+  margin: var(--space-3) 0 0;
+}
+
+.quick-bands {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.quick-bands-title {
+  font-size: var(--text-lg);
+}
+
+.quick-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+}
+
+.quick-band-label {
+  flex: 1 1 auto;
+}
+
+.quick-band-amount {
+  flex: none;
+  color: var(--muted);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.quick-band-amount--money {
+  color: var(--green);
+  font-size: var(--text-lg);
+}
+
+.quick-band:has(input:checked) {
+  border-color: var(--green);
+  background: var(--green-tint);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+
+.quick-delay-note {
+  margin: 0 0 var(--space-3);
+  font-weight: var(--weight-semibold);
+}
+
+.quick-switch {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.quick-switch p {
+  margin: 0 0 var(--space-2);
+}
+
+/* ------------------------------------------------------------------ */
+/* Claim email                                                         */
+/* ------------------------------------------------------------------ */
+
+.claim-email {
+  margin: var(--space-5) 0;
+  padding: var(--space-5) 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.claim-email-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+
+.claim-email-intro {
+  margin: 0 0 var(--space-4);
+}
+
+.claim-email-details {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.claim-email-details > .field-label {
+  padding: 0;
+}
+
+.claim-email-details > .field-hint {
+  margin: 4px 0 var(--space-3);
+}
+
+.claim-preview,
+.other-ways {
+  margin: 0 0 var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.claim-preview > summary,
+.other-ways > summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: var(--space-3) var(--space-4);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.claim-preview-body {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.claim-preview-subject {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.claim-preview-subject .field-label {
+  display: inline;
+}
+
+.claim-preview-text {
+  max-height: 20rem;
+  margin: 0 0 var(--space-2);
+  padding: var(--space-3);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--soft);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.claim-preview-text:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.claim-email-send {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.claim-email-send .field {
+  max-width: 30rem;
+}
+
+.claim-confirm {
+  margin: 0;
+}
+
+.claim-confirm .checkbox-line {
+  display: flex;
+  align-items: flex-start;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.claim-confirm .checkbox-line input {
+  flex: none;
+  margin: 1px 0 0;
+}
+
+.claim-email-button {
+  min-height: 56px;
+}
+
+.claim-email-free {
+  margin: 0;
+  color: var(--subtle);
+  font-size: var(--text-sm);
+}
+
+.claim-email-status {
+  margin: var(--space-3) 0 0;
+  font-weight: var(--weight-semibold);
+}
+
+.claim-email-status:empty {
+  display: none;
+}
+
+.claim-email-status--sent {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--green);
+  border-radius: var(--radius);
+  background: var(--green-tint);
+  color: var(--green-strong);
+}
+
+.claim-email-status--error {
+  color: var(--danger);
+}
+
+/* Honeypot: present for bots, invisible to people and assistive technology. */
+.hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.other-ways > .handoff {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-4);
+  border-top: 0;
+}
+
+.notice-title {
+  margin: 0 0 var(--space-2);
+}
+
+.notice-list {
+  margin: 0;
+  padding-left: 1.25em;
+}

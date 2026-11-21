@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { sendClaim, startByHand } from "./helpers";
 
 /**
  * Journey line: the train that shows where the passenger is in the calculator.
@@ -34,8 +35,9 @@ test.beforeEach(async ({ context }) => {
   await context.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, (route) => route.abort());
 });
 
-test("the train follows the form from ticket to filing", async ({ page }) => {
+test("the train follows the form from ticket to the claim email", async ({ page }) => {
   await page.goto("/");
+  await startByHand(page);
   await expect(current(page)).toContainText("Fahrkarte & Reise");
 
   await page.selectOption("#field-ticket-type", "db_single");
@@ -52,18 +54,18 @@ test("the train follows the form from ticket to filing", async ({ page }) => {
   await expect(page.getByTestId("result-amount")).toHaveText("20,00 €");
   await expect(current(page)).toContainText("Ergebnis");
   await expect(station(page, 4)).toHaveAttribute("data-state", "upcoming");
-  expect(await stationLabel(station(page, 4))).toBe("Antrag stellen");
+  expect(await stationLabel(station(page, 4))).toBe("Antrag per E-Mail");
 
-  const popup = page.waitForEvent("popup");
-  await page.getByRole("link", { name: /Antrag bei der DB stellen/ }).click();
-  await (await popup).close();
-  await expect(current(page)).toContainText("Antrag stellen");
-  // Opening the link is not a filing: the last station is never marked done.
+  await sendClaim(page);
+  await expect(page.getByTestId("claim-status")).toContainText("Testbetrieb");
+  await expect(current(page)).toContainText("Antrag per E-Mail");
+  // Receiving the email is not a filing: the last station is never marked done.
   await expect(station(page, 4)).toHaveAttribute("data-state", "current");
 });
 
 test("the train moves forward with every answer and arrives at Ergebnis only on calculating", async ({ page }) => {
   await page.goto("/");
+  await startByHand(page);
   const progress = async () => Number(await journey(page).getAttribute("data-progress"));
   const seen: number[] = [await progress()];
   const step = async (action: () => Promise<unknown>) => {
@@ -93,6 +95,7 @@ test("the train moves forward with every answer and arrives at Ergebnis only on 
 
 test("editing after a result keeps the train at Ergebnis with a recalculate note", async ({ page }) => {
   await page.goto("/");
+  await startByHand(page);
   await fillEligibleJourney(page);
   await page.getByRole("button", { name: "Entschädigung berechnen" }).click();
   await expect(current(page)).toContainText("Ergebnis");
@@ -103,6 +106,7 @@ test("editing after a result keeps the train at Ergebnis with a recalculate note
 
 test("a submit with errors stops at the first section that needs attention", async ({ page }) => {
   await page.goto("/");
+  await startByHand(page);
   await page.selectOption("#field-ticket-type", "db_single");
   await page.selectOption("#field-outcome", "arrived_none");
   await page.getByRole("button", { name: "Entschädigung berechnen" }).click();
@@ -110,9 +114,10 @@ test("a submit with errors stops at the first section that needs attention", asy
   await expect(current(page)).toContainText("Preis & Verspätung");
 });
 
-for (const ticket of ["deutschlandticket", "return", "international"] as const) {
+for (const ticket of ["deutschlandticket", "season_pass", "international"] as const) {
   test(`unsupported ticket (${ticket}) goes straight to Ergebnis with skipped sections`, async ({ page }) => {
     await page.goto("/");
+    await startByHand(page);
     await page.selectOption("#field-ticket-type", ticket);
     await expect(current(page)).toContainText("Ergebnis");
     await expect(station(page, 1)).toHaveAttribute("data-state", "skipped");
@@ -124,6 +129,7 @@ for (const ticket of ["deutschlandticket", "return", "international"] as const) 
 
 test("a trip still under way holds at the first station", async ({ page }) => {
   await page.goto("/");
+  await startByHand(page);
   await page.selectOption("#field-ticket-type", "db_single");
   await page.selectOption("#field-outcome", "ongoing");
   await expect(current(page)).toContainText("Fahrkarte & Reise");
@@ -132,6 +138,7 @@ test("a trip still under way holds at the first station", async ({ page }) => {
 
 test("already filed or under 60 minutes: no filing station is offered", async ({ page }) => {
   await page.goto("/");
+  await startByHand(page);
   await fillEligibleJourney(page);
   await page.check("#field-already-filed-yes");
   await page.getByRole("button", { name: "Entschädigung berechnen" }).click();
@@ -150,11 +157,11 @@ test.describe("at 360 px", () => {
 
   test("no horizontal scroll with the train at the last station", async ({ page }) => {
     await page.goto("/");
+    await startByHand(page);
     await fillEligibleJourney(page);
     await page.getByRole("button", { name: "Entschädigung berechnen" }).click();
-    const popup = page.waitForEvent("popup");
-    await page.getByRole("link", { name: /Antrag bei der DB stellen/ }).click();
-    await (await popup).close();
+    await sendClaim(page);
+    await expect(page.getByTestId("claim-status")).toContainText("Testbetrieb");
     await expect(station(page, 4)).toHaveAttribute("data-state", "current");
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -164,6 +171,7 @@ test.describe("at 360 px", () => {
 
   test("the sticky bar never covers the focused field", async ({ page }) => {
     await page.goto("/");
+    await startByHand(page);
     await page.selectOption("#field-ticket-type", "db_single");
     await page.selectOption("#field-outcome", "arrived_none");
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -181,6 +189,7 @@ test.describe("with reduced motion", () => {
 
   test("the train jumps without travelling", async ({ page }) => {
     await page.goto("/");
+    await startByHand(page);
     const duration = await journey(page)
       .locator(".journey-carrier")
       .evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration));
@@ -191,6 +200,7 @@ test.describe("with reduced motion", () => {
 test("the journey line passes an axe scan and sends no request while calculating", async ({ page }) => {
   const requests: string[] = [];
   await page.goto("/");
+  await startByHand(page);
   await page.waitForLoadState("networkidle");
   page.on("request", (r) => requests.push(r.url()));
 

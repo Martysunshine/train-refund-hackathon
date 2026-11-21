@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef } from "react";
+import { forwardRef, type ReactNode } from "react";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import type { Copy } from "@/lib/copy";
 import { useCopy } from "@/lib/i18n/client";
@@ -14,6 +14,10 @@ interface Props {
   journeyDate: string;
   disruption: Disruption;
   stale: boolean;
+  /** For an eligible estimate: the claim-by-email panel, shown right under the amount. */
+  emailPanel?: ReactNode;
+  /** Replaces the calculation line, e.g. when the passenger picked a delay band, not exact minutes. */
+  explanation?: string;
   onRouteOpen: (route: FilingRouteKey) => void;
   onFilingReported: () => void;
 }
@@ -56,7 +60,8 @@ function RouteAction({
 
 export const ResultPanel = forwardRef<HTMLHeadingElement, Props>(function ResultPanel(props, headingRef) {
   const { result, stale, onRouteOpen } = props;
-  const { result: copy, noCompensation, officialReview, outsidePilot, followUp, needsInformation, fmt } = useCopy();
+  const { result: copy, noCompensation, officialReview, outsidePilot, followUp, needsInformation, fmt, claimEmail } =
+    useCopy();
 
   const body = (() => {
     switch (result.kind) {
@@ -70,19 +75,24 @@ export const ResultPanel = forwardRef<HTMLHeadingElement, Props>(function Result
               {fmt.money(result.estimatedCents)}
             </p>
             <p className="result-explanation">
-              {copy.explanation(result.fareCents, result.ratePercent, result.delayMinutes, result.fareBasis)}
+              {props.explanation ??
+                copy.explanation(result.fareCents, result.ratePercent, result.delayMinutes, result.fareBasis)}
             </p>
             <p className="result-source">{copy.delaySource[result.delaySource]}</p>
-            <FilingHandoff
-              onRouteOpen={onRouteOpen}
-              onFilingReported={props.onFilingReported}
-              prefillSeed={{
-                journeyDate: props.journeyDate,
-                fareCents: result.fareCents,
-                ratePercent: result.ratePercent,
-                disruption: props.disruption,
-              }}
-            />
+            {stale ? null : props.emailPanel}
+            <details className="other-ways">
+              <summary>{claimEmail.otherWays}</summary>
+              <FilingHandoff
+                onRouteOpen={onRouteOpen}
+                onFilingReported={props.onFilingReported}
+                prefillSeed={{
+                  journeyDate: props.journeyDate,
+                  fareCents: result.fareCents,
+                  ratePercent: result.ratePercent,
+                  disruption: props.disruption,
+                }}
+              />
+            </details>
             <p className="result-timing">
               {copy.timing}{" "}
               <ExternalLink href={OFFICIAL_LINKS.dbDeadlines} className="text-link">

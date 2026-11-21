@@ -1,5 +1,5 @@
 import { HeroTrain } from "@/components/brand/HeroTrain";
-import { CalculatorForm } from "@/components/calculator/CalculatorForm";
+import { ClaimFlow } from "@/components/flow/ClaimFlow";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { ExternalLink } from "@/components/ui/ExternalLink";
@@ -12,7 +12,7 @@ import { OFFICIAL_LINKS } from "@/lib/routes/official-links";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const { faq, form, hero, how, result } = await getCopy();
+  const { faq, hero, how, result, start } = await getCopy();
   const features = clientFeatures(getFeatures());
 
   return (
@@ -66,9 +66,9 @@ export default async function HomePage() {
         <div className="wrap">
           <section id="rechner" className="card calc-card" aria-labelledby="calc-title" tabIndex={-1}>
             <h2 id="calc-title" className="calc-title">
-              {form.title}
+              {start.title}
             </h2>
-            <CalculatorForm features={features} />
+            <ClaimFlow features={features} />
           </section>
 
           <section id="so-funktionierts" className="how" aria-labelledby="how-title">

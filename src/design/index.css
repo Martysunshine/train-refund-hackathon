@@ -6,6 +6,7 @@
 @import "./base.css";
 @import "./components.css";
 @import "./journey.css";
+@import "./flow.css";
 
 /* next/font exposes the family as --font-hanken on <html>. */
 :root {
