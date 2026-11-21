@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { TextField } from "@/components/calculator/fields";
 import { JourneyTrack } from "@/components/journey/JourneyTrack";
-import type { JourneyView } from "@/components/journey/derive";
+import { stepsView } from "@/components/journey/derive";
 import { getIntakeDraft, type IntakeDraft } from "@/lib/claims/draft";
 import {
   type IntakeInput,
@@ -44,7 +44,7 @@ function normaliseTime(value: string): string {
 export function IntakeFlow({ feeBps, aiReading, productName }: Props) {
   const router = useRouter();
   const locale = useLocale();
-  const { claims, fmt, form: formCopy } = useCopy();
+  const { claims, fmt, form: formCopy, journey: journeyCopy } = useCopy();
   const t = claims.intake;
   const [draft] = useState<IntakeDraft | null>(() => getIntakeDraft());
   const [step, setStep] = useState(0);
@@ -103,16 +103,38 @@ export function IntakeFlow({ feeBps, aiReading, productName }: Props) {
   }
 
   const split = splitFee(draft.estimate.estimatedCents, feeBps);
-  const view: JourneyView = {
+  const filled = (...values: (string | undefined)[]) => values.map((v) => Boolean(v && v.trim()));
+  const view = stepsView({
     label: t.journeyLabel,
-    stations: STEP_IDS.map((id, i) => ({
-      id,
-      label: t.steps[id],
-      state: i < step ? "done" : i === step ? "current" : "upcoming",
-    })),
-    position: step,
-    status: "active",
-  };
+    steps: [
+      { id: "ticket", label: t.steps.ticket, answers: [Boolean(file)] },
+      {
+        id: "journey",
+        label: t.steps.journey,
+        answers: filled(journey.origin, journey.destination, journey.trains, journey.bookingNumber, journey.scheduledArrival),
+      },
+      {
+        id: "personal",
+        label: t.steps.personal,
+        answers: filled(
+          passenger.firstName,
+          passenger.lastName,
+          passenger.street,
+          passenger.houseNumber,
+          passenger.postalCode,
+          passenger.city,
+          passenger.email,
+          passenger.iban,
+          passenger.accountHolder,
+        ),
+      },
+      { id: "review", label: t.steps.review, answers: [consent] },
+    ],
+    current: step,
+    goal: { id: "authorised", label: journeyCopy.pipeline.authorised },
+    submitting: busy,
+    note: busy ? t.review.submitting : undefined,
+  });
 
   const setJ = (key: keyof Journey) => (value: string) => setJourney((j) => ({ ...j, [key]: value }));
   const setP = (key: keyof Passenger) => (value: string) => setPassenger((p) => ({ ...p, [key]: value }));

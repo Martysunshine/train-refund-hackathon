@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { type PipelineState, pipelineView } from "@/components/journey/derive";
+import { pipelineView } from "@/components/journey/derive";
 import { JourneyTrack } from "@/components/journey/JourneyTrack";
 import { useCopy } from "@/lib/i18n/client";
 import type { ClaimStatusView } from "@/lib/pipeline/claims";
@@ -14,14 +14,6 @@ interface Props {
 }
 
 const PROBLEM_STATES: ClaimState[] = ["failed", "rejected", "needs_reconciliation", "needs_review"];
-
-/** Journey-line positions for states the journey view does not know yet. */
-function journeyState(state: ClaimState): PipelineState {
-  if (state === "received") return "reviewed";
-  if (state === "needs_review") return "queued";
-  if (state === "paid_out") return "paid";
-  return state;
-}
 const POLL_MS = 1500;
 const MAX_POLLS = 40;
 
@@ -126,7 +118,13 @@ export function ClaimStatus({ token, initial }: Props) {
 
   return (
     <div className="claim-status" data-claim-state={view.state}>
-      <JourneyTrack view={pipelineView(journeyState(view.state), journey)} />
+      <JourneyTrack
+        view={pipelineView(view.state, journey, {
+          reviewFrom: [...view.events].reverse().find((e) => e.to !== "needs_review")?.to as
+            | Exclude<ClaimState, "needs_review">
+            | undefined,
+        })}
+      />
       <p>
         <span
           className={`status-badge${PROBLEM_STATES.includes(view.state) ? " status-badge--problem" : ""}`}

@@ -27,6 +27,7 @@ export async function SiteFooter({ showLookupAttribution = false }: { showLookup
         </div>
         <nav className="site-footer-nav" aria-label={chrome.legalNav}>
           <Link href="/impressum">{footer.impressum}</Link>
+          <Link href="/agb">{footer.terms}</Link>
           <Link href="/datenschutz">{footer.privacy}</Link>
           <Link href="/kontakt">{footer.contact}</Link>
         </nav>

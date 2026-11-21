@@ -31,6 +31,17 @@ if (production) {
 } else {
   warnings.push("SITE_ENV is not 'production': this deployment stays out of search results (noindex). Set it only on the public domain.");
 }
+// Claims service: live filing for passengers.
+if (env.LIVE_SUBMISSION === "true") {
+  if (!env.DATA_ENCRYPTION_KEY) problems.push("LIVE_SUBMISSION needs DATA_ENCRYPTION_KEY");
+  if (!env.RESEND_API_KEY) problems.push("LIVE_SUBMISSION needs RESEND_API_KEY (emails to DB)");
+  if (!env.PAYOUT_IBAN || !env.PAYOUT_ACCOUNT_HOLDER) problems.push("LIVE_SUBMISSION needs PAYOUT_IBAN and PAYOUT_ACCOUNT_HOLDER (DB pays there)");
+  if (!env.ADMIN_PASSWORD || (env.SESSION_SECRET ?? "").length < 32) problems.push("LIVE_SUBMISSION needs ADMIN_PASSWORD and a SESSION_SECRET of 32+ characters");
+  if (!env.INBOUND_DOMAIN || !env.RESEND_WEBHOOK_SECRET) warnings.push("No INBOUND_DOMAIN/RESEND_WEBHOOK_SECRET: DB replies will not reach the back office automatically");
+  warnings.push("LIVE_SUBMISSION=true: confirm the legal review (RDG registration, payment handling, terms) is done");
+} else if (env.AGENT_INTAKE !== "false" && env.DATA_ENCRYPTION_KEY) {
+  warnings.push("Claims service is on in SANDBOX mode: no email reaches DB or passengers");
+}
 if (env.BT_SCHLUESSEL)
   warnings.push("Delay lookup enabled: confirm bahnhoftafel.de terms allow your use and keep the source attribution visible");
 

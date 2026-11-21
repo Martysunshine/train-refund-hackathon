@@ -3,9 +3,12 @@
 /** Reject cross-origin browser requests to state-changing or proxying endpoints. */
 export function isSameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
+  const site = request.headers.get("sec-fetch-site");
+  // With Referrer-Policy: no-referrer, browsers send "Origin: null" on plain form posts.
+  // Accept that only when the browser itself marks the request as same-origin.
+  if (origin === "null") return site === "same-origin";
   if (!origin) {
     // Non-browser clients (curl, server-to-server) send no Origin; Sec-Fetch-Site covers modern browsers.
-    const site = request.headers.get("sec-fetch-site");
     return site === null || site === "same-origin" || site === "none";
   }
   try {

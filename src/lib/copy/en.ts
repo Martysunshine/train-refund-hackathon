@@ -436,7 +436,7 @@ export const how = {
     },
     {
       title: "Claim with DB",
-      body: "You submit the claim to DB yourself. DB checks it and pays you directly. We take no commission.",
+      body: "Claim from DB yourself for free, or let us do it: we file the claim and transfer the money to you. Commission only if it succeeds.",
     },
   ],
 };
@@ -452,7 +452,7 @@ export const faq: {
   items: [
     {
       q: "Who pays the compensation?",
-      a: "DB pays you directly, after its own check. This calculator is independent and is not a Deutsche Bahn service. We do not submit a claim for you.",
+      a: "DB decides and pays. If you claim yourself, DB pays you directly at no cost. If you ask us to, we file the claim as your representative, DB pays us and we transfer the amount to you minus our success fee (see Terms). We are independent and not a Deutsche Bahn service.",
     },
     {
       q: "How is the compensation calculated?",
@@ -484,6 +484,7 @@ export const footer = {
   disclaimer:
     "All information is provided without guarantee and is not legal advice. DB checks every claim and makes its own decision.",
   impressum: "Legal notice",
+  terms: "Terms",
   privacy: "Privacy",
   contact: "Contact",
   lookupAttribution: "Delay archive: bahnhoftafel.de",

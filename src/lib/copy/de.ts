@@ -405,7 +405,7 @@ export const how = {
     },
     {
       title: "Bei der DB einreichen",
-      body: "Du stellst den Antrag selbst bei der DB. Die DB prüft und zahlt direkt an dich. Wir nehmen keine Provision.",
+      body: "Reiche selbst kostenlos bei der DB ein, oder beauftrage uns: Wir stellen den Antrag und überweisen dir das Geld. Provision nur bei Erfolg.",
     },
   ],
 };
@@ -421,7 +421,7 @@ export const faq: {
   items: [
     {
       q: "Wer zahlt die Entschädigung?",
-      a: "Die DB zahlt direkt an dich, nach ihrer eigenen Prüfung. Dieser Rechner ist unabhängig und kein Angebot der Deutschen Bahn. Wir reichen keinen Antrag für dich ein.",
+      a: "Die DB entscheidet und zahlt. Reichst du selbst ein, zahlt sie direkt an dich, ohne Kosten. Beauftragst du uns, stellen wir den Antrag als dein Vertreter, die DB zahlt an uns und wir überweisen dir den Betrag abzüglich unserer Erfolgsprovision (siehe AGB). Wir sind unabhängig und kein Angebot der Deutschen Bahn.",
     },
     {
       q: "Wie wird die Entschädigung berechnet?",
@@ -453,6 +453,7 @@ export const footer = {
   disclaimer:
     "Alle Angaben ohne Gewähr und keine Rechtsberatung. Die DB prüft jeden Antrag und entscheidet selbst.",
   impressum: "Impressum",
+  terms: "AGB",
   privacy: "Datenschutz",
   contact: "Kontakt",
   lookupAttribution: "Verspätungsarchiv: bahnhoftafel.de",

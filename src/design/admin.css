@@ -1,0 +1,476 @@
+/*
+ * Operator back office (/admin). Scoped under .admin; uses the design tokens only.
+ * Import after index.css.
+ */
+
+.admin {
+  min-height: 100vh;
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.admin-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-header-inner,
+.admin-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-inline: var(--gutter, var(--space-4));
+}
+
+.admin-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding-block: var(--space-2);
+}
+
+.admin-brand {
+  margin: 0;
+  font-weight: var(--weight-bold);
+}
+
+.admin-brand a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.admin-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-nav a {
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+}
+
+.admin-nav form {
+  margin: 0;
+}
+
+.admin-main {
+  padding-block: var(--space-5) var(--space-8);
+}
+
+.admin-main h1 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-2xl);
+}
+
+.admin-main h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+}
+
+.admin-main h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-md);
+}
+
+.admin-section {
+  margin: 0 0 var(--space-6);
+}
+
+.admin-muted,
+.admin-empty {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+
+.admin-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.95em;
+}
+
+.admin-back {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+/* Login */
+.admin-login {
+  max-width: 420px;
+  margin: var(--space-6) auto;
+}
+
+.admin-form {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.admin-form .field,
+.admin-form .field-control {
+  width: 100%;
+}
+
+/* Mode banner */
+.admin-mode {
+  margin: 0 0 var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.admin-mode--live {
+  border-color: var(--danger-line);
+  background: var(--danger-soft);
+}
+
+.admin-mode--sandbox {
+  border-color: var(--notice-line);
+  background: var(--notice-soft);
+}
+
+.admin-mode-title {
+  margin: 0 0 var(--space-2);
+}
+
+.admin-mode--live .admin-mode-title strong {
+  color: var(--danger);
+}
+
+.admin-mode--sandbox .admin-mode-title strong {
+  color: var(--notice);
+}
+
+.admin-mode-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+/* State counts */
+.admin-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-counts a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: var(--text-sm);
+}
+
+.admin-counts a[aria-current="true"] {
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+
+.admin-count-n {
+  font-weight: var(--weight-bold);
+  font-size: var(--text-md);
+}
+
+/* Filter */
+.admin-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+
+.admin-filter .field {
+  margin: 0;
+  min-width: 220px;
+}
+
+/* Tables */
+.admin-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.admin-table th,
+.admin-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.admin-table thead th {
+  background: var(--soft);
+  color: var(--muted);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.admin-table tbody th {
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.admin-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.admin-table tfoot > tr > * {
+  border-top: 2px solid var(--line-strong);
+  border-bottom: 0;
+  font-weight: var(--weight-bold);
+}
+
+.admin-table form {
+  margin: 0;
+}
+
+.admin-num {
+  text-align: right !important;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* State badges */
+.admin-state {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--soft);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.admin-state--needs_review,
+.admin-state--needs_reconciliation {
+  border-color: var(--notice-line);
+  background: var(--notice-soft);
+  color: var(--notice);
+}
+
+.admin-state--failed,
+.admin-state--rejected {
+  border-color: var(--danger-line);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.admin-state--approved,
+.admin-state--paid,
+.admin-state--paid_out {
+  border-color: var(--green);
+  background: var(--green-tint);
+  color: var(--green-strong);
+}
+
+.admin-state--submitted,
+.admin-state--queued,
+.admin-state--sending {
+  border-color: var(--info-line);
+  background: var(--info-soft);
+}
+
+/* Results */
+.admin-result--done {
+  border: 1px solid var(--green);
+  background: var(--green-tint);
+  color: var(--ink);
+}
+
+.admin-result--error {
+  border: 1px solid var(--danger-line);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: var(--weight-semibold);
+}
+
+/* Detail */
+.admin-dl {
+  margin: 0;
+}
+
+.admin-dl > div {
+  display: grid;
+  grid-template-columns: minmax(140px, 220px) 1fr;
+  gap: var(--space-3);
+}
+
+.admin-dl dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--space-5);
+}
+
+.admin-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-4);
+}
+
+.admin-action {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  padding: var(--space-4);
+}
+
+.admin-action h3 {
+  margin: 0;
+}
+
+.admin-action p {
+  margin: 0;
+}
+
+.admin-danger {
+  border-color: var(--danger-line);
+  color: var(--danger);
+}
+
+/* Email thread */
+.admin-thread {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-message {
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.admin-message--in {
+  border-left-color: var(--info-line);
+}
+
+.admin-message--out {
+  border-left-color: var(--green);
+}
+
+.admin-message summary {
+  padding: var(--space-3);
+  cursor: pointer;
+}
+
+.admin-message details > :not(summary) {
+  margin-inline: var(--space-3);
+}
+
+.admin-message details > :last-child {
+  margin-bottom: var(--space-3);
+}
+
+.admin-message-subject {
+  font-weight: var(--weight-semibold);
+}
+
+.admin-dir {
+  display: inline-block;
+  min-width: 5.5em;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.admin-meta {
+  display: grid;
+  gap: var(--space-1);
+  margin-block: 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.admin-meta > div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.admin-meta dt {
+  min-width: 6em;
+  color: var(--muted);
+}
+
+.admin-meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-pre {
+  max-height: 480px;
+  overflow: auto;
+  margin-block: 0 var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--text-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-pre--json {
+  background: var(--soft-2);
+}
+
+/* Payouts */
+.admin-export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.admin-export p {
+  margin: 0;
+}
+
+.admin-batch {
+  margin: 0 0 var(--space-5);
+}
+
+@media (max-width: 640px) {
+  .admin-dl > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
