@@ -7,12 +7,15 @@ This is the checklist for the person running and deploying the project. Commands
 | Thing | Needed for | Required? |
 | --- | --- | --- |
 | Nothing | Calculator, DB handoff, EU form + prefill, legal pages | — |
-| Postgres database (Neon recommended) | The Phase 4 submission demo **on Cloudflare** | Only for a deployed demo. Locally a built-in database (PGlite) is used automatically. |
+| Postgres database (Neon recommended) | Claims service and demo **on Cloudflare** | Yes for the claims service in production. Locally a built-in database (PGlite) is used automatically. |
+| `DATA_ENCRYPTION_KEY`, `ADMIN_PASSWORD`, `SESSION_SECRET` (you generate them) | Claims service and back office | Yes for the claims service. Already generated in your `.env.local`. |
+| Anthropic API key | Agent reads tickets and DB replies | Recommended. Without it, tickets are not read and DB replies wait for you in the back office. |
+| Resend account + DNS records for bahnrefund.com | Emails to DB and passengers, DB replies | Yes for real emails. Without it, emails are only stored and shown in the back office. |
+| Business bank account (IBAN) | DB pays here; payouts go out from here | Yes before going live |
 | Cloudflare account (where the domain is) | Hosting | Yes, for deployment |
-| bahnhoftafel.de API key | Optional "Verspätung nachschlagen" button | No |
-| DB / partner access | Real automated submission | Not available yet. Send the inquiry in `docs/db-anfrage.md`. |
+| bahnhoftafel.de API key | Optional "Verspätung nachschlagen" button and the agent's delay check | No |
 
-There are **no API keys required** to run or deploy the public calculator.
+There are **no API keys required** to run or deploy the public calculator. The claims service runs locally without any external key (sandbox: nothing is sent anywhere). Section 7 explains each key.
 
 ## 2. Run it locally
 
@@ -164,7 +167,60 @@ Keep the `workers.dev` address with `SITE_ENV=staging` out of search: it already
 
 Not needed: claims are dispatched right after submission and whenever the status page refreshes. If you later want a scheduled sweep, `POST /api/internal/dispatch` with `Authorization: Bearer <DISPATCH_SECRET>` runs one pass; a Cloudflare Cron Trigger could call it. That is not set up, because it adds recurring automation.
 
-## 7. In parallel
+## 7. Claims service: we file for the passenger
+
+### 7.1 How it works
+
+1. On an eligible result the passenger sees **"Antrag über uns stellen"** with the split (e.g. 20,00 € → 4,00 € commission → 16,00 € for them). Filing with DB themselves for free stays available underneath.
+2. **/einreichen**: ticket upload (the agent reads it and prefills), journey, name / address / email / IBAN, review, one consent checkbox (terms + authorisation + privacy).
+3. The passenger gets a confirmation email and a private status page.
+4. The **agent** reads the ticket again, compares it with the answers (date, fare, booking number, name, ticket type) and, if a key is set, checks the delay in the train archive. Anything odd → **needs review** in the back office, nothing is sent.
+5. Otherwise it fills the **complete official EU form** (passenger, journey, claim type, *our* account for the payment, us as representative), creates the **authorisation PDF**, and emails both with the ticket to DB's published address. Every email is sent once (idempotency key).
+6. DB's reply arrives at a per-claim address. The agent reads it: an approval from an authenticated DB domain moves the claim to *approved*; everything else goes to review.
+7. **Money only moves when you act**: you see DB's transfer on your bank statement → *Record payment* in the back office → *Download SEPA file* → upload it in online banking → *Mark paid out*. The passenger is emailed at each step.
+
+### 7.2 The safety switch
+
+`LIVE_SUBMISSION=false` (default): **no email reaches DB or passengers**. With `SANDBOX_EMAIL` set, every email goes to that address instead, with the subject `[SANDBOX → real recipient] …`. Without it, emails are only stored and shown in the back office. Set it to `true` only after section 7.5.
+
+### 7.3 Test it locally (no external keys needed)
+
+1. `npm run dev`, open http://localhost:3000.
+2. Calculate an eligible journey (80,00 €, 87 min, Ja/Nein/Nein/Nein) → **Antrag über uns stellen** → upload any PDF or photo → fill in → tick the box → **Auftrag erteilen**.
+3. The status page shows the reference (BR-…) and moves to **"An die DB gesendet"** within seconds.
+4. Open http://localhost:3000/admin and log in with `ADMIN_PASSWORD` from your `.env.local`. Open the claim: you see the decrypted data, the generated **EU form** and **authorisation PDF** (download them and check them), and the stored email to DB.
+5. *Record payment received* `20,00` → **Payouts** → *Download SEPA file* → *Mark paid out*. The status page now says **Ausgezahlt**.
+
+Add keys one at a time to `.env.local` (the dev server reloads it):
+
+### 7.4 Keys and accounts
+
+| Setting | Where to get it | What it unlocks |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` | https://console.anthropic.com → API keys. Add a payment method; each ticket read costs a few cents. | The agent reads uploaded tickets (prefill + mismatch checks) and DB replies. |
+| `RESEND_API_KEY` | https://resend.com → API keys (free tier: 3,000 emails/month, 100/day). | Real email delivery (still redirected while `LIVE_SUBMISSION=false`). |
+| `SANDBOX_EMAIL` | Your own inbox. | See every email the system would send, with the real recipient in the subject. |
+| Sending domain | Resend → Domains → Add `bahnrefund.com` → add the shown DKIM/SPF records in Cloudflare DNS. | Mail from `claims@bahnrefund.com` that is not spam. Set `EMAIL_FROM=BahnRefund <claims@bahnrefund.com>`. |
+| `INBOUND_DOMAIN` | Resend → Receiving → add a subdomain such as `reply.bahnrefund.com` → add the shown MX record in Cloudflare DNS. | DB's replies come back to `c-<id>@reply.bahnrefund.com` and are matched to the claim. |
+| `RESEND_WEBHOOK_SECRET` | Resend → Webhooks → endpoint `https://bahnrefund.com/api/inbound/email`, event `email.received` → copy the signing secret (`whsec_…`). | Replies are delivered to the app. Webhooks cannot reach localhost: test replies after deploying, or record DB's decision by hand in the back office. |
+| `PAYOUT_IBAN`, `PAYOUT_BIC`, `PAYOUT_ACCOUNT_HOLDER` | Your business account. | Printed on the EU form for DB's payment; the debtor account in the SEPA file. |
+| `FEE_BPS` | Your decision. `2000` = 20 %. | Shown to the passenger before consent; stored with each claim. |
+| `DATA_ENCRYPTION_KEY` | `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` | Encrypts names, addresses, bank details and files. **If lost, stored data cannot be read.** Use a different key per environment and keep it in a password manager. |
+| `ADMIN_PASSWORD`, `SESSION_SECRET` (32+ chars) | Generate them. | Back office login. |
+
+For Cloudflare, set the same values as Worker variables/secrets (section 6.3); secrets: `DATA_ENCRYPTION_KEY`, `ANTHROPIC_API_KEY`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `PAYOUT_IBAN`, `DATABASE_URL`. The claims service needs a Postgres `DATABASE_URL` in production (`npm run db:migrate` creates the tables, including the new ones).
+
+### 7.5 Before `LIVE_SUBMISSION=true`
+
+These are not code questions; have a German lawyer confirm them:
+
+- **Permission to collect for others**: filing third-party claims for a fee and receiving the money is usually a registered collection service (RDG § 10, "Inkassodienstleistung").
+- **Holding passengers' money**: receiving and forwarding payouts may fall under payment-services rules (ZAG); a separate client account may be required.
+- **DB's acceptance**: confirm DB pays a representative's account on an emailed EU form with a power of attorney (`docs/db-anfrage.md` asks exactly this).
+- **Texts**: AGB, privacy notice, authorisation wording and withdrawal notice are drafts (`src/content/legal`, `src/lib/claims/documents.ts`).
+- Fill the operator details in `src/config/site.ts`, then run `LIVE_SUBMISSION=true npm run check:release`.
+
+## 8. In parallel
 
 - Send the access inquiry in `docs/db-anfrage.md` to DB (Phase 0 / Phase 4 dependency).
 - Recruit pilot testers with real delayed journeys and run the two-week pilot (roadmap § 3).
