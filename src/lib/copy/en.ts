@@ -526,14 +526,16 @@ export const lookup = {
 
 export const start = {
   title: "What are you owed?",
-  intro: "Show us your ticket or enter the journey yourself. You see the result right here. We only need your email address at the very end.",
+  intro:
+    "Drop a screenshot or photo of your ticket into the box and see what you are owed straight away. Or enter the journey yourself below. We only need your email address at the very end.",
+  dropTitle: "Upload your ticket",
+  photoBadge: "Instant result",
+  dropText: "Drop a screenshot or photo here, paste it with Ctrl/⌘+V, or tap to choose a file.",
+  dropOver: "Release to upload",
+  dropSub: "JPG, PNG, WebP or PDF, up to 5 MB. We read the ticket and do not store it.",
+  manualDivider: "or enter the journey yourself",
   privacyNote: "The only thing we store is your email address, and only when you ask for the claim by email.",
   privacyLink: "Privacy",
-  photoButton: "Upload ticket photo",
-  photoBadge: "Instant result",
-  photoHint: "Photo, screenshot or PDF. We read the ticket and do not store it.",
-  manualButton: "Enter it yourself",
-  manualHint: "Type in the ticket, fare and delay.",
   startOver: "Start again",
 };
 

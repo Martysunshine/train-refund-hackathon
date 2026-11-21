@@ -7,7 +7,6 @@ import {
   fillJourney,
   openOtherWays,
   sendClaim,
-  startByHand,
   submit,
   uniqueEmail,
 } from "./helpers";
@@ -16,7 +15,6 @@ import {
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
-  await startByHand(page);
 });
 
 test("eligible journey: estimate, explanation, claim email first, DB online as an alternative", async ({ page }) => {

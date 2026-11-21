@@ -495,14 +495,16 @@ export const lookup = {
 
 export const start = {
   title: "Was steht dir zu?",
-  intro: "Zeig uns deine Fahrkarte oder gib die Fahrt selbst ein. Das Ergebnis siehst du sofort hier. Deine E-Mail-Adresse brauchen wir erst ganz am Ende.",
+  intro:
+    "Zieh einen Screenshot oder ein Foto deiner Fahrkarte in das Feld und sieh sofort, was dir zusteht. Oder gib die Fahrt weiter unten selbst ein. Deine E-Mail-Adresse brauchen wir erst ganz am Ende.",
+  dropTitle: "Fahrkarte hochladen",
+  photoBadge: "Sofort-Ergebnis",
+  dropText: "Screenshot oder Foto hierher ziehen, mit Strg+V einfügen oder tippen, um eine Datei zu wählen.",
+  dropOver: "Zum Hochladen loslassen",
+  dropSub: "JPG, PNG, WebP oder PDF, bis 5 MB. Wir lesen die Fahrkarte und speichern sie nicht.",
+  manualDivider: "oder gib die Fahrt selbst ein",
   privacyNote: "Gespeichert wird nur deine E-Mail-Adresse, und nur wenn du den Antrag per E-Mail anforderst.",
   privacyLink: "Datenschutz",
-  photoButton: "Ticket-Foto hochladen",
-  photoBadge: "Sofort-Ergebnis",
-  photoHint: "Foto, Screenshot oder PDF. Wir lesen die Fahrkarte und speichern sie nicht.",
-  manualButton: "Selbst eingeben",
-  manualHint: "Fahrkarte, Preis und Verspätung von Hand eintragen.",
   startOver: "Neu starten",
 };
 

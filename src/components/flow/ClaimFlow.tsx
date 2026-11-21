@@ -15,16 +15,16 @@ import type { JourneyDetails } from "@/lib/ticket/journey";
 import { prepareTicketFile } from "@/lib/ticket/shrink";
 import { blocksQuickResult, type ReadIssue, readingFromExtraction, type TicketReading } from "@/lib/ticket/to-form";
 import { QuickResult } from "./QuickResult";
-import { StartCard } from "./StartCard";
+import { UploadBox } from "./UploadBox";
 
 type PhotoError = "read_failed" | "type" | "size" | "rate_limited" | "unavailable";
 
 type Notice = { kind: "issues"; issues: ReadIssue[] } | { kind: "error"; code: PhotoError };
 
 type Stage =
-  | { kind: "start" }
   | { kind: "reading" }
   | { kind: "quick"; reading: TicketReading & { ticketType: TicketType } }
+  /** The upload box and the by-hand form, both on the page. `initial` carries what a photo gave. */
   | { kind: "form"; initial?: { values: FormValues; journey: JourneyDetails }; notice?: Notice };
 
 const READ_TIMEOUT_MS = 90_000;
@@ -52,12 +52,14 @@ function formFrom(reading: TicketReading): { values: FormValues; journey: Journe
 }
 
 /**
- * The whole check on one card: email address, then a ticket photo (instant result) or the
- * by-hand form, then the result and the button that emails the claim to the passenger.
+ * The whole check on one card. Both ways in are on the page from the start: an upload box (drop,
+ * click or paste a screenshot, instant result) and, below it, the by-hand form. Either ends at the
+ * result on the site and the button that emails the claim to the passenger, who enters their
+ * email address only there.
  */
 export function ClaimFlow({ features }: { features: ClientFeatures }) {
   const t = useCopy();
-  const [stage, setStage] = useState<Stage>({ kind: "start" });
+  const [stage, setStage] = useState<Stage>({ kind: "form" });
   const [formKey, setFormKey] = useState(0);
   const [email, setEmail] = useState("");
   const [today] = useState(() => berlinToday());
@@ -115,7 +117,7 @@ export function ClaimFlow({ features }: { features: ClientFeatures }) {
 
   function restart() {
     request.current += 1;
-    show({ kind: "start" });
+    show({ kind: "form" });
   }
 
   const photoSteps = (current: number, resultAnswered: boolean, submitting = false) =>
@@ -131,36 +133,38 @@ export function ClaimFlow({ features }: { features: ClientFeatures }) {
       ...(submitting ? { note: t.journey.notes.reading } : {}),
     });
 
-  const notice = stage.kind === "form" && stage.notice ? (
-    stage.notice.kind === "error" ? (
-      <p className="notice notice--warning" role="alert" data-testid="photo-notice">
-        {t.photo.failed[stage.notice.code]}
-      </p>
-    ) : (
-      <div className="notice notice--info" role="status" data-testid="photo-notice">
-        <p className="notice-title">
-          <strong>{t.photo.checkTitle}.</strong> {t.photo.checkIntro}
+  const notice =
+    stage.kind === "form" && stage.notice ? (
+      stage.notice.kind === "error" ? (
+        <p className="notice notice--warning" role="alert" data-testid="photo-notice">
+          {t.photo.failed[stage.notice.code]}
         </p>
-        <ul className="notice-list">
-          {stage.notice.issues.map((issue) => (
-            <li key={issue}>{t.photo.issues[issue]}</li>
-          ))}
-        </ul>
-      </div>
-    )
-  ) : null;
+      ) : (
+        <div className="notice notice--info" role="status" data-testid="photo-notice">
+          <p className="notice-title">
+            <strong>{t.photo.checkTitle}.</strong> {t.photo.checkIntro}
+          </p>
+          <ul className="notice-list">
+            {stage.notice.issues.map((issue) => (
+              <li key={issue}>{t.photo.issues[issue]}</li>
+            ))}
+          </ul>
+        </div>
+      )
+    ) : null;
+
+  // The "start again" link is only needed once a photo has been read or has failed.
+  const showRestart = stage.kind !== "form" || Boolean(stage.initial || stage.notice);
 
   return (
     <div className="flow" ref={top} data-stage={stage.kind}>
-      {stage.kind === "start" ? (
-        <StartCard photoReading={features.photoReading} onPhoto={handlePhoto} onManual={() => show({ kind: "form" })} />
-      ) : (
+      {showRestart ? (
         <p className="flow-bar">
           <button type="button" className="btn btn-link flow-restart" onClick={restart} data-testid="restart">
             ← {t.start.startOver}
           </button>
         </p>
-      )}
+      ) : null}
 
       {stage.kind === "reading" ? (
         <>
@@ -191,14 +195,17 @@ export function ClaimFlow({ features }: { features: ClientFeatures }) {
       ) : null}
 
       {stage.kind === "form" ? (
-        <CalculatorForm
-          key={formKey}
-          features={features}
-          initial={stage.initial}
-          notice={notice}
-          email={email}
-          onEmailChange={setEmail}
-        />
+        <>
+          {notice}
+          {features.photoReading ? <UploadBox onFile={handlePhoto} /> : null}
+          <CalculatorForm
+            key={formKey}
+            features={features}
+            initial={stage.initial}
+            email={email}
+            onEmailChange={setEmail}
+          />
+        </>
       ) : null}
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ClaimEmailPanel } from "@/components/flow/ClaimEmailPanel";
 import { deriveJourney } from "@/components/journey/derive";
 import { EMPTY_JOURNEY, type JourneyDetails } from "@/lib/ticket/journey";
@@ -39,8 +39,6 @@ interface Props {
   features: ClientFeatures;
   /** Answers and journey details read from a ticket photo. */
   initial?: { values: FormValues; journey: JourneyDetails };
-  /** Shown above the form, e.g. what to check after a photo. */
-  notice?: ReactNode;
   email: string;
   onEmailChange: (email: string) => void;
 }
@@ -50,7 +48,7 @@ interface Props {
  * written to the URL, browser storage, logs or analytics, and nothing leaves the browser until
  * the passenger asks for the claim by email.
  */
-export function CalculatorForm({ features, initial, notice, email, onEmailChange }: Props) {
+export function CalculatorForm({ features, initial, email, onEmailChange }: Props) {
   const t = useCopy();
   const copy = t.form;
   const fieldErrorMessage = t.fieldErrorMessage;
@@ -156,7 +154,6 @@ export function CalculatorForm({ features, initial, notice, email, onEmailChange
     <div className="calc" data-handoff-opened={handoffOpened ? "true" : "false"} data-result-kind={result?.kind ?? ""}>
       <JourneyTrack sticky view={deriveJourney({ facts, visible, errors, result, stale, handoffOpened }, t.journey)} />
       <form className="calc-form" noValidate onSubmit={handleSubmit} aria-describedby="calc-intro">
-        {notice}
         <p className="calc-intro" id="calc-intro">
           {copy.intro}
         </p>

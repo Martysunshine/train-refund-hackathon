@@ -33,10 +33,11 @@ async function mockReader(page: Page, response: { status?: number; json: unknown
   await page.route("**/api/ticket/read", (route) => route.fulfill({ status: response.status ?? 200, json: response.json }));
 }
 
+const PNG = Buffer.from("89504e470d0a1a0a", "hex");
+
+/** Choose a file in the upload box, as a click on it and picking a file would. */
 async function uploadPhoto(page: Page) {
-  const chooser = page.waitForEvent("filechooser");
-  await page.getByTestId("photo-button").click();
-  await (await chooser).setFiles({ name: "ticket.png", mimeType: "image/png", buffer: Buffer.from("89504e470d0a1a0a", "hex") });
+  await page.getByTestId("photo-input").setInputFiles({ name: "ticket.png", mimeType: "image/png", buffer: PNG });
 }
 
 test.beforeEach(async ({ page, context }) => {
@@ -45,25 +46,62 @@ test.beforeEach(async ({ page, context }) => {
   await page.goto("/");
 });
 
-test("first screen: a photo button and a by-hand button, and no email field yet", async ({ page }) => {
+test("both ways in are on the first screen: the upload box and the form, with no gate and no email field", async ({ page }) => {
+  await expect(page.getByTestId("dropzone")).toContainText("Fahrkarte hochladen");
+  await expect(page.getByTestId("dropzone")).toContainText("Sofort-Ergebnis");
+  await expect(page.getByTestId("dropzone")).toContainText("Strg+V");
+  await expect(page.getByTestId("upload").getByText("oder gib die Fahrt selbst ein", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Welche Fahrkarte hattest du?")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Selbst eingeben" })).toHaveCount(0);
   await expect(page.getByLabel("Deine E-Mail-Adresse")).toHaveCount(0);
-  await expect(page.getByTestId("photo-button")).toContainText("Ticket-Foto hochladen");
-  await expect(page.getByTestId("photo-button")).toContainText("Sofort-Ergebnis");
-  await expect(page.getByTestId("manual-button")).toHaveText("Selbst eingeben");
-  await expect(page.getByLabel("Welche Fahrkarte hattest du?")).toHaveCount(0);
 });
 
-test("both buttons work without an email address: it is only asked for at the end", async ({ page }) => {
-  await page.getByTestId("manual-button").click();
-  await expect(page.getByLabel("Welche Fahrkarte hattest du?")).toBeVisible();
-  await expect(page.getByLabel("Deine E-Mail-Adresse")).toHaveCount(0);
-
+test("the form works without uploading, and an upload needs no email address", async ({ page }) => {
   await mockReader(page, { json: { extraction: EXTRACTION } });
-  await page.getByTestId("restart").click();
   await uploadPhoto(page);
   await expect(page.getByTestId("quick-result")).toBeVisible();
   await page.getByTestId("band-60to119").click();
   await expect(page.getByLabel("Deine E-Mail-Adresse")).toHaveValue("");
+});
+
+test("pasting a screenshot (Strg+V) is read like an upload", async ({ page }) => {
+  await mockReader(page, { json: { extraction: EXTRACTION } });
+  // A real paste comes after the page has loaded; here, retry until the paste listener is attached.
+  await expect(async () => {
+    await page.evaluate(() => {
+      const data = new DataTransfer();
+      data.items.add(new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])], "image.png", { type: "image/png" }));
+      document.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+    });
+    await expect(page.getByTestId("quick-result")).toContainText("Köln Hbf – Berlin Hbf", { timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
+});
+
+test("pasting text does nothing and does not stop the paste", async ({ page }) => {
+  const field = page.getByLabel("Gezahlter Fahrpreis in Euro");
+  await page.getByLabel("Welche Fahrkarte hattest du?").selectOption("db_single");
+  await page.getByLabel("Wie ist deine Reise verlaufen?").selectOption("arrived_none");
+  const prevented = await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.setData("text/plain", "80,00");
+    const event = new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true });
+    document.dispatchEvent(event);
+    return event.defaultPrevented;
+  });
+  expect(prevented).toBe(false);
+  await expect(field).toBeVisible();
+  await expect(page.getByTestId("quick-result")).toHaveCount(0);
+});
+
+test("dropping a file on the box is read like an upload", async ({ page }) => {
+  await mockReader(page, { json: { extraction: EXTRACTION } });
+  const data = await page.evaluateHandle(() => {
+    const dt = new DataTransfer();
+    dt.items.add(new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])], "ticket.png", { type: "image/png" }));
+    return dt;
+  });
+  await page.getByTestId("dropzone").dispatchEvent("drop", { dataTransfer: data });
+  await expect(page.getByTestId("quick-result")).toBeVisible();
 });
 
 test("nothing is stored or requested about the passenger until they ask for the claim", async ({ page }) => {
@@ -152,6 +190,8 @@ test("a photo with missing details opens the form pre-filled and says what to ch
   await mockReader(page, { json: { extraction: { ...EXTRACTION, fareAmount: null } } });
   await uploadPhoto(page);
   await expect(page.getByTestId("photo-notice")).toContainText("Den Fahrpreis konnten wir nicht lesen.");
+  // The upload box stays on the page, so a clearer screenshot can be tried at once.
+  await expect(page.getByTestId("dropzone")).toBeVisible();
   await expect(page.getByLabel("Welche Fahrkarte hattest du?")).toHaveValue("db_single");
   await expect(page.getByLabel("Reisedatum")).toHaveValue(TRAVEL_DATE);
   await expect(page.getByLabel("Gezahlter Fahrpreis in Euro")).toHaveValue("");
@@ -186,10 +226,12 @@ test("photo path at 360 px: no horizontal scroll, and no serious axe violations"
   expect(violations).toEqual([]);
 });
 
-test("English start screen and email button", async ({ page }) => {
+test("English first screen", async ({ page }) => {
   await page.getByRole("group", { name: "Sprache" }).getByRole("link", { name: "English" }).click();
-  await expect(page.getByTestId("photo-button")).toContainText("Upload ticket photo");
-  await expect(page.getByTestId("manual-button")).toHaveText("Enter it yourself");
+  await expect(page.getByTestId("dropzone")).toContainText("Upload your ticket");
+  await expect(page.getByTestId("dropzone")).toContainText("Ctrl/⌘+V");
+  await expect(page.getByTestId("upload").getByText("or enter the journey yourself", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Which ticket did you have?")).toBeVisible();
 });
 
 test.describe("API", () => {
