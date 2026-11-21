@@ -24,10 +24,10 @@ test('no-key manual fallback and validation do not call external API',async()=>{
 });
 test('API uses fixed upstream host and a server-only Bearer key',async()=>{
  const original=globalThis.fetch;
- try{globalThis.fetch=async(url,options)=>{assert.equal(url,'https://developer.bahnhoftafel.de/v1/trains/ICE_611/runs/2026-11-01');assert.equal(options.headers.Authorization,'Bearer test-secret');return Response.json({stops:[{station:{name:'Munich'},arrival:{scheduled:'2026-11-01T12:00:00Z',actual:'2026-11-01T14:00:00Z'}}]});};
+ try{globalThis.fetch=async(url,options)=>{assert.equal(url,'https://developer.bahnhoftafel.de/v1/trains/ICE_611/runs/2026-11-01');assert.equal(options.headers.Authorization,'Bearer test-secret');assert.equal(options.redirect,'manual');return Response.json({stops:[{station:{name:'Munich'},arrival:{scheduled:'2026-11-01T12:00:00Z',actual:'2026-11-01T14:00:00Z'}}]});};
  const response=await worker.fetch(req('/api/runs?train=ICE%20611&date=2026-11-01'),{BT_SCHLUESSEL:'test-secret'});
  assert.equal(response.status,200);const body=await response.text();assert.match(body,/120/);assert.doesNotMatch(body,/test-secret/);
- for(const code of [401,404,429,500]){globalThis.fetch=async()=>new Response('upstream secret',{status:code});const r=await worker.fetch(req('/api/runs?train=ICE611&date=2026-11-01'),{BT_SCHLUESSEL:'test-secret'});assert.equal(r.status,code===404?404:code===429?429:502);assert.doesNotMatch(await r.text(),/upstream secret|test-secret/);}
+ for(const code of [302,401,404,429,500]){globalThis.fetch=async()=>new Response('upstream secret',{status:code});const r=await worker.fetch(req('/api/runs?train=ICE611&date=2026-11-01'),{BT_SCHLUESSEL:'test-secret'});assert.equal(r.status,code===404?404:code===429?429:502);assert.doesNotMatch(await r.text(),/upstream secret|test-secret/);}
  }finally{globalThis.fetch=original;}
 });
 test('HTML and client parse, light mode, private response headers',async()=>{

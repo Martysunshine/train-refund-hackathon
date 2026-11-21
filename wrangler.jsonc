@@ -1,1 +1,15 @@
-{"name":"bahnrefund","main":"worker/index.js","compatibility_date":"2026-11-21"}
+{
+  "name": "bahnrefund",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-21",
+  "routes": [
+    {
+      "pattern": "bahnrefund.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.bahnrefund.com",
+      "custom_domain": true
+    }
+  ]
+}

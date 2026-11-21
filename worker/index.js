@@ -28,7 +28,7 @@ export default {async fetch(request,env={}) {
   if(!env.BT_SCHLUESSEL)return json({error:'Archive lookup is not connected yet. Please enter your actual arrival delay manually.'},503);
   try {
    const path='/v1/trains/'+encodeURIComponent(train.replace(/\s+/g,'_'))+'/runs/'+date;
-   const upstream=await fetch('https://developer.bahnhoftafel.de'+path,{headers:{Authorization:'Bearer '+env.BT_SCHLUESSEL,Accept:'application/json'},signal:AbortSignal.timeout(12000),redirect:'error'});
+   const upstream=await fetch('https://developer.bahnhoftafel.de'+path,{headers:{Authorization:'Bearer '+env.BT_SCHLUESSEL,Accept:'application/json'},signal:AbortSignal.timeout(12000),redirect:'manual'});
    if(!upstream.ok){const status=upstream.status===404?404:upstream.status===429?429:502;return json({error:status===404?'No archive record found for this train and date. Enter the delay manually.':status===429?'The archive request limit was reached. Try again later or enter the delay manually.':'The archive could not be reached or the API key was rejected. Enter the delay manually.'},status);}
    const data=normalizeRun(await upstream.json());return json(data);
   }catch{return json({error:'The archive lookup failed or timed out. Enter the delay manually.'},502);}

@@ -38,7 +38,7 @@ Do not use `NEXT_PUBLIC_` or `VITE_` prefixes. Never put the key in client JavaS
 
 Provider sources: [portal](https://developer.bahnhoftafel.de/portal), [account requirements](https://developer.bahnhoftafel.de/docs/konto.html), [authentication quickstart](https://developer.bahnhoftafel.de/docs/), [train-run reference](https://developer.bahnhoftafel.de/docs/referenz/zuglaeufe.html).
 
-The documented lookup is `GET /v1/trains/{train}/runs/{date}`. This MVP supports ICE, IC and EC train numbers and asks the user to select their arrival stop. Long-distance archive recording starts in **October 2026**. Missing records, timeouts, rejected keys and quota errors all preserve manual entry. No live authenticated journey has been tested because no key was supplied.
+The documented lookup is `GET /v1/trains/{train}/runs/{date}`. This MVP supports ICE, IC and EC train numbers and asks the user to select their arrival stop. Long-distance archive recording starts in **October 2026**. Missing records, timeouts, rejected keys and quota errors all preserve manual entry. A live authenticated archive lookup was verified on the Cloudflare deployment on 21 November 2026 (ICE 611, service date 20 November 2026). Missing recorded arrivals remain unavailable rather than being inferred.
 
 ## Deploy on Vercel
 
@@ -54,7 +54,13 @@ Vercel documentation: [Node.js runtime](https://vercel.com/docs/functions/runtim
 
 The Vercel adapter has been exercised locally; a Vercel-hosted deployment was not created in your account. The Sites deployment uses the Worker directly.
 
-## Deploy on Cloudflare Workers
+## Cloudflare production deployment
+
+The app is live at **https://bahnrefund.com** and **https://www.bahnrefund.com**, in the Cloudflare Worker named `bahnrefund`. The domain was confirmed Active on 21 November 2026. `wrangler.jsonc` declares both custom domains. `BT_SCHLUESSEL` is configured as an encrypted Worker secret and is not in Git.
+
+This deployment uses Wrangler directly; automatic deployments from GitHub are **not configured**. After source changes, run `npm test` and `npx wrangler deploy` from this folder using an authorized Cloudflare account. A normal deploy preserves existing Worker secrets. The API uses manual redirect handling because Cloudflare Workers does not implement Fetch redirect mode `error`; non-success responses are handled without following redirects or forwarding credentials.
+
+For a new Cloudflare deployment, set the key with:
 
 ```sh
 npx wrangler secret put BT_SCHLUESSEL
@@ -93,7 +99,7 @@ npm run validate
 
 Tests cover refund thresholds, rounding/payout minimum, return fares, invalid inputs, observed versus missing/cancelled arrival data, API authentication/error mappings, secret non-disclosure, route headers and client syntax. UI checks covered an image selection with explicit OCR placeholder, missing-key manual fallback, unsupported pass handling, a return-ticket result, claim/PNG downloads and a 390px mobile layout with no horizontal overflow.
 
-Real-key lookup, native OS sharing, WhatsApp delivery and external claim submission were not performed. Browser downloads were checked; the print/PDF action uses the user's browser print service and is not a server-generated PDF.
+Real-key lookup succeeded on the Cloudflare production deployment. Native OS sharing, WhatsApp delivery and external claim submission were not performed. Browser downloads were checked; the print/PDF action uses the user's browser print service and is not a server-generated PDF.
 
 ## Source guide
 
