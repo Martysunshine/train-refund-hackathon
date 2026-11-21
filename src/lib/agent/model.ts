@@ -19,9 +19,9 @@ export const ticketExtractionSchema = z.object({
     .describe('Total price actually paid for this traveller, digits with a decimal comma or point, e.g. "79,90". Null if not shown.'),
   currency: z.string().nullable().describe('ISO currency code, e.g. "EUR".'),
   ticketKind: z
-    .enum(["single", "return", "pass", "group", "international", "regional", "other", "unknown"])
+    .enum(["single", "return", "deutschlandticket", "pass", "group", "international", "regional", "other", "unknown"])
     .describe(
-      "single = one-way long-distance ticket for one person; return = outward and return journey on one ticket; pass = Deutschlandticket, season ticket or BahnCard 100.",
+      "single = one-way long-distance ticket (ICE, IC, EC) for one person; return = outward and return journey on one ticket; pass = season ticket (Zeitkarte) or BahnCard 100; regional = only regional trains (RE, RB, S-Bahn).",
     ),
   travelClass: z.number().int().nullable().describe("1 or 2 for first or second class, or null."),
   travellers: z.number().int().nullable().describe("Number of travellers on the ticket, or null."),
