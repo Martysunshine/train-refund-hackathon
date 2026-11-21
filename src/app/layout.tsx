@@ -2,8 +2,10 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { SITE } from "@/config/site";
 import { getFeatures, siteUrl } from "@/lib/config/env";
+import { sans } from "@/design/font";
 import { nav } from "@/lib/copy/de";
 import "./globals.css";
+import "@/design/index.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const features = getFeatures();
@@ -21,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: `${SITE.name}: ${SITE.tagline}`,
       description: SITE.description,
     },
+    twitter: { card: "summary_large_image" },
     formatDetection: { telephone: false, email: false, address: false },
   };
 }
@@ -28,13 +31,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#ffffff",
+  themeColor: "#f4f8f4",
   colorScheme: "light",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="de">
+    <html lang="de" className={sans.variable}>
       <body>
         <a className="skip-link" href="#rechner">
           {nav.skip}

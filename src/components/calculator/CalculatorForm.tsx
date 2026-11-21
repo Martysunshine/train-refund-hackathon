@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { deriveJourney } from "@/components/journey/derive";
+import { JourneyTrack } from "@/components/journey/JourneyTrack";
 import { form as copy, fieldErrorMessage } from "@/lib/copy/de";
 import type { ClientFeatures } from "@/lib/config/env";
 import { useFunnel } from "@/lib/analytics/use-funnel";
@@ -141,6 +143,7 @@ export function CalculatorForm({ features }: Props) {
 
   return (
     <div className="calc" data-handoff-opened={handoffOpened ? "true" : "false"} data-result-kind={result?.kind ?? ""}>
+      <JourneyTrack sticky view={deriveJourney({ facts, visible, errors, result, stale, handoffOpened })} />
       <form className="calc-form" noValidate onSubmit={handleSubmit} aria-describedby="calc-intro">
         <p className="calc-intro" id="calc-intro">
           {copy.intro}

@@ -1,3 +1,4 @@
+import { HeroTrain } from "@/components/brand/HeroTrain";
 import { CalculatorForm } from "@/components/calculator/CalculatorForm";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -17,42 +18,51 @@ export default function HomePage() {
     <>
       <SiteHeader />
       <main id="main">
-        <div className="wrap">
-          <section className="hero" aria-labelledby="hero-title">
+        <section className="hero" aria-labelledby="hero-title" data-hero-area>
+          <div className="wrap hero-inner">
             <div className="hero-copy">
               <p className="eyebrow">{hero.eyebrow}</p>
               <h1 id="hero-title" className="hero-title">
                 {hero.headline}
               </h1>
               <p className="hero-lede">{hero.lede}</p>
+              <p className="hero-actions">
+                <a className="btn btn-primary btn-large" href="#rechner">
+                  {hero.cta}
+                </a>
+              </p>
               <ul className="hero-trust">
                 {hero.trust.map((t) => (
                   <li key={t}>{t}</li>
                 ))}
               </ul>
             </div>
-            <figure className="hero-example" aria-label={hero.example.ariaLabel}>
-              <div className="example-ticket" aria-hidden="true">
-                <div className="example-ticket-head">
-                  <span className="example-ticket-brand">{SITE.name}</span>
-                  <span className="tag">{hero.example.tag}</span>
+            <HeroTrain>
+              <figure className="hero-example" aria-label={hero.example.ariaLabel}>
+                <div className="example-ticket" aria-hidden="true">
+                  <div className="example-ticket-head">
+                    <span className="example-ticket-brand">{SITE.name}</span>
+                    <span className="tag">{hero.example.tag}</span>
+                  </div>
+                  <div className="example-ticket-body">
+                    <span className="example-ticket-label">{hero.example.label}</span>
+                    <span className="example-ticket-amount">{hero.example.amount}</span>
+                    <span className="chip">{hero.example.chip}</span>
+                    <span className="example-ticket-route">
+                      <span>{hero.example.from}</span>
+                      <span className="example-ticket-line" />
+                      <span>{hero.example.to}</span>
+                    </span>
+                  </div>
+                  <div className="example-ticket-foot">{hero.example.foot}</div>
                 </div>
-                <div className="example-ticket-body">
-                  <span className="example-ticket-label">{hero.example.label}</span>
-                  <span className="example-ticket-amount">{hero.example.amount}</span>
-                  <span className="chip">{hero.example.chip}</span>
-                  <span className="example-ticket-route">
-                    <span>{hero.example.from}</span>
-                    <span className="example-ticket-line" />
-                    <span>{hero.example.to}</span>
-                  </span>
-                </div>
-                <div className="example-ticket-foot">{hero.example.foot}</div>
-              </div>
-              <figcaption className="hero-example-note">{hero.example.note}</figcaption>
-            </figure>
-          </section>
+                <figcaption className="hero-example-note">{hero.example.note}</figcaption>
+              </figure>
+            </HeroTrain>
+          </div>
+        </section>
 
+        <div className="wrap">
           <section id="rechner" className="card calc-card" aria-labelledby="calc-title" tabIndex={-1}>
             <h2 id="calc-title" className="calc-title">
               {form.title}
