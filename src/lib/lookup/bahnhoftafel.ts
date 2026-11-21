@@ -94,7 +94,9 @@ export async function lookupRun(trainInput: string, date: string, opts: LookupOp
     const response = await doFetch(url, {
       headers: { Authorization: `Bearer ${opts.apiKey}`, Accept: "application/json" },
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      redirect: "error",
+      // Cloudflare Workers do not implement redirect: "error". "manual" never follows a
+      // redirect (so the key is never sent elsewhere); any 3xx is treated as unavailable.
+      redirect: "manual",
     });
     if (response.status === 404) return { ok: false, error: "not_found" };
     if (response.status === 429) return { ok: false, error: "rate_limited" };

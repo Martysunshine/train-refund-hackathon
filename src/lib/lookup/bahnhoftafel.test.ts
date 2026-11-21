@@ -73,17 +73,21 @@ describe("bahnhoftafel lookup", () => {
   it("uses the fixed upstream host and a Bearer key, and maps errors", async () => {
     let seenUrl = "";
     let seenAuth = "";
+    let seenRedirect: RequestRedirect | undefined;
     const ok = (async (url: string, init: RequestInit) => {
       seenUrl = url;
       seenAuth = new Headers(init.headers).get("Authorization") ?? "";
+      seenRedirect = init.redirect;
       return Response.json(archiveRun);
     }) as unknown as typeof fetch;
     const result = await lookupRun("ICE 597", "2026-11-14", { apiKey: "bt_test", today, fetchImpl: ok });
     expect(seenUrl).toBe("https://developer.bahnhoftafel.de/v1/trains/ICE_597/runs/2026-11-14");
     expect(seenAuth).toBe("Bearer bt_test");
+    expect(seenRedirect).toBe("manual"); // Workers reject redirect: "error"
     expect(result.ok).toBe(true);
 
     for (const [status, error] of [
+      [301, "unavailable"],
       [404, "not_found"],
       [429, "rate_limited"],
       [401, "unavailable"],
