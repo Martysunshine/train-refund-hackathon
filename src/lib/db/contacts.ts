@@ -1,0 +1,63 @@
+/**
+ * Email addresses: the only personal data the site keeps. One row per address, no journey data.
+ * The row also carries the send limit for the claim email, so the endpoint cannot be used to
+ * flood an inbox: at most one email per address every MIN_GAP_MINUTES, MAX_PER_DAY per day.
+ */
+import type { Queryable } from "./client";
+
+export const MIN_GAP_MINUTES = 2;
+export const MAX_PER_DAY = 5;
+
+export type ContactLocale = "de" | "en";
+
+/** Lower-case and trim. Validation of the format happens at the request boundary. */
+export function normaliseEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+/** Remember an address (first screen). Never changes the send counters. */
+export async function saveContact(db: Queryable, email: string, locale: ContactLocale): Promise<void> {
+  await db.query(
+    `INSERT INTO contacts (email, locale) VALUES ($1, $2)
+     ON CONFLICT (email) DO UPDATE SET locale = EXCLUDED.locale`,
+    [normaliseEmail(email), locale],
+  );
+}
+
+/**
+ * Reserve one claim email for this address. Atomic: two parallel requests cannot both pass.
+ * Returns false when the address is inside the gap or has used today's allowance.
+ */
+export async function reserveSend(
+  db: Queryable,
+  email: string,
+  locale: ContactLocale,
+  now: Date,
+  today: string,
+): Promise<boolean> {
+  const r = await db.query(
+    `INSERT INTO contacts (email, locale, last_sent_at, sends_day, sends_on_day, claims_sent)
+     VALUES ($1, $2, $3::timestamptz, $4::date, 1, 1)
+     ON CONFLICT (email) DO UPDATE SET
+       locale = EXCLUDED.locale,
+       last_sent_at = EXCLUDED.last_sent_at,
+       sends_on_day = CASE WHEN contacts.sends_day = EXCLUDED.sends_day THEN contacts.sends_on_day + 1 ELSE 1 END,
+       sends_day = EXCLUDED.sends_day,
+       claims_sent = contacts.claims_sent + 1
+     WHERE (contacts.last_sent_at IS NULL OR contacts.last_sent_at <= $3::timestamptz - make_interval(mins => $5))
+       AND (contacts.sends_day IS DISTINCT FROM $4::date OR contacts.sends_on_day < $6)
+     RETURNING email`,
+    [normaliseEmail(email), locale, now.toISOString(), today, MIN_GAP_MINUTES, MAX_PER_DAY],
+  );
+  return r.rows.length === 1;
+}
+
+/** Undo a reservation when the provider definitely did not take the email, so the passenger can retry. */
+export async function releaseSend(db: Queryable, email: string): Promise<void> {
+  await db.query(
+    `UPDATE contacts SET last_sent_at = NULL, sends_on_day = GREATEST(sends_on_day - 1, 0),
+       claims_sent = GREATEST(claims_sent - 1, 0)
+     WHERE email = $1`,
+    [normaliseEmail(email)],
+  );
+}

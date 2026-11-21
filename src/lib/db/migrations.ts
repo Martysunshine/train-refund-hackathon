@@ -175,4 +175,20 @@ export const MIGRATIONS: Migration[] = [
       )`,
     ],
   },
+  {
+    version: 4,
+    name: "contacts: email addresses for the claim email, with a send limit",
+    statements: [
+      // The only personal data stored. Addresses are kept lower-case and trimmed.
+      `CREATE TABLE contacts (
+        email text PRIMARY KEY CHECK (email = lower(email) AND char_length(email) BETWEEN 6 AND 254),
+        locale text NOT NULL DEFAULT 'de' CHECK (locale IN ('de', 'en')),
+        created_at timestamptz NOT NULL DEFAULT now(),
+        last_sent_at timestamptz,
+        sends_day date,
+        sends_on_day integer NOT NULL DEFAULT 0,
+        claims_sent integer NOT NULL DEFAULT 0
+      )`,
+    ],
+  },
 ];

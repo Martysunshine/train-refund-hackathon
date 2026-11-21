@@ -27,7 +27,13 @@ const ROUTE_KEYS: FilingRouteKey[] = [
 ];
 
 export const FUNNEL_EVENTS = [
+  // One per page load of the start page: the visit count.
+  "visit",
   "form_start",
+  "photo_start",
+  "photo_read",
+  "photo_failed",
+  "claim_email_sent",
   ...RESULT_KINDS.map((k) => `estimate_${k}` as const),
   ...ROUTE_KEYS.map((r) => `route_open_${r}` as const),
   "filing_reported",
