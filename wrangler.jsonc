@@ -1,1 +1,27 @@
-{"name":"bahnrefund","main":"worker/index.js","compatibility_date":"2026-11-21"}
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Worker name. The workers.dev address will be https://trainrefund.<your-subdomain>.workers.dev
+  "name": "trainrefund",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      // Must match "name" above (OpenNext uses it for internal revalidation requests).
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "trainrefund"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+  // No "vars" here on purpose: set SITE_ENV, SITE_URL, DEMO_MODE, SUBMISSION_ENABLED,
+  // ANALYTICS_ENABLED as variables and DATABASE_URL, DISPATCH_SECRET, BT_SCHLUESSEL as
+  // secrets in the Cloudflare dashboard or with `npx wrangler secret put`. See docs/SETUP.md.
+  // Custom domain: attach it in the dashboard (Workers & Pages → trainrefund → Settings →
+  // Domains & Routes), or add:  "routes": [{ "pattern": "your-domain.de", "custom_domain": true }]
+}
