@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ClaimStatus } from "@/components/pipeline/ClaimStatus";
 import { ContentPage } from "@/components/site/ContentPage";
 import { pipeline } from "@/lib/copy/de";
-import { getClaimView, resolveStatusToken } from "@/lib/pipeline/claims";
+import { type ClaimStatusView, getClaimView, resolveStatusToken } from "@/lib/pipeline/claims";
 import { withDb } from "@/lib/pipeline/db";
 import { pipelineConfig } from "@/lib/pipeline/service";
 
@@ -26,12 +26,26 @@ export default async function StatusPage({ params }: { params: Promise<{ token: 
     );
   }
 
-  const loaded = await withDb(config.databaseUrl, async (db) => {
-    const resolved = await resolveStatusToken(db, token, new Date());
-    if (!resolved.ok) return { error: resolved.error } as const;
-    const view = await getClaimView(db, resolved.claimId);
-    return view ? ({ view } as const) : ({ error: "not_found" } as const);
-  });
+  let loaded: { view: ClaimStatusView } | { error: "not_found" | "expired" | "revoked" } | null;
+  try {
+    loaded = await withDb(config.databaseUrl, async (db) => {
+      const resolved = await resolveStatusToken(db, token, new Date());
+      if (!resolved.ok) return { error: resolved.error };
+      const view = await getClaimView(db, resolved.claimId);
+      return view ? { view } : { error: "not_found" as const };
+    });
+  } catch {
+    loaded = null;
+  }
+
+  if (loaded === null) {
+    return (
+      <ContentPage>
+        <h1>{pipeline.status.title}</h1>
+        <p role="alert">{pipeline.status.unavailable}</p>
+      </ContentPage>
+    );
+  }
 
   if ("error" in loaded) {
     return (
