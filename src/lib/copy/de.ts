@@ -215,7 +215,7 @@ export const result = {
     thanks: "Danke! Die DB meldet sich mit ihrer Entscheidung direkt bei dir.",
     note: "Freiwillig und anonym. Ein Klick auf den DB-Link gilt nicht als Antrag.",
   },
-  demoLink: "Demo: Einreichung über TrainRefund ausprobieren (synthetische Daten)",
+  demoLink: "Demo: Einreichung über uns ausprobieren (synthetische Daten)",
 };
 
 export const noCompensation: Record<NoCompensationReason, { title: string; body: (d: NoCompDetails) => string }> = {
@@ -421,7 +421,7 @@ export const faq: {
   items: [
     {
       q: "Wer zahlt die Entschädigung?",
-      a: "Die DB zahlt direkt an dich, nach ihrer eigenen Prüfung. TrainRefund ist ein unabhängiger Rechner und kein Angebot der Deutschen Bahn. Wir reichen keinen Antrag für dich ein.",
+      a: "Die DB zahlt direkt an dich, nach ihrer eigenen Prüfung. Dieser Rechner ist unabhängig und kein Angebot der Deutschen Bahn. Wir reichen keinen Antrag für dich ein.",
     },
     {
       q: "Wie wird die Entschädigung berechnet?",
@@ -484,4 +484,106 @@ export const lookup = {
     disabled: "Die Archivsuche ist nicht verfügbar. Gib die Verspätung selbst ein.",
   },
   sourceNote: "Quelle: bahnhoftafel.de (eigene Aufzeichnung), Verspätungsmeldungen DB InfraGO.",
+};
+
+export const pipeline = {
+  demoBanner: "Demo mit synthetischen Daten. Es wird nichts an die DB gesendet und niemand wird bezahlt.",
+  demoTitle: (product: string) => `Antrag über ${product} einreichen (Demo)`,
+  demoIntro:
+    "So würde eine autorisierte Einreichung aussehen, sobald die DB oder ein berechtigter Partner einen offiziellen Übermittlungsweg freigibt. Bis dahin stellst du deinen echten Antrag selbst bei der DB.",
+  disabledTitle: "Demo nicht aktiviert",
+  disabledBody:
+    "Die Einreichungs-Demo ist in dieser Umgebung ausgeschaltet. Den echten Antrag stellst du direkt bei der DB.",
+  backToCalculator: "Zurück zum Rechner",
+  regenerate: "Neue Demo-Daten erzeugen",
+  scenarioLabel: "Verhalten des simulierten Empfängers",
+  scenarios: {
+    accept: "Nimmt den Antrag an",
+    reject_submission: "Lehnt die Übermittlung ab (Fehler vor Annahme)",
+    timeout_after_accept: "Antwort geht verloren, Antrag war angekommen",
+    timeout_before_accept: "Antwort geht verloren, Antrag war nicht angekommen",
+  },
+  fareLabel: "Fahrpreis (synthetisch)",
+  delayLabel: "Verspätung am Zielbahnhof (synthetisch)",
+  reviewTitle: "Prüfe den Antrag",
+  reviewIntro: "Genau diese Angaben werden übermittelt. Ändert sich etwas, musst du erneut bestätigen.",
+  review: {
+    recipient: "Empfänger",
+    passenger: "Antragsteller",
+    email: "E-Mail",
+    journey: "Reise",
+    delay: "Verspätung am Zielbahnhof",
+    fare: "Fahrpreis",
+    estimate: "Voraussichtliche Entschädigung",
+    payout: "Auszahlung",
+    payoutValue: "Direkt vom Empfänger an dich (Demo: keine Zahlung)",
+    rules: "Regelstand",
+  },
+  authorityLegend: "Auftrag",
+  authorityDemoNote: "Demo: Es entsteht keine echte Vollmacht.",
+  authorityRequired: "Bestätige den Auftrag, um den Antrag einzureichen.",
+  submit: "Antrag verbindlich einreichen",
+  submitting: "Wird eingereicht …",
+  notEligible: "Mit diesen Angaben ergibt sich keine auszahlbare Entschädigung. Ändere Fahrpreis oder Verspätung.",
+  errors: {
+    duplicate_claim:
+      "Für diese Person und Reise gibt es bereits einen offenen Antrag. Jeder Anspruch wird nur einmal gestellt. Erzeuge neue Demo-Daten.",
+    not_eligible: "Der Server hat die Regeln erneut geprüft: keine auszahlbare Entschädigung.",
+    link_revoked: "Der Statuslink dieses Antrags wurde widerrufen.",
+    submissions_paused: "Einreichungen sind gerade pausiert. Bitte versuche es später erneut.",
+    rate_limited: "Zu viele Versuche. Bitte warte kurz.",
+    generic: "Die Einreichung hat nicht funktioniert. Bitte versuche es erneut. Es wurde nichts doppelt eingereicht.",
+  },
+  status: {
+    title: "Status deines Antrags",
+    privateNote:
+      "Dieser Link ist privat und gilt 30 Tage. Wer ihn kennt, sieht den Status. Teile ihn nicht.",
+    refresh: "Aktualisieren",
+    refreshing: "Wird aktualisiert …",
+    cancel: "Antrag zurückziehen",
+    cancelHint: "Möglich, solange der Antrag noch nicht gesendet wurde.",
+    cancelFailed: "Der Antrag wird bereits gesendet und kann nicht mehr zurückgezogen werden.",
+    revoke: "Statuslink ungültig machen",
+    revokeConfirm: "Wirklich ungültig machen? Danach kannst du den Status nicht mehr aufrufen.",
+    revokeYes: "Ja, Link ungültig machen",
+    revoked: "Der Link ist jetzt ungültig.",
+    simulateTitle: "Demo: Entscheidung des Empfängers simulieren",
+    simulateNote: "Der Status ändert sich erst, wenn wir die Entscheidung beim Empfänger abrufen.",
+    simulate: { approved: "Genehmigen", rejected: "Ablehnen", paid: "Auszahlen" },
+    reference: "Referenz des Empfängers",
+    timeline: "Verlauf",
+    summary: "Eingereichte Angaben",
+    support:
+      "Probleme mit deinem Antrag? Schreib uns über die Kontaktseite. Bei einer Ablehnung kannst du dich an die DB oder die Schlichtungsstelle wenden.",
+    invalidTitle: "Link nicht gültig",
+    invalidBody: {
+      not_found: "Diesen Statuslink gibt es nicht.",
+      expired: "Dieser Statuslink ist abgelaufen.",
+      revoked: "Dieser Statuslink wurde ungültig gemacht.",
+    },
+  },
+  states: {
+    reviewed: { label: "Geprüft und beauftragt", body: "Du hast die Angaben geprüft und den Auftrag erteilt." },
+    queued: { label: "In der Warteschlange", body: "Der Antrag wird gleich übermittelt. Du kannst ihn noch zurückziehen." },
+    sending: { label: "Wird übermittelt", body: "Der Antrag wird gerade an den Empfänger gesendet." },
+    needs_reconciliation: {
+      label: "Wird abgeglichen",
+      body: "Die Verbindung ist abgebrochen. Bevor wir erneut senden, fragen wir beim Empfänger nach, ob der Antrag angekommen ist. So wird nichts doppelt eingereicht.",
+    },
+    submitted: {
+      label: "Eingereicht",
+      body: "Der Empfänger hat den Eingang bestätigt. Er prüft jetzt deinen Anspruch.",
+    },
+    approved: { label: "Genehmigt", body: "Der Empfänger hat den Antrag genehmigt. Die Auszahlung folgt." },
+    paid: { label: "Ausgezahlt", body: "Der Empfänger meldet die Auszahlung an dich." },
+    failed: {
+      label: "Nicht eingereicht",
+      body: "Der Empfänger hat die Übermittlung abgelehnt, bevor er den Antrag angenommen hat. Du kannst einen korrigierten Antrag stellen oder direkt bei der DB einreichen.",
+    },
+    rejected: {
+      label: "Abgelehnt",
+      body: "Der Empfänger hat den Anspruch abgelehnt. Die Begründung kommt vom Empfänger. Du kannst dich an die DB oder die Schlichtungsstelle wenden.",
+    },
+    cancelled: { label: "Zurückgezogen", body: "Der Antrag wurde vor der Übermittlung zurückgezogen. Es wurde nichts gesendet." },
+  },
 };
