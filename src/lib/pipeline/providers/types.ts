@@ -30,6 +30,11 @@ export interface ClaimProvider {
   id: string;
   /** Human-readable recipient shown on the review screen. */
   recipientLabel: string;
+  /**
+   * True only if the provider documents that repeats of the same attempt key are
+   * accepted once. Otherwise an unconfirmed attempt is resent only after a grace period.
+   */
+  idempotentAttemptKey: boolean;
   submit(request: SubmitRequest): Promise<SubmitOutcome>;
   getStatus(attemptKey: string): Promise<StatusOutcome>;
 }

@@ -29,6 +29,8 @@ describe("fare parsing", () => {
     ["0,50", 50],
     [" 80,00 € ", 8000],
     ["EUR 12,30", 1230],
+    ["Euro 80", 8000],
+    ["80,00 EURO", 8000],
     ["0", 0],
   ])("%s → %i cents", (raw, cents) => {
     expect(parseFareToCents(raw)).toEqual({ ok: true, cents });
@@ -199,6 +201,13 @@ describe("decision order and precedence", () => {
       kind: "official_review",
       reason: "prior_filing_unsure",
       route: "db_follow_up",
+    });
+  });
+
+  it("unsure prior filing does not override the under-60 result", () => {
+    expect(run({ alreadyFiled: "unsure", arrivalDelayMinutes: "30" })).toMatchObject({
+      kind: "no_standard_compensation",
+      reason: "under_60_minutes",
     });
   });
 
