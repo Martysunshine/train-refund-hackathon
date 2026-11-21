@@ -127,8 +127,15 @@ a:hover {
   padding-inline: var(--gutter);
 }
 
+/* Footer sits at the bottom on short pages (404, Kontakt). */
+body {
+  display: flex;
+  flex-direction: column;
+}
+
 main {
   display: block;
+  flex: 1 0 auto;
 }
 
 /* Utilities */
