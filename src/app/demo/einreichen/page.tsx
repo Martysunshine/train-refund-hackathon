@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DemoPage() {
   const { pipeline, chrome } = await getCopy();
   const config = pipelineConfig();
-  if (!config || !config.sendingEnabled) {
+  if (!config?.demo || !config.sendingEnabled) {
     return (
       <ContentPage>
         <h1>{pipeline.disabledTitle}</h1>

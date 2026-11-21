@@ -590,6 +590,7 @@ export const pipeline = {
 };
 
 export { journey } from "./de-journey";
+export { claims } from "./de-claims";
 
 /** Locale-specific formatting. Money and dates are formatted at render time. */
 export const fmt = {

@@ -16,7 +16,7 @@ const allow = createRateLimiter(20, 60_000);
  */
 export async function POST(request: Request) {
   const config = pipelineConfig();
-  if (!config) return json({ error: "disabled" }, 404);
+  if (!config?.demo) return json({ error: "disabled" }, 404);
   if (!config.sendingEnabled) return json({ error: "submissions_paused" }, 503);
   if (!isSameOrigin(request)) return json({ error: "forbidden" }, 403);
   if (!allow(clientKey(request))) return json({ error: "rate_limited" }, 429);
