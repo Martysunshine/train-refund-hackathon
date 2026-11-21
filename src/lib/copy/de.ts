@@ -192,6 +192,7 @@ export const result = {
   primaryAction: "Antrag bei der DB stellen",
   otherRightsLink: "Weitere Fahrgastrechte bei der DB",
   editHint: "Du kannst deine Angaben oben jederzeit ändern und neu berechnen.",
+  stale: "Deine Angaben haben sich geändert. Berechne das Ergebnis neu.",
   channel: {
     legend: "Wie hast du die Fahrkarte gekauft?",
     options: {
@@ -409,8 +410,14 @@ export const how = {
   ],
 };
 
-export const faq = {
+export const faq: {
+  title: string;
+  lookupNote: string;
+  items: { q: string; a: string; privacy?: boolean }[];
+} = {
   title: "Häufige Fragen",
+  lookupNote:
+    "Ausnahme: Wenn du die optionale Verspätungssuche nutzt, werden Zugnummer und Reisedatum an unseren Server und an bahnhoftafel.de gesendet, aber nicht gespeichert.",
   items: [
     {
       q: "Wer zahlt die Entschädigung?",
@@ -431,6 +438,7 @@ export const faq = {
     {
       q: "Was passiert mit meinen Angaben?",
       a: "Die Berechnung läuft vollständig in deinem Browser. Deine Angaben werden nicht an uns gesendet, nicht gespeichert und nicht ausgewertet. Beim Neuladen der Seite sind sie weg.",
+      privacy: true,
     },
     {
       q: "Bis wann muss ich den Antrag stellen?",

@@ -1,0 +1,190 @@
+"use client";
+
+import { forwardRef } from "react";
+import { ExternalLink } from "@/components/ui/ExternalLink";
+import {
+  followUp,
+  needsInformation,
+  noCompensation,
+  officialReview,
+  outsidePilot,
+  result as copy,
+} from "@/lib/copy/de";
+import { formatCents, spokenCents } from "@/lib/copy/format";
+import { OFFICIAL_LINKS } from "@/lib/routes/official-links";
+import { type FilingRouteKey, selectRouteTarget } from "@/lib/routes/select-route";
+import type { Disruption, EvaluationResult } from "@/lib/rules/types";
+import { FilingHandoff } from "./FilingHandoff";
+
+interface Props {
+  result: EvaluationResult;
+  journeyDate: string;
+  disruption: Disruption;
+  stale: boolean;
+  showDemoLink: boolean;
+  onRouteOpen: (route: FilingRouteKey) => void;
+  onFilingReported: () => void;
+}
+
+/** Text announced to screen readers when a result appears. */
+export function announcement(result: EvaluationResult): string {
+  switch (result.kind) {
+    case "eligible_estimate":
+      return `${copy.estimateLabel}: ${spokenCents(result.estimatedCents)}.`;
+    case "no_standard_compensation":
+      return `Ergebnis: ${noCompensation[result.reason].title}.`;
+    case "official_review":
+      return `Ergebnis: ${officialReview.title}.`;
+    case "outside_pilot":
+      return `Ergebnis: ${outsidePilot.title}.`;
+    case "follow_up":
+      return `Ergebnis: ${followUp.title}.`;
+    case "needs_information":
+      return result.reason === "invalid_or_missing" ? "" : `Hinweis: ${needsInformation[result.reason].title}`;
+  }
+}
+
+function RouteAction({
+  result,
+  label,
+  onRouteOpen,
+}: {
+  result: EvaluationResult;
+  label: string;
+  onRouteOpen: (route: FilingRouteKey) => void;
+}) {
+  const target = selectRouteTarget(result.route);
+  return (
+    <ExternalLink href={target.href} className="btn btn-primary" onOpen={() => onRouteOpen(target.routeKey)}>
+      {label}
+    </ExternalLink>
+  );
+}
+
+export const ResultPanel = forwardRef<HTMLHeadingElement, Props>(function ResultPanel(props, headingRef) {
+  const { result, stale, onRouteOpen } = props;
+
+  const body = (() => {
+    switch (result.kind) {
+      case "eligible_estimate":
+        return (
+          <>
+            <h2 className="result-label" ref={headingRef} tabIndex={-1}>
+              {copy.estimateLabel}
+            </h2>
+            <p className="result-amount" data-testid="result-amount">
+              {formatCents(result.estimatedCents)}
+            </p>
+            <p className="result-explanation">
+              {copy.explanation(result.fareCents, result.ratePercent, result.delayMinutes)}
+            </p>
+            <p className="result-source">{copy.delaySource[result.delaySource]}</p>
+            <FilingHandoff
+              onRouteOpen={onRouteOpen}
+              onFilingReported={props.onFilingReported}
+              showDemoLink={props.showDemoLink}
+              prefillSeed={{
+                journeyDate: props.journeyDate,
+                fareCents: result.fareCents,
+                ratePercent: result.ratePercent,
+                disruption: props.disruption,
+              }}
+            />
+            <p className="result-timing">
+              {copy.timing}{" "}
+              <ExternalLink href={OFFICIAL_LINKS.dbDeadlines} className="text-link">
+                {copy.timingLink}
+              </ExternalLink>
+            </p>
+          </>
+        );
+      case "no_standard_compensation": {
+        const text = noCompensation[result.reason];
+        return (
+          <>
+            <h2 className="result-title" ref={headingRef} tabIndex={-1}>
+              {text.title}
+            </h2>
+            <p>{text.body(result)}</p>
+            <p>
+              <RouteAction result={result} label={copy.otherRightsLink} onRouteOpen={onRouteOpen} />
+            </p>
+          </>
+        );
+      }
+      case "official_review":
+        return (
+          <>
+            <h2 className="result-title" ref={headingRef} tabIndex={-1}>
+              {officialReview.title}
+            </h2>
+            <p>{officialReview.body[result.reason]}</p>
+            <p>
+              <RouteAction result={result} label={officialReview.action} onRouteOpen={onRouteOpen} />
+            </p>
+          </>
+        );
+      case "outside_pilot":
+        return (
+          <>
+            <h2 className="result-title" ref={headingRef} tabIndex={-1}>
+              {outsidePilot.title}
+            </h2>
+            <p>{outsidePilot.body[result.reason]}</p>
+            <p className="result-scope-note">{outsidePilot.scope}</p>
+            <p>
+              <RouteAction result={result} label={outsidePilot.action[result.reason]} onRouteOpen={onRouteOpen} />
+            </p>
+          </>
+        );
+      case "follow_up":
+        return (
+          <>
+            <h2 className="result-title" ref={headingRef} tabIndex={-1}>
+              {followUp.title}
+            </h2>
+            <p>{followUp.body}</p>
+            <p>
+              <RouteAction result={result} label={followUp.action} onRouteOpen={onRouteOpen} />
+            </p>
+          </>
+        );
+      case "needs_information": {
+        if (result.reason === "invalid_or_missing") return null;
+        const text = needsInformation[result.reason];
+        return (
+          <>
+            <h2 className="result-title" ref={headingRef} tabIndex={-1}>
+              {text.title}
+            </h2>
+            <p>{text.body}</p>
+            <p>
+              <RouteAction result={result} label={text.action} onRouteOpen={onRouteOpen} />
+            </p>
+          </>
+        );
+      }
+    }
+  })();
+
+  if (body === null) return null;
+
+  return (
+    <section
+      className={`result result--${result.kind}${stale ? " result--stale" : ""}`}
+      aria-label={copy.regionLabel}
+      data-result-kind={result.kind}
+      data-result-reason={result.reason}
+    >
+      {stale ? (
+        <p className="result-stale" role="status">
+          {copy.stale}
+        </p>
+      ) : null}
+      {body}
+      <p className="result-scope">
+        {copy.scope} <span className="result-version">{copy.rulesVersion(result.rulesVersion)}</span>
+      </p>
+    </section>
+  );
+});
