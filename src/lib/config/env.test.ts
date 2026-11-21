@@ -11,6 +11,15 @@ describe("demo ticket reader (local testing only)", () => {
     expect(demoReaderOn({})).toBe(false);
   });
 
+  it("counts the Cloudflare D1 binding as a configured database, and nothing else is a database", () => {
+    expect(getFeatures({}).claimEmail).toBe(false);
+    expect(getFeatures({ DB_BACKEND: "d1" }).claimEmail).toBe(true);
+    expect(getFeatures({ DB_BACKEND: "d1", ANALYTICS_ENABLED: "true" }).analytics).toBe(true);
+    expect(getFeatures({ ANALYTICS_ENABLED: "true" }).analytics).toBe(false);
+    expect(getFeatures({ DATABASE_URL: "pglite:memory" }).claimEmail).toBe(true);
+    expect(getFeatures({ DB_BACKEND: "postgres" }).claimEmail).toBe(false);
+  });
+
   it("shows the upload box with the demo reader or a key, and otherwise hides it", () => {
     expect(getFeatures({}).photoReading).toBe(false);
     expect(getFeatures({ ANTHROPIC_API_KEY: "sk-real" }).photoReading).toBe(true);

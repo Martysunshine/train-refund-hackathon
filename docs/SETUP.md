@@ -8,7 +8,7 @@ This is the checklist for the person running and deploying the project. Commands
 | --- | --- | --- |
 | Nothing | By-hand calculator, DB links, EU form download, legal pages | — |
 | Anthropic API key | The ticket photo button | Needed for the photo path. Without it only "Enter it yourself" is shown. |
-| Postgres database (Neon recommended) | Email addresses, the send limit, visit counts | Yes in production. Locally a built-in database (PGlite) is used automatically. |
+| Cloudflare D1 database | Email addresses, the send limit, visit counts | Yes in production. Free, created by the first deploy, no key. Locally a built-in database (PGlite) is used automatically. |
 | Resend account, `bahnrefund.com` verified as sending domain | Sending the claim email | Yes for real emails. Without it nothing is sent. |
 | Cloudflare account (where the domain is) | Hosting | Yes, for deployment |
 | bahnhoftafel.de API key | Optional "Verspätung nachschlagen" button | No |
@@ -67,19 +67,20 @@ npm run check:links      # all official DB/EU links reachable, EU mail address s
    ```sh
    SITE_ENV=production SITE_URL=https://bahnrefund.com EMAIL_LIVE=true npm run check:release
    ```
-   (PowerShell: `$env:SITE_ENV="production"; $env:SITE_URL="https://bahnrefund.com"; $env:EMAIL_LIVE="true"; npm run check:release`.) It also needs `DATABASE_URL`, `RESEND_API_KEY` and `ANTHROPIC_API_KEY` in the environment or `.env.local`.
+   (PowerShell: `$env:SITE_ENV="production"; $env:SITE_URL="https://bahnrefund.com"; $env:EMAIL_LIVE="true"; npm run check:release`.) The database comes from `wrangler.jsonc`; the check also wants `RESEND_API_KEY` and `ANTHROPIC_API_KEY` in your environment or `.env.local` (the real values live on Cloudflare).
 
-## 4. Database (Neon)
+## 4. Database (Cloudflare D1)
 
-1. Create a free account at https://neon.tech and a project. Region: **AWS Europe Central 1 (Frankfurt)**.
-2. Dashboard → **Connect** → copy the connection string. Use the **pooled** connection (host contains `-pooler`):
-   `postgresql://user:password@ep-xxx-pooler.eu-central-1.aws.neon.tech/neondb?sslmode=require`
-3. Create the tables once, **before** deploying code that needs them:
+Production stores two small tables in Cloudflare D1, bound to the Worker as `DB` (see `wrangler.jsonc`). There is no connection string and no secret; no extra account is needed.
+
+1. The first `npm run deploy` creates the database `bahnrefund` from the binding in `wrangler.jsonc`. If Wrangler asks, accept creating it. If your Wrangler version does not create it on deploy, run `npx wrangler d1 create bahnrefund` once and put the printed `database_id` into the `d1_databases` entry in `wrangler.jsonc`.
+2. Create the tables (once, and again after any new file in `migrations/d1`):
    ```sh
-   # PowerShell: $env:DATABASE_URL="postgresql://…"; npm run db:migrate
-   DATABASE_URL="postgresql://…" npm run db:migrate
+   npm run d1:migrate
    ```
-4. What is stored: the `contacts` table (email address, language, time, send counters) and `funnel_counts` (daily numbers). Nothing else. Read it with `npm run stats`.
+3. What is stored: `contacts` (email address, language, time, send counters) and `funnel_counts` (daily numbers). Nothing else. Read it with `npm run stats:prod`.
+
+Locally nothing changes: `.env.local` points `DATABASE_URL` at a built-in PGlite database. The same queries run on both engines, and the tests run them on both.
 
 ## 5. Optional: bahnhoftafel.de delay lookup
 
@@ -112,37 +113,22 @@ This builds the Next.js app with OpenNext, removes any local `.env` values from 
 >
 > If a build fails, delete the leftover `.open-next` folder before trying again: it can hold local values from the failed run and must never be deployed.
 
-### 6.3 Variables and secrets
+### 6.3 Settings and keys: how they reach production
 
-Set these on the Worker: dashboard → **Workers & Pages → bahnrefund → Settings → Variables and Secrets**, or with the CLI.
+A `.env` file is never deployed. It only configures your own machine. Production gets its settings from Cloudflare:
 
-| Name | Type | Value |
+| What | Where it lives | How it gets there |
 | --- | --- | --- |
-| `SITE_ENV` | variable | `production` (use `staging` on a workers.dev test address) |
-| `SITE_URL` | variable | `https://bahnrefund.com` |
-| `ANALYTICS_ENABLED` | variable | `true` to count visits (the privacy notice then mentions it) |
-| `EMAIL_LIVE` | variable | `true` once everything is verified; `false` keeps emails in sandbox |
-| `EMAIL_FROM` | variable | `BahnRefund <antrag@bahnrefund.com>` (a verified Resend domain) |
-| `DATABASE_URL` | **secret** | Neon connection string |
-| `ANTHROPIC_API_KEY` | **secret** | from https://console.anthropic.com |
-| `RESEND_API_KEY` | **secret** | from https://resend.com → API keys |
-| `SANDBOX_EMAIL` | variable | your own address, only on staging |
-| `BT_SCHLUESSEL` | **secret** | optional |
+| Non-secret settings (`SITE_ENV`, `SITE_URL`, `ANALYTICS_ENABLED`, `EMAIL_LIVE`, `EMAIL_FROM`, `DB_BACKEND`) | `wrangler.jsonc` → `vars` | Deployed with the code by `npm run deploy`. Nothing to set by hand. |
+| `ANTHROPIC_API_KEY`, `RESEND_API_KEY` | Cloudflare secrets | Once, from a terminal: `npx wrangler secret put ANTHROPIC_API_KEY`, then `npx wrangler secret put RESEND_API_KEY`. Wrangler prompts for the value (paste it) and sends it straight to Cloudflare. |
+| `BT_SCHLUESSEL` (optional) | Cloudflare secret | `npx wrangler secret put BT_SCHLUESSEL` |
+| The database | D1 binding `DB` | Section 4. No secret. |
 
-CLI (each prompts for the value):
+The secrets stay on Cloudflare and survive every later deploy (`--keep-vars`), so whoever deploys next (Sean) needs **Cloudflare access, not the keys**. `.env.production.example` lists everything for reference. **Never commit a real key**, not even into `.env.example`: git history keeps it forever, and Anthropic and Resend revoke keys that show up on GitHub.
 
-```sh
-npx wrangler secret put DATABASE_URL
-npx wrangler secret put ANTHROPIC_API_KEY
-npx wrangler secret put RESEND_API_KEY
-npx wrangler secret put SITE_ENV
-npx wrangler secret put SITE_URL
-npx wrangler secret put EMAIL_LIVE
-```
+To check what is set: `npx wrangler secret list` (names only).
 
-Secrets and dashboard variables survive later deploys (`--keep-vars`). Changing them creates a new version automatically.
-
-**Sending domain:** Resend → Domains → add `bahnrefund.com` → add the shown DKIM/SPF records in Cloudflare DNS → wait until Resend shows "verified".
+**Sending domain:** Resend → Domains → add `bahnrefund.com` → add the shown DKIM/SPF records in Cloudflare DNS → wait until Resend shows "verified". The Resend key needs only "Sending access".
 
 ### 6.4 Custom domain (domain already on Cloudflare)
 
@@ -150,9 +136,9 @@ The routes in `wrangler.jsonc` attach `bahnrefund.com` and `www.bahnrefund.com` 
 
 ### 6.5 After each deploy
 
-1. `https://<host>/api/health` → `{"ok":true,"rulesVersion":"db-domestic-v2","features":{…}}`. Check `photoReading`, `claimEmail`, `emailSending`, `emailLive`, `analytics` match what you set.
+1. `https://<host>/api/health` → `{"ok":true,"rulesVersion":"db-domestic-v2","features":{…}}`. All of `photoReading`, `claimEmail`, `emailSending`, `emailLive`, `analytics` must be `true` and `indexable` must be `true`.
 2. Phone: one photo run and one by-hand run. Request the claim to your own address. Open the email, check the attached PDF (journey filled in, personal fields empty) and forward it to yourself to confirm the attachment survives.
-3. `npm run stats` (with `DATABASE_URL` set) shows the visit and your address.
+3. `npm run stats:prod` shows the visit and your address.
 
 ### 6.6 Rollback, uptime, limits
 
@@ -161,18 +147,8 @@ The routes in `wrangler.jsonc` attach `bahnrefund.com` and `www.bahnrefund.com` 
 - **Rate limiting**: the API has small per-instance limits plus a per-address limit in the database (one claim email per address every two minutes, five a day). For hard per-IP limits add a Cloudflare WAF rate-limiting rule on `/api/*`.
 - **Cost**: each ticket photo read is one Claude request; the per-IP limit keeps it bounded. Watch usage in the Anthropic console.
 
-### 6.7 Dropping the old claim tables (manual)
+### 6.7 Old claim tables (only if you ever used the earlier version)
 
-An earlier version stored claims in `claims`, `outbox`, `claim_events`, `mock_provider_receipts`, `claim_files`, `claim_messages` and `settlements`. They are unused. Migrations 4 and 5 (new tables) are applied by `npm run db:migrate` and are safe. Dropping the old tables is deliberately **not** part of that: do it by hand, only on databases that held real data, after counting what is in them:
+An earlier version stored claims in Postgres tables (`claims`, `outbox`, `claim_events`, `mock_provider_receipts`, `claim_files`, `claim_messages`, `settlements`). A fresh D1 database never had them, so there is nothing to drop in production. If you still have such a Postgres database, count what is in it before deleting anything (stored personal data is unreadable without the old `DATA_ENCRYPTION_KEY`), then `DROP TABLE settlements, claim_messages, claim_files, claim_events, outbox, mock_provider_receipts, claims;`.
 
-```sql
-SELECT 'claims' AS t, count(*) FROM claims UNION ALL SELECT 'messages', count(*) FROM claim_messages;
-```
-
-If anything there is more than test data, export it first; stored personal data is unreadable without the old `DATA_ENCRYPTION_KEY`, so keep that key until you are done. Then:
-
-```sql
-DROP TABLE settlements, claim_messages, claim_files, claim_events, outbox, mock_provider_receipts, claims;
-```
-
-After the new site is live, also delete the unused Worker secrets (`npx wrangler secret list`, then `npx wrangler secret delete NAME` for each of `DISPATCH_SECRET`, `DATA_ENCRYPTION_KEY`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `PAYOUT_IBAN`, `PAYOUT_BIC`, `PAYOUT_ACCOUNT_HOLDER`, `RESEND_WEBHOOK_SECRET`, `FEE_BPS`, `INBOUND_DOMAIN`, `DEMO_MODE`, `SUBMISSION_ENABLED`, `AGENT_INTAKE`, `LIVE_SUBMISSION`, `DB_CLAIMS_EMAIL`, if present) and remove the Resend inbound webhook and its MX record, if you created them.
+After the new site is live, delete Worker secrets from that version if they exist (`npx wrangler secret list`, then `npx wrangler secret delete NAME`): `DISPATCH_SECRET`, `DATA_ENCRYPTION_KEY`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `PAYOUT_IBAN`, `PAYOUT_BIC`, `PAYOUT_ACCOUNT_HOLDER`, `RESEND_WEBHOOK_SECRET`, `FEE_BPS`, `INBOUND_DOMAIN`, `DEMO_MODE`, `SUBMISSION_ENABLED`, `AGENT_INTAKE`, `LIVE_SUBMISSION`, `DB_CLAIMS_EMAIL`, `DATABASE_URL`. Remove the Resend inbound webhook and its MX record, if you created them.

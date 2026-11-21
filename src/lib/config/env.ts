@@ -8,9 +8,11 @@ import { SITE } from "@/config/site";
 export interface ServerEnv {
   SITE_ENV?: string;
   SITE_URL?: string;
-  /** Postgres (production) or pglite:… (local, tests). Holds email addresses and visit counts. */
+  /** Local runs and tests: pglite:… or a Postgres URL. Holds email addresses and visit counts. */
   DATABASE_URL?: string;
-  /** Daily visit counter (needs DATABASE_URL). */
+  /** "d1": production on Cloudflare, the D1 binding "DB" (set in wrangler.jsonc). Wins over DATABASE_URL. */
+  DB_BACKEND?: string;
+  /** Daily visit counter (needs a database). */
   ANALYTICS_ENABLED?: string;
   /** Optional bahnhoftafel.de archive lookup. */
   BT_SCHLUESSEL?: string;
@@ -30,6 +32,7 @@ const KEYS: (keyof ServerEnv)[] = [
   "SITE_ENV",
   "SITE_URL",
   "DATABASE_URL",
+  "DB_BACKEND",
   "ANALYTICS_ENABLED",
   "BT_SCHLUESSEL",
   "ANTHROPIC_API_KEY",
@@ -75,7 +78,7 @@ export function demoReaderOn(env: ServerEnv = readEnv()): boolean {
 }
 
 export function getFeatures(env: ServerEnv = readEnv()): Features {
-  const hasDb = Boolean(env.DATABASE_URL);
+  const hasDb = Boolean(env.DATABASE_URL) || env.DB_BACKEND === "d1";
   return {
     delayLookup: Boolean(env.BT_SCHLUESSEL),
     analytics: hasDb && env.ANALYTICS_ENABLED === "true",

@@ -1,7 +1,7 @@
 import { readEnv, getFeatures } from "@/lib/config/env";
 import { isFunnelEvent } from "@/lib/analytics/events";
 import { clientKey, createRateLimiter, isSameOrigin, json, readJson } from "@/lib/http/guards";
-import { withDb } from "@/lib/db/client";
+import { withDatabase } from "@/lib/db/database";
 import { berlinToday } from "@/lib/rules/dates";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ const allow = createRateLimiter(60, 60_000);
  */
 export async function POST(request: Request) {
   const env = readEnv();
-  if (!getFeatures(env).analytics || !env.DATABASE_URL) return new Response(null, { status: 204 });
+  if (!getFeatures(env).analytics) return new Response(null, { status: 204 });
   if (!isSameOrigin(request) || !allow(clientKey(request))) return new Response(null, { status: 204 });
   let event: unknown;
   try {
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   }
   if (!isFunnelEvent(event)) return json({ error: "invalid" }, 400);
   try {
-    await withDb(env.DATABASE_URL, (db) =>
+    await withDatabase(env, (db) =>
       db.query(
         `INSERT INTO funnel_counts (day, event, count) VALUES ($1, $2, 1)
          ON CONFLICT (day, event) DO UPDATE SET count = funnel_counts.count + 1`,

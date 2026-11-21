@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.13.0"
   },
   "scripts": {
     "dev": "next dev",
@@ -16,7 +16,10 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
+    "d1:migrate": "wrangler d1 migrations apply DB --remote",
+    "d1:migrate:local": "wrangler d1 migrations apply DB --local",
     "stats": "tsx --env-file-if-exists=.env.local scripts/stats.ts",
+    "stats:prod": "tsx scripts/stats.ts --d1",
     "check:links": "tsx scripts/check-links.ts",
     "check:release": "tsx --env-file-if-exists=.env.local scripts/check-release.ts",
     "check": "npm run typecheck && npm run lint && npm test",

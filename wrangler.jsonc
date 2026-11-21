@@ -23,8 +23,22 @@
   "routes": [
     { "pattern": "bahnrefund.com", "custom_domain": true },
     { "pattern": "www.bahnrefund.com", "custom_domain": true }
+  ],
+  // Production settings that are not secret. They are deployed with the code, so nobody has to
+  // click them together in the dashboard. Local runs use .env.local instead (see .env.example).
+  "vars": {
+    "SITE_ENV": "production",
+    "SITE_URL": "https://bahnrefund.com",
+    "ANALYTICS_ENABLED": "true",
+    "EMAIL_LIVE": "true",
+    "EMAIL_FROM": "BahnRefund <info@bahnrefund.com>",
+    "DB_BACKEND": "d1"
+  },
+  // The database: Cloudflare D1. The first deploy creates it by name; tables come from migrations/d1
+  // (`npm run d1:migrate`). No connection string and no secret are needed.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "bahnrefund", "migrations_dir": "migrations/d1" }
   ]
-  // No "vars" here on purpose: set SITE_ENV, SITE_URL, ANALYTICS_ENABLED, EMAIL_LIVE, EMAIL_FROM
-  // as variables and DATABASE_URL, ANTHROPIC_API_KEY, RESEND_API_KEY, BT_SCHLUESSEL as secrets
-  // in the Cloudflare dashboard or with `npx wrangler secret put`. See docs/SETUP.md.
+  // Secrets are NOT in this file and never in git: ANTHROPIC_API_KEY and RESEND_API_KEY are set once
+  // with `npx wrangler secret put NAME` (see docs/SETUP.md §6.3).
 }

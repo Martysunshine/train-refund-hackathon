@@ -33,7 +33,7 @@ src/lib/ticket/        Ticket photo: file checks, reading → calculator answers
 src/lib/agent/         Claude ticket reader (structured output) and a fake for tests
 src/lib/claim-email/   Claim email composer, request validation, PDF attachment, send logic
 src/lib/email/         Resend transport and the sandbox guard (EMAIL_LIVE)
-src/lib/db/            Postgres / PGlite client, migrations, contacts (email + send limit)
+src/lib/db/            Database access: Cloudflare D1 in production, PGlite/Postgres locally; contacts (email + send limit)
 src/lib/eu-form/       Pinned EU form template (SHA-256) and PDF prefill
 src/lib/copy/          All German and English strings
 src/lib/config/env.ts  Runtime configuration and feature flags (server only)
@@ -59,8 +59,9 @@ Key decisions:
 | `npm run dev` | Development server |
 | `npm run check` | Typecheck, lint, unit tests |
 | `npm run test:e2e` | Browser tests (production build, in-memory database, no external service) |
-| `npm run db:migrate` | Apply migrations to `DATABASE_URL` |
-| `npm run stats` | Visits and claim emails per day, number of stored addresses. In bash, `npm run stats -- --export` prints the addresses as CSV; in PowerShell use `npx tsx scripts/stats.ts --export`. |
+| `npm run d1:migrate` | Create the tables in the production D1 database (`d1:migrate:local` for `npm run preview`) |
+| `npm run db:migrate` | Apply migrations to a local or Postgres `DATABASE_URL` |
+| `npm run stats` / `npm run stats:prod` | Visits and claim emails per day and the number of stored addresses, from the local database / from production D1. Add `--export` for the addresses as CSV (PowerShell: `npx tsx scripts/stats.ts --d1 --export`). |
 | `npm run check:links` | Verify official links and the EU mail address |
 | `npm run check:release` | Release gate (operator details, production flags) |
 | `npm run preview` | Build for Cloudflare and run locally in workerd (reads `.dev.vars`) |
@@ -70,13 +71,14 @@ On Windows, run tests from `C:\…` with an upper-case drive letter; from `c:\�
 
 ## Configuration
 
-See [.env.example](.env.example). All values are server-side.
+See [.env.example](.env.example) for local development and [.env.production.example](.env.production.example) for what production needs and where each value lives. A `.env` file is never deployed: production settings are in `wrangler.jsonc`, and the two keys are set once with `npx wrangler secret put`. All values are server-side.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `SITE_ENV` | — | `production` allows indexing; anything else is noindex |
 | `SITE_URL` | `http://localhost:3000` | Canonical origin |
-| `DATABASE_URL` | — | `postgresql://…` or `pglite:./.data/pglite` / `pglite:memory`. Without it the claim email button is hidden. |
+| `DATABASE_URL` | — | Local runs: `pglite:./.data/pglite` / `pglite:memory`, or a Postgres URL. Not used in production. |
+| `DB_BACKEND` | — | `d1`: use the Cloudflare D1 binding `DB`. Set in `wrangler.jsonc`, not by hand. Without any database the claim email button is hidden. |
 | `ANALYTICS_ENABLED` | `false` | Daily visit and funnel counts (numbers only; needs `DATABASE_URL`) |
 | `ANTHROPIC_API_KEY` | — | Reads ticket photos. Without it only the by-hand button is shown. |
 | `RESEND_API_KEY` | — | Sends the claim email |

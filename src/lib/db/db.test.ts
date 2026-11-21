@@ -1,49 +1,136 @@
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { type Db, pgliteDb, runMigrations } from "./client";
 import { MAX_PER_DAY, normaliseEmail, purgeOldContacts, releaseSend, reserveSend } from "./contacts";
+import { type D1Like, d1Db, toPositional } from "./d1";
 import { MIGRATIONS } from "./migrations";
-
-let pg: PGlite;
-let db: Db;
 
 const T0 = new Date("2026-11-21T10:00:00Z");
 const at = (minutes: number) => new Date(T0.getTime() + minutes * 60_000);
 const TODAY = "2026-11-21";
 
-async function row(email: string) {
-  return (
-    await db.query<{ email: string; locale: string; claims_sent: number; sends_on_day: number; last_sent_at: unknown }>(
-      "SELECT email, locale, claims_sent, sends_on_day, last_sent_at FROM contacts WHERE email = $1",
-      [email],
-    )
-  ).rows[0];
+/** A D1 stand-in on a real SQLite engine, running the real D1 migration file. */
+function fakeD1(sqlite: DatabaseSync): D1Like {
+  return {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            async all() {
+              const results = sqlite.prepare(sql).all(...(values as never[])) as unknown[];
+              // D1 reports changes for writes only; SQLite's changes() would be stale after a SELECT.
+              const isWrite = /^\s*(insert|update|delete)/i.test(sql);
+              const changes = isWrite ? (sqlite.prepare("SELECT changes() AS c").get() as { c: number }).c : 0;
+              return { results, meta: { changes } };
+            },
+          };
+        },
+      };
+    },
+  };
 }
 
-beforeEach(async () => {
-  pg = new PGlite();
-  db = pgliteDb(pg);
-  await runMigrations(db);
-});
+interface Backend {
+  name: string;
+  open(): Promise<{ db: Db; close(): Promise<void> }>;
+}
 
-afterEach(async () => {
-  await pg.close();
-});
+const postgres: Backend = {
+  name: "Postgres (PGlite)",
+  async open() {
+    const pg = new PGlite();
+    const db = pgliteDb(pg);
+    await runMigrations(db);
+    return { db, close: () => pg.close() };
+  },
+};
 
-describe("migrations", () => {
+const d1: Backend = {
+  name: "Cloudflare D1 (SQLite)",
+  async open() {
+    const sqlite = new DatabaseSync(":memory:");
+    sqlite.exec(readFileSync("migrations/d1/0001_init.sql", "utf8"));
+    return { db: d1Db(fakeD1(sqlite)), close: async () => sqlite.close() };
+  },
+};
+
+describe("Postgres migrations", () => {
+  let pg: PGlite;
+  let db: Db;
+
+  beforeEach(async () => {
+    pg = new PGlite();
+    db = pgliteDb(pg);
+    await runMigrations(db);
+  });
+  afterEach(async () => {
+    await pg.close();
+  });
+
   it("apply every version once and are idempotent", async () => {
     const versions = (await db.query<{ version: number }>("SELECT version FROM schema_migrations ORDER BY version")).rows;
     expect(versions.map((v) => Number(v.version))).toEqual(MIGRATIONS.map((m) => m.version));
     expect(await runMigrations(db)).toEqual([]);
   });
 
-  it("keeps the visit counter table", async () => {
+  it("keep the visit counter table", async () => {
     await db.query("INSERT INTO funnel_counts (day, event, count) VALUES ('2026-11-21', 'visit', 1)");
     expect((await db.query("SELECT count FROM funnel_counts")).rows).toHaveLength(1);
   });
 });
 
-describe("contacts", () => {
+describe("D1 adapter", () => {
+  it("turns $n placeholders into positional ? and orders the values, repeats included", () => {
+    expect(toPositional("a = $2 AND b = $1 AND c = $2", ["x", "y"])).toEqual({
+      sql: "a = ? AND b = ? AND c = ?",
+      values: ["y", "x", "y"],
+    });
+    expect(toPositional("SELECT 1")).toEqual({ sql: "SELECT 1", values: [] });
+  });
+
+  it("refuses SQL that uses a placeholder it has no value for", () => {
+    expect(() => toPositional("a = $3", ["x"])).toThrow(RangeError);
+  });
+
+  it("has no interactive transactions", async () => {
+    const { db, close } = await d1.open();
+    await expect(db.transaction(async () => 1)).rejects.toThrow(/transactions/);
+    await close();
+  });
+
+  it("the D1 migration creates exactly the two tables the app uses", async () => {
+    const sqlite = new DatabaseSync(":memory:");
+    sqlite.exec(readFileSync("migrations/d1/0001_init.sql", "utf8"));
+    const tables = (sqlite.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all() as { name: string }[]).map(
+      (t) => t.name,
+    );
+    expect(tables).toEqual(["contacts", "funnel_counts"]);
+    sqlite.close();
+  });
+});
+
+describe.each([postgres, d1])("contacts on $name", (backend) => {
+  let db: Db;
+  let close: () => Promise<void>;
+
+  async function row(email: string) {
+    return (
+      await db.query<{ email: string; locale: string; claims_sent: number; sends_on_day: number; last_sent_at: unknown }>(
+        "SELECT email, locale, claims_sent, sends_on_day, last_sent_at FROM contacts WHERE email = $1",
+        [email],
+      )
+    ).rows[0];
+  }
+
+  beforeEach(async () => {
+    ({ db, close } = await backend.open());
+  });
+  afterEach(async () => {
+    await close();
+  });
+
   it("stores addresses lower-case and trimmed, one row per address", async () => {
     expect(await reserveSend(db, "  Erika@Example.COM ", "de", T0, TODAY)).toBe(true);
     expect(await reserveSend(db, "erika@example.com", "en", at(3), TODAY)).toBe(true);
@@ -95,5 +182,19 @@ describe("contacts", () => {
     await releaseSend(db, "erika@example.com");
     expect(await reserveSend(db, "erika@example.com", "de", at(0.1), TODAY)).toBe(true);
     expect(await row("erika@example.com")).toMatchObject({ claims_sent: 1, sends_on_day: 1 });
+  });
+
+  it("counts events per day with the upsert the routes use", async () => {
+    const bump = () =>
+      db.query(
+        `INSERT INTO funnel_counts (day, event, count) VALUES ($1, $2, 1)
+         ON CONFLICT (day, event) DO UPDATE SET count = funnel_counts.count + 1`,
+        [TODAY, "visit"],
+      );
+    await bump();
+    await bump();
+    await bump();
+    const rows = (await db.query<{ count: number }>("SELECT count FROM funnel_counts WHERE event = 'visit'")).rows;
+    expect(rows.map((r) => Number(r.count))).toEqual([3]);
   });
 });

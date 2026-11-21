@@ -1,8 +1,8 @@
 import { sendClaimEmail } from "@/lib/claim-email/send";
 import { claimEmailRequestSchema } from "@/lib/claim-email/request";
 import { emailFrom, getFeatures, readEnv, siteUrl } from "@/lib/config/env";
-import { withDb } from "@/lib/db/client";
 import { purgeOldContacts } from "@/lib/db/contacts";
+import { withDatabase } from "@/lib/db/database";
 import { createMailer } from "@/lib/email/guard";
 import { createRateLimiter, isSameOrigin, json, readJson, withinIpLimit } from "@/lib/http/guards";
 import { berlinToday } from "@/lib/rules/dates";
@@ -19,7 +19,7 @@ const allow = createRateLimiter(6, 10 * 60_000);
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return json({ error: "forbidden" }, 403);
   const env = readEnv();
-  if (!getFeatures(env).claimEmail || !env.DATABASE_URL) return json({ error: "unavailable" }, 503);
+  if (!getFeatures(env).claimEmail) return json({ error: "unavailable" }, 503);
   if (!withinIpLimit(allow, request)) return json({ error: "rate_limited" }, 429);
 
   let body: unknown;
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   });
 
   try {
-    const outcome = await withDb(env.DATABASE_URL, async (db) => {
+    const outcome = await withDatabase(env, async (db) => {
       const result = await sendClaimEmail(parsed.data, {
         db,
         mailer,
