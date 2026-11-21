@@ -221,6 +221,20 @@ function pipelineStations(position: number, after: "upcoming" | "skipped" = "upc
   );
 }
 
+/**
+ * Review screen before a binding submission: the passenger is at the first station.
+ * While the submit request runs, the train creeps toward "In Übermittlung" as the loading state.
+ */
+export function reviewView(submitting: boolean): JourneyView {
+  return {
+    label: copy.pipelineLabel,
+    stations: pipelineStations(0),
+    position: 0,
+    status: submitting ? "transit" : "active",
+    ...(submitting ? { note: copy.notes.submitting } : {}),
+  };
+}
+
 export function pipelineView(state: PipelineState): JourneyView {
   const label = copy.pipelineLabel;
   switch (state) {

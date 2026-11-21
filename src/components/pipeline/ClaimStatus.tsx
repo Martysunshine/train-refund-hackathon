@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { pipelineView } from "@/components/journey/derive";
+import { JourneyTrack } from "@/components/journey/JourneyTrack";
 import { pipeline as copy } from "@/lib/copy/de";
 import { formatCents } from "@/lib/copy/format";
 import type { ClaimStatusView } from "@/lib/pipeline/claims";
@@ -117,6 +119,7 @@ export function ClaimStatus({ token, initial }: Props) {
 
   return (
     <div className="claim-status" data-claim-state={view.state}>
+      <JourneyTrack view={pipelineView(view.state)} />
       <p>
         <span
           className={`status-badge${PROBLEM_STATES.includes(view.state) ? " status-badge--problem" : ""}`}

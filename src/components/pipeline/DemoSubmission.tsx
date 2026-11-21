@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
+import { reviewView } from "@/components/journey/derive";
+import { JourneyTrack } from "@/components/journey/JourneyTrack";
 import { pipeline as copy } from "@/lib/copy/de";
 import { formatCents } from "@/lib/copy/format";
 import {
@@ -136,6 +138,7 @@ export function DemoSubmission({ recipient, authority }: Props) {
 
   return (
     <div className="demo">
+      <JourneyTrack view={reviewView(busy)} />
       <div className="button-row">
         <button type="button" className="btn btn-secondary" onClick={() => change(generate(today))}>
           {copy.regenerate}

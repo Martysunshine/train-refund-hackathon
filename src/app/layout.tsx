@@ -37,7 +37,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="de" className={sans.variable}>
+    <html lang="de" className={sans.variable} data-scroll-behavior="smooth">
       <body>
         <a className="skip-link" href="#rechner">
           {nav.skip}

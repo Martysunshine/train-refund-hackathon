@@ -31,6 +31,7 @@ export const journey = {
   notes: {
     ongoing: "Weiter nach der Ankunft am Zielbahnhof",
     stale: "Angaben geändert: neu berechnen",
+    submitting: "Antrag wird übermittelt",
     queued: "Wartet auf den Versand",
     sending: "Wird an den Empfänger gesendet",
     reconciling: "Wir prüfen, ob der Antrag angekommen ist",

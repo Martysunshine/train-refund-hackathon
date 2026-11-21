@@ -1387,6 +1387,23 @@ input[type="date"].field-control {
   font-weight: var(--weight-semibold);
 }
 
+.card > h2:first-child,
+.card > h3:first-child {
+  margin-top: 0;
+}
+
+@media (max-width: 639.98px) {
+  /* Label above value: long values wrap left-aligned instead of ragged right. */
+  .review-list > div {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .review-list dd {
+    text-align: left;
+  }
+}
+
 .checkbox-line {
   gap: var(--space-3);
   padding: var(--space-3) 0;

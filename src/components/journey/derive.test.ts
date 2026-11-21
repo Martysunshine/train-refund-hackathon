@@ -7,6 +7,7 @@ import {
   type JourneyView,
   type PipelineState,
   pipelineView,
+  reviewView,
   type SectionVisibility,
 } from "./derive";
 
@@ -287,6 +288,17 @@ describe("pipelineView", () => {
       expect(v.note).toBeTruthy();
     }
     expect(states(pipelineView("cancelled")).slice(2)).toEqual(["skipped", "skipped", "skipped"]);
+  });
+
+  it("review screen: at the first station, moving only while submitting", () => {
+    const idle = reviewView(false);
+    expect(idle.position).toBe(0);
+    expect(idle.status).toBe("active");
+    expect(idle.note).toBeUndefined();
+    const sending = reviewView(true);
+    expect(sending.status).toBe("transit");
+    expect(sending.note).toBe("Antrag wird übermittelt");
+    expect(states(sending)).toEqual(["current", "upcoming", "upcoming", "upcoming", "upcoming"]);
   });
 
   it("paid: every station done", () => {
