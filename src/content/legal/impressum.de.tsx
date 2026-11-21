@@ -1,0 +1,81 @@
+import { Value } from "@/components/site/ContentPage";
+import { SITE } from "@/config/site";
+
+export function ImpressumDe() {
+  const o = SITE.operator;
+  return (
+    <>
+      <h1>Impressum</h1>
+
+      <h2>Angaben gemäß § 5 DDG</h2>
+      <address>
+        <Value>{o.name}</Value>
+        <br />
+        <Value>{o.street}</Value>
+        <br />
+        <Value>{o.postalCode}</Value> <Value>{o.city}</Value>
+        <br />
+        {o.country}
+      </address>
+
+      {o.representedBy ? (
+        <>
+          <h2>Vertreten durch</h2>
+          <p>
+            <Value>{o.representedBy}</Value>
+          </p>
+        </>
+      ) : null}
+
+      <h2>Kontakt</h2>
+      <p>
+        E-Mail: <Value>{o.email}</Value>
+        {o.phone ? (
+          <>
+            <br />
+            Telefon: {o.phone}
+          </>
+        ) : null}
+      </p>
+
+      {o.register ? (
+        <>
+          <h2>Registereintrag</h2>
+          <p>{o.register}</p>
+        </>
+      ) : null}
+
+      {o.vatId ? (
+        <>
+          <h2>Umsatzsteuer-ID</h2>
+          <p>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: {o.vatId}</p>
+        </>
+      ) : null}
+
+      <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+      <p>
+        <Value>{o.contentResponsible}</Value>
+      </p>
+
+      <h2>Unabhängigkeit</h2>
+      <p>
+        {SITE.name} ist ein unabhängiges Angebot und steht in keiner Verbindung zur Deutschen Bahn AG oder ihren
+        Tochtergesellschaften. „DB“ und „Deutsche Bahn“ werden nur zur Beschreibung der zuständigen Stelle verwendet.
+        Anträge auf Entschädigung stellst du selbst bei der DB; die DB prüft und entscheidet über jeden Antrag.
+      </p>
+
+      <h2>Keine Rechtsberatung</h2>
+      <p>
+        Die Berechnung ist eine unverbindliche Schätzung auf Grundlage deiner Angaben und der veröffentlichten Regeln. Sie
+        ist keine Rechtsberatung und keine Prüfung deines Einzelfalls.
+      </p>
+
+      <h2>Verbraucherstreitbeilegung</h2>
+      <p>
+        Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer
+        Verbraucherschlichtungsstelle teilzunehmen. Für Streitigkeiten über Fahrgastrechte mit der DB ist die
+        Schlichtungsstelle der DB bzw. die söp zuständig.
+      </p>
+    </>
+  );
+}

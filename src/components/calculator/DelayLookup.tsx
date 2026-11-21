@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ExternalLink } from "@/components/ui/ExternalLink";
-import { footer, lookup as copy } from "@/lib/copy/de";
+import { useCopy } from "@/lib/i18n/client";
 import type { LookupError, LookupRun } from "@/lib/lookup/bahnhoftafel";
 
 interface Props {
@@ -15,6 +15,7 @@ const TRAIN = /^(ICE|IC|EC)\s*\d{1,5}$/i;
 
 /** Optional archive lookup. Shown only when the server has a bahnhoftafel.de key. */
 export function DelayLookup({ journeyDate, today, onApply }: Props) {
+  const { footer, lookup: copy } = useCopy();
   const [train, setTrain] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");

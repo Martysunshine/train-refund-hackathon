@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { euForm as copy } from "@/lib/copy/de";
+import { useCopy } from "@/lib/i18n/client";
 
 interface Props {
   id: string;
@@ -11,6 +11,7 @@ interface Props {
 
 /** Read-only value with a copy button, for passengers without a mail client. */
 export function CopyField({ id, label, value }: Props) {
+  const { euForm: copy } = useCopy();
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
   async function copyValue() {

@@ -1,7 +1,7 @@
 "use client";
 
 import { forwardRef } from "react";
-import { fieldErrorMessage, fieldLabels, form } from "@/lib/copy/de";
+import { useCopy } from "@/lib/i18n/client";
 import type { FieldError } from "@/lib/rules/types";
 import { FIELD_IDS } from "./form-model";
 
@@ -11,6 +11,7 @@ interface Props {
 
 /** Error summary shown above the form after a failed submit. Receives focus. */
 export const ErrorSummary = forwardRef<HTMLDivElement, Props>(function ErrorSummary({ errors }, ref) {
+  const { fieldErrorMessage, fieldLabels, form } = useCopy();
   return (
     <div className="error-summary" ref={ref} tabIndex={-1} role="alert" aria-labelledby="error-summary-title">
       <h2 className="error-summary-title" id="error-summary-title">

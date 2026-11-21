@@ -13,9 +13,9 @@ import type {
   TicketType,
 } from "@/lib/rules/types";
 import type { BookingChannel } from "@/lib/routes/select-route";
-import { formatCents, formatMinutes } from "./format";
+import { formatCents, formatMinutes, spokenCents } from "./format";
 
-export const newTab = "(öffnet in einem neuen Tab)";
+export const newTab: string = "(öffnet in einem neuen Tab)";
 
 export const hero = {
   eyebrow: "Unabhängiger Rechner für den DB-Fernverkehr",
@@ -587,4 +587,65 @@ export const pipeline = {
     },
     cancelled: { label: "Zurückgezogen", body: "Der Antrag wurde vor der Übermittlung zurückgezogen. Es wurde nichts gesendet." },
   },
+};
+
+export { journey } from "./de-journey";
+
+/** Locale-specific formatting. Money and dates are formatted at render time. */
+export const fmt = {
+  money: (cents: number) => formatCents(cents),
+  /** Spoken form for screen-reader announcements. */
+  spokenMoney: (cents: number) => spokenCents(cents),
+  minutes: (m: number) => formatMinutes(m),
+  date: (isoDate: string) => {
+    const [y, mo, d] = isoDate.split("-");
+    return y && mo && d ? `${d}.${mo}.${y}` : isoDate;
+  },
+  dateTime: (iso: string) =>
+    new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeStyle: "medium", timeZone: "Europe/Berlin" }).format(
+      new Date(iso),
+    ),
+};
+
+/** Page metadata and site chrome. */
+export const meta = {
+  htmlLang: "de",
+  ogLocale: "de_DE",
+  tagline: "Entschädigung bei Zugverspätung prüfen",
+  description:
+    "Unabhängiger Rechner für die Verspätungsentschädigung im DB-Fernverkehr. Kostenlos, ohne Anmeldung, deine Angaben bleiben im Browser.",
+  titles: {
+    impressum: "Impressum",
+    privacy: "Datenschutz",
+    contact: "Kontakt",
+    demo: "Demo: Einreichung",
+    status: "Antragsstatus",
+  },
+};
+
+export const chrome = {
+  mainNav: "Hauptnavigation",
+  legalNav: "Rechtliches",
+  language: {
+    label: "Sprache",
+    switchTo: "Switch to English",
+    current: "Deutsch",
+    options: { de: "DE", en: "EN" },
+    names: { de: "Deutsch", en: "English" },
+  },
+  notFound: {
+    title: "Seite nicht gefunden",
+    body: "Diese Seite gibt es nicht (mehr).",
+    back: "Zum Entschädigungsrechner",
+  },
+  cancel: "Abbrechen",
+  /** Must stay identical in meaning to authorityText in src/lib/pipeline/demo.ts (version demo-authority-v1). */
+  authorityText: (product: string) =>
+    `Ich beauftrage ${product}, genau diesen Antrag in meinem Namen an den angezeigten Empfänger zu übermitteln. Ich kann den Auftrag widerrufen, solange der Antrag noch nicht gesendet wurde. Die Entschädigung zahlt der Empfänger direkt an mich aus.`,
+  mockRecipient: "Mock-Anbieter (simuliert das Servicecenter Fahrgastrechte, keine echte Übermittlung)",
+  announceResult: "Ergebnis",
+  announceHint: "Hinweis",
+  minutesUnit: (m: number) => `${m} Minuten`,
+  missedConnectionStation: "Bahnhof des verpassten Anschlusses",
+  euFormLanguageNote: "",
 };

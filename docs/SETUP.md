@@ -1,4 +1,4 @@
-# TrainRefund: setup, local test and deployment
+# BahnRefund: setup, local test and deployment
 
 This is the checklist for the person running and deploying the project. Commands are for a terminal in the repository folder (PowerShell, Git Bash or WSL).
 
@@ -59,13 +59,13 @@ npm run check:links      # all official DB/EU links reachable, EU mail address s
 ## 3. Before going public
 
 1. **Operator details.** Fill every `[[BITTE AUSFÜLLEN: …]]` in `src/config/site.ts` (name, address, e-mail, responsible person). They feed the Impressum, Datenschutz, Kontakt and the footer. Placeholders are highlighted on the pages until you do.
-2. **Name and domain.** The product name is `SITE.name` in the same file (default "TrainRefund"). Change it there if you use another name.
+2. **Name and domain.** The product name is `SITE.name` in the same file (default "BahnRefund"). Change it there if you use another name.
 3. **Legal review.** Have the Impressum and Datenschutz texts checked. They are drafts, not legal advice. The analytics counters stay off until the legal basis is confirmed.
 4. **Release check.**
    ```sh
-   SITE_ENV=production SITE_URL=https://your-domain.de DEMO_MODE=false npm run check:release
+   SITE_ENV=production SITE_URL=https://bahnrefund.com DEMO_MODE=false npm run check:release
    ```
-   (PowerShell: `$env:SITE_ENV="production"; $env:SITE_URL="https://your-domain.de"; $env:DEMO_MODE="false"; npm run check:release`)
+   (PowerShell: `$env:SITE_ENV="production"; $env:SITE_URL="https://bahnrefund.com"; $env:DEMO_MODE="false"; npm run check:release`)
 
 ## 4. Database for the deployed demo (Neon)
 
@@ -102,7 +102,7 @@ npx wrangler login
 npm run deploy
 ```
 
-This builds the Next.js app with OpenNext, removes any local `.env` values from the bundle, and deploys the Worker `trainrefund`. The first deploy prints the address, e.g. `https://trainrefund.<your-subdomain>.workers.dev`.
+This builds the Next.js app with OpenNext, removes any local `.env` values from the bundle, and deploys the Worker `bahnrefund`. The first deploy prints the address, e.g. `https://bahnrefund.<your-subdomain>.workers.dev`.
 
 > **Windows note.** The OpenNext bundling step creates symbolic links. On Windows without Developer Mode it stops with `EPERM: operation not permitted, symlink … node_modules\pg`. This was reproduced on the development machine. Pick one:
 >
@@ -114,12 +114,12 @@ This builds the Next.js app with OpenNext, removes any local `.env` values from 
 
 ### 6.3 Variables and secrets
 
-Set these on the Worker: dashboard → **Workers & Pages → trainrefund → Settings → Variables and Secrets**, or with the CLI.
+Set these on the Worker: dashboard → **Workers & Pages → bahnrefund → Settings → Variables and Secrets**, or with the CLI.
 
 | Name | Type | Hackathon demo (workers.dev) | Public site (your domain) |
 | --- | --- | --- | --- |
 | `SITE_ENV` | variable | `staging` | `production` |
-| `SITE_URL` | variable | `https://trainrefund.<sub>.workers.dev` | `https://your-domain.de` |
+| `SITE_URL` | variable | `https://bahnrefund.<sub>.workers.dev` | `https://bahnrefund.com` |
 | `DEMO_MODE` | variable | `true` | `false` |
 | `SUBMISSION_ENABLED` | variable | `true` | `true` (kill switch: `false`) |
 | `ANALYTICS_ENABLED` | variable | `false` | `false` until legal sign-off |
@@ -143,7 +143,7 @@ Generate a `DISPATCH_SECRET`: `node -e "console.log(require('crypto').randomByte
 
 ### 6.4 Custom domain (domain already on Cloudflare)
 
-Dashboard → **Workers & Pages → trainrefund → Settings → Domains & Routes → Add → Custom domain** → enter `your-domain.de` (and `www.your-domain.de` if wanted). DNS record and TLS certificate are created automatically. Then set `SITE_URL` to `https://your-domain.de`.
+Dashboard → **Workers & Pages → bahnrefund → Settings → Domains & Routes → Add → Custom domain** → enter `bahnrefund.com` (and `www.bahnrefund.com` if wanted). DNS record and TLS certificate are created automatically. Then set `SITE_URL` to `https://bahnrefund.com`.
 
 Keep the `workers.dev` address with `SITE_ENV=staging` out of search: it already sends `noindex` and a blocking `robots.txt` whenever `SITE_ENV` is not `production`. To disable it completely: Settings → Domains & Routes → workers.dev → Disable.
 

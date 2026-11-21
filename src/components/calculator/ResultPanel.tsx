@@ -2,15 +2,8 @@
 
 import { forwardRef } from "react";
 import { ExternalLink } from "@/components/ui/ExternalLink";
-import {
-  followUp,
-  needsInformation,
-  noCompensation,
-  officialReview,
-  outsidePilot,
-  result as copy,
-} from "@/lib/copy/de";
-import { formatCents, spokenCents } from "@/lib/copy/format";
+import type { Copy } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n/client";
 import { OFFICIAL_LINKS } from "@/lib/routes/official-links";
 import { type FilingRouteKey, selectRouteTarget } from "@/lib/routes/select-route";
 import type { Disruption, EvaluationResult } from "@/lib/rules/types";
@@ -27,20 +20,21 @@ interface Props {
 }
 
 /** Text announced to screen readers when a result appears. */
-export function announcement(result: EvaluationResult): string {
+export function announcement(result: EvaluationResult, t: Copy): string {
+  const { result: copy, noCompensation, officialReview, outsidePilot, followUp, needsInformation, fmt, chrome } = t;
   switch (result.kind) {
     case "eligible_estimate":
-      return `${copy.estimateLabel}: ${spokenCents(result.estimatedCents)}.`;
+      return `${copy.estimateLabel}: ${fmt.spokenMoney(result.estimatedCents)}.`;
     case "no_standard_compensation":
-      return `Ergebnis: ${noCompensation[result.reason].title}.`;
+      return `${chrome.announceResult}: ${noCompensation[result.reason].title}.`;
     case "official_review":
-      return `Ergebnis: ${officialReview.title}.`;
+      return `${chrome.announceResult}: ${officialReview.title}.`;
     case "outside_pilot":
-      return `Ergebnis: ${outsidePilot.title}.`;
+      return `${chrome.announceResult}: ${outsidePilot.title}.`;
     case "follow_up":
-      return `Ergebnis: ${followUp.title}.`;
+      return `${chrome.announceResult}: ${followUp.title}.`;
     case "needs_information":
-      return result.reason === "invalid_or_missing" ? "" : `Hinweis: ${needsInformation[result.reason].title}`;
+      return result.reason === "invalid_or_missing" ? "" : `${chrome.announceHint}: ${needsInformation[result.reason].title}`;
   }
 }
 
@@ -63,6 +57,7 @@ function RouteAction({
 
 export const ResultPanel = forwardRef<HTMLHeadingElement, Props>(function ResultPanel(props, headingRef) {
   const { result, stale, onRouteOpen } = props;
+  const { result: copy, noCompensation, officialReview, outsidePilot, followUp, needsInformation, fmt } = useCopy();
 
   const body = (() => {
     switch (result.kind) {
@@ -73,7 +68,7 @@ export const ResultPanel = forwardRef<HTMLHeadingElement, Props>(function Result
               {copy.estimateLabel}
             </h2>
             <p className="result-amount" data-testid="result-amount">
-              {formatCents(result.estimatedCents)}
+              {fmt.money(result.estimatedCents)}
             </p>
             <p className="result-explanation">
               {copy.explanation(result.fareCents, result.ratePercent, result.delayMinutes)}

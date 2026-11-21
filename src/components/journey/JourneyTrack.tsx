@@ -1,5 +1,5 @@
 import { trainSide } from "@/components/brand/assets";
-import { journey as copy } from "@/lib/copy/de-journey";
+import { useCopy } from "@/lib/i18n/client";
 import type { JourneyView } from "./derive";
 
 interface Props {
@@ -18,6 +18,7 @@ interface Props {
  * It has no live region of its own; the calculator's result region stays the only announcer.
  */
 export function JourneyTrack({ view, sticky = false, className }: Props) {
+  const { journey: copy } = useCopy();
   const count = view.stations.length;
   const current = view.stations[view.position];
 

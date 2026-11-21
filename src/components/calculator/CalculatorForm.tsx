@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { deriveJourney } from "@/components/journey/derive";
 import { JourneyTrack } from "@/components/journey/JourneyTrack";
-import { form as copy, fieldErrorMessage } from "@/lib/copy/de";
+import { useCopy } from "@/lib/i18n/client";
 import type { ClientFeatures } from "@/lib/config/env";
 import { useFunnel } from "@/lib/analytics/use-funnel";
 import type { FilingRouteKey } from "@/lib/routes/select-route";
@@ -37,17 +37,19 @@ interface Props {
   features: ClientFeatures;
 }
 
-const TRI: { value: TriState; label: string }[] = [
-  { value: "yes", label: copy.triState.yes },
-  { value: "no", label: copy.triState.no },
-  { value: "unsure", label: copy.triState.unsure },
-];
-
 /**
  * The public calculator. All passenger input lives in this component's memory:
  * nothing is written to the URL, browser storage, logs or analytics.
  */
 export function CalculatorForm({ features }: Props) {
+  const t = useCopy();
+  const copy = t.form;
+  const fieldErrorMessage = t.fieldErrorMessage;
+  const TRI: { value: TriState; label: string }[] = [
+    { value: "yes", label: copy.triState.yes },
+    { value: "no", label: copy.triState.no },
+    { value: "unsure", label: copy.triState.unsure },
+  ];
   const [today] = useState(() => berlinToday());
   const [values, setValues] = useState<FormValues>(EMPTY_FORM);
   const [delaySource, setDelaySource] = useState<DelaySource>("passenger");
@@ -112,7 +114,7 @@ export function CalculatorForm({ features }: Props) {
     setSubmitted({ result: evaluated, values, delaySource });
     setHandoffOpened(false);
     setResultVersion((v) => v + 1);
-    setAnnounce(announcement(evaluated));
+    setAnnounce(announcement(evaluated, t));
     track(`estimate_${evaluated.kind}`);
   }
 
@@ -143,7 +145,7 @@ export function CalculatorForm({ features }: Props) {
 
   return (
     <div className="calc" data-handoff-opened={handoffOpened ? "true" : "false"} data-result-kind={result?.kind ?? ""}>
-      <JourneyTrack sticky view={deriveJourney({ facts, visible, errors, result, stale, handoffOpened })} />
+      <JourneyTrack sticky view={deriveJourney({ facts, visible, errors, result, stale, handoffOpened }, t.journey)} />
       <form className="calc-form" noValidate onSubmit={handleSubmit} aria-describedby="calc-intro">
         <p className="calc-intro" id="calc-intro">
           {copy.intro}
@@ -307,7 +309,7 @@ export function CalculatorForm({ features }: Props) {
       </form>
 
       <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
-        {early ? announcement(early) : announce}
+        {early ? announcement(early, t) : announce}
       </p>
 
       {result ? (

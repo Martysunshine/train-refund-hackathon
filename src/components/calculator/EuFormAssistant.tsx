@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ExternalLink } from "@/components/ui/ExternalLink";
-import { euForm as copy } from "@/lib/copy/de";
+import { useCopy } from "@/lib/i18n/client";
 import { EU_FORM_EMAIL, euFormMailto, OFFICIAL_LINKS } from "@/lib/routes/official-links";
 import type { FilingRouteKey } from "@/lib/routes/select-route";
 import type { Disruption, RatePercent } from "@/lib/rules/types";
@@ -61,6 +61,7 @@ function downloadBlob(bytes: Uint8Array, filename: string) {
  * from their own mail client. The optional prefill runs locally; nothing is uploaded.
  */
 export function EuFormAssistant({ seed, onRouteOpen }: Props) {
+  const { euForm: copy, chrome } = useCopy();
   const [inputs, setInputs] = useState<PrefillInputs>(EMPTY_INPUTS);
   const [state, setState] = useState<PrefillState>("idle");
   const [timeErrors, setTimeErrors] = useState<Partial<Record<keyof PrefillInputs, boolean>>>({});
@@ -138,6 +139,7 @@ export function EuFormAssistant({ seed, onRouteOpen }: Props) {
       <div className="eu-form-body">
         <p>{copy.intro}</p>
         <p className="notice notice--info">{copy.once}</p>
+        {chrome.euFormLanguageNote ? <p className="field-hint">{chrome.euFormLanguageNote}</p> : null}
 
         <ol className="checklist">
           <li>
@@ -169,7 +171,7 @@ export function EuFormAssistant({ seed, onRouteOpen }: Props) {
                   {timeField("scheduledArrival", copy.prefill.scheduledArrival)}
                   {timeField("actualArrival", copy.prefill.actualArrival)}
                   {seed.disruption === "missed_connection"
-                    ? textField("missedConnectionStation", "Bahnhof des verpassten Anschlusses")
+                    ? textField("missedConnectionStation", chrome.missedConnectionStation)
                     : null}
                 </div>
                 <button

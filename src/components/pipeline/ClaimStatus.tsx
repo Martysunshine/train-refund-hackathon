@@ -4,11 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { pipelineView } from "@/components/journey/derive";
 import { JourneyTrack } from "@/components/journey/JourneyTrack";
-import { pipeline as copy } from "@/lib/copy/de";
-import { formatCents } from "@/lib/copy/format";
+import { useCopy } from "@/lib/i18n/client";
 import type { ClaimStatusView } from "@/lib/pipeline/claims";
 import { ACTIVE_STATES, type ClaimState } from "@/lib/pipeline/states";
-import { formatGermanDate } from "@/lib/rules/dates";
 
 interface Props {
   token: string;
@@ -19,14 +17,10 @@ const PROBLEM_STATES: ClaimState[] = ["failed", "rejected", "needs_reconciliatio
 const POLL_MS = 1500;
 const MAX_POLLS = 40;
 
-const timeFormat = new Intl.DateTimeFormat("de-DE", {
-  dateStyle: "medium",
-  timeStyle: "medium",
-  timeZone: "Europe/Berlin",
-});
 
 /** Private claim status with polling while the pipeline is still working. */
 export function ClaimStatus({ token, initial }: Props) {
+  const { pipeline: copy, fmt, chrome, journey } = useCopy();
   const [view, setView] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -119,7 +113,7 @@ export function ClaimStatus({ token, initial }: Props) {
 
   return (
     <div className="claim-status" data-claim-state={view.state}>
-      <JourneyTrack view={pipelineView(view.state)} />
+      <JourneyTrack view={pipelineView(view.state, journey)} />
       <p>
         <span
           className={`status-badge${PROBLEM_STATES.includes(view.state) ? " status-badge--problem" : ""}`}
@@ -194,7 +188,7 @@ export function ClaimStatus({ token, initial }: Props) {
             <li key={`${e.at}-${i}`} className={`status-step ${last ? "status-step--current" : "status-step--done"}`}>
               <span className="status-step-label">{copy.states[e.to].label}</span>
               <time className="status-step-time" dateTime={e.at}>
-                {timeFormat.format(new Date(e.at))}
+                {fmt.dateTime(e.at)}
               </time>
             </li>
           );
@@ -210,17 +204,17 @@ export function ClaimStatus({ token, initial }: Props) {
         <div>
           <dt>{copy.review.journey}</dt>
           <dd>
-            {formatGermanDate(p.journey.date)} · {p.journey.train} · {p.journey.origin} → {p.journey.destination}
+            {fmt.date(p.journey.date)} · {p.journey.train} · {p.journey.origin} → {p.journey.destination}
           </dd>
         </div>
         <div>
           <dt>{copy.review.delay}</dt>
-          <dd>{p.journey.arrivalDelayMinutes} Minuten</dd>
+          <dd>{chrome.minutesUnit(p.journey.arrivalDelayMinutes)}</dd>
         </div>
         <div>
           <dt>{copy.review.estimate}</dt>
           <dd>
-            {formatCents(p.estimate.estimatedCents)} ({p.estimate.ratePercent} % von {formatCents(p.fareCents)})
+            {fmt.money(p.estimate.estimatedCents)} ({p.estimate.ratePercent} % von {fmt.money(p.fareCents)})
           </dd>
         </div>
         <div>
@@ -240,7 +234,7 @@ export function ClaimStatus({ token, initial }: Props) {
               {copy.status.revokeYes}
             </button>
             <button type="button" className="btn btn-link" onClick={() => setConfirmRevoke(false)}>
-              Abbrechen
+              {chrome.cancel}
             </button>
           </div>
         </div>

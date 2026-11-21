@@ -1,5 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
-import { newTab } from "@/lib/copy/de";
+import { useCopy } from "@/lib/i18n/client";
 
 interface Props {
   href: string;
@@ -10,6 +12,7 @@ interface Props {
 
 /** Clearly labelled outbound link to an official site. Opens in a new tab without a referrer. */
 export function ExternalLink({ href, children, className, onOpen }: Props) {
+  const { newTab } = useCopy();
   return (
     <a
       href={href}

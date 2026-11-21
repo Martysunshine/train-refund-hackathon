@@ -8,7 +8,7 @@
 export const PLACEHOLDER_MARK = "[[BITTE AUSFÜLLEN";
 
 export const SITE = {
-  name: "TrainRefund",
+  name: "BahnRefund",
   tagline: "Entschädigung bei Zugverspätung prüfen",
   description:
     "Unabhängiger Rechner für die Verspätungsentschädigung im DB-Fernverkehr. Kostenlos, ohne Anmeldung, deine Angaben bleiben im Browser.",

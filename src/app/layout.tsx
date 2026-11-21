@@ -3,7 +3,9 @@ import type { ReactNode } from "react";
 import { SITE } from "@/config/site";
 import { getFeatures, siteUrl } from "@/lib/config/env";
 import { sans } from "@/design/font";
-import { nav } from "@/lib/copy/de";
+import { copyFor } from "@/lib/copy";
+import { LocaleProvider } from "@/lib/i18n/client";
+import { getCopy, getLocale } from "@/lib/i18n/server";
 import "./globals.css";
 import "@/design/index.css";
 
@@ -13,19 +15,20 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const features = getFeatures();
+  const { meta } = await getCopy();
   return {
     metadataBase: new URL(siteUrl()),
-    title: { default: `${SITE.name}: ${SITE.tagline}`, template: `%s · ${SITE.name}` },
-    description: SITE.description,
+    title: { default: `${SITE.name}: ${meta.tagline}`, template: `%s · ${SITE.name}` },
+    description: meta.description,
     applicationName: SITE.name,
     alternates: { canonical: "/" },
     robots: features.indexable ? { index: true, follow: true } : { index: false, follow: false },
     openGraph: {
       type: "website",
-      locale: "de_DE",
+      locale: meta.ogLocale,
       siteName: SITE.name,
-      title: `${SITE.name}: ${SITE.tagline}`,
-      description: SITE.description,
+      title: `${SITE.name}: ${meta.tagline}`,
+      description: meta.description,
     },
     twitter: { card: "summary_large_image" },
     formatDetection: { telephone: false, email: false, address: false },
@@ -39,14 +42,18 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const locale = await getLocale();
+  const { meta, nav } = copyFor(locale);
   return (
-    <html lang="de" className={sans.variable} data-scroll-behavior="smooth">
+    <html lang={meta.htmlLang} className={sans.variable} data-scroll-behavior="smooth">
       <body>
-        <a className="skip-link" href="#rechner">
-          {nav.skip}
-        </a>
-        {children}
+        <LocaleProvider locale={locale}>
+          <a className="skip-link" href="#rechner">
+            {nav.skip}
+          </a>
+          {children}
+        </LocaleProvider>
       </body>
     </html>
   );

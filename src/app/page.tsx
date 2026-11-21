@@ -5,13 +5,14 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { SITE } from "@/config/site";
 import { clientFeatures, getFeatures } from "@/lib/config/env";
-import { faq, form, hero, how, result } from "@/lib/copy/de";
+import { getCopy } from "@/lib/i18n/server";
 import { OFFICIAL_LINKS } from "@/lib/routes/official-links";
 
 // Feature flags come from runtime environment variables.
 export const dynamic = "force-dynamic";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { faq, form, hero, how, result } = await getCopy();
   const features = clientFeatures(getFeatures());
 
   return (

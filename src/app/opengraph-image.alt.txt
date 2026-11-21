@@ -1,1 +1,1 @@
-TrainRefund: Zug verspätet? Prüfe deine Entschädigung.
+BahnRefund: Zug verspätet? Prüfe deine Entschädigung.

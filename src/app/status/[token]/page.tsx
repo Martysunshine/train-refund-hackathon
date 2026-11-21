@@ -2,20 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ClaimStatus } from "@/components/pipeline/ClaimStatus";
 import { ContentPage } from "@/components/site/ContentPage";
-import { pipeline } from "@/lib/copy/de";
+import { getCopy } from "@/lib/i18n/server";
 import { type ClaimStatusView, getClaimView, resolveStatusToken } from "@/lib/pipeline/claims";
 import { withDb } from "@/lib/pipeline/db";
 import { pipelineConfig } from "@/lib/pipeline/service";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Antragsstatus",
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { meta } = await getCopy();
+  return { title: meta.titles.status, robots: { index: false, follow: false }, referrer: "no-referrer" };
+}
 
 export default async function StatusPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
+  const { pipeline } = await getCopy();
   const config = pipelineConfig();
   if (!config) {
     return (

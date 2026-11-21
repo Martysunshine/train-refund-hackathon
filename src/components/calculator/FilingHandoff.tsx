@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ExternalLink } from "@/components/ui/ExternalLink";
-import { result as copy } from "@/lib/copy/de";
+import { useCopy } from "@/lib/i18n/client";
 import { type BookingChannel, type FilingRouteKey, selectFilingTarget } from "@/lib/routes/select-route";
 import { EuFormAssistant, type PrefillSeed } from "./EuFormAssistant";
 
@@ -18,6 +18,7 @@ const CHANNELS: BookingChannel[] = ["account", "guest", "unknown"];
 
 /** DB handoff for an eligible estimate: booking channel, one primary action, EU form as secondary path. */
 export function FilingHandoff({ onRouteOpen, onFilingReported, showDemoLink, prefillSeed }: Props) {
+  const { result: copy } = useCopy();
   const [channel, setChannel] = useState<BookingChannel | "">("");
   const [reported, setReported] = useState(false);
   const target = selectFilingTarget(channel === "" ? "unknown" : channel);

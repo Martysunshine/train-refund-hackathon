@@ -1,4 +1,4 @@
-# TrainRefund
+# BahnRefund
 
 Independent German-language calculator for DB long-distance delay compensation (Fahrgastrechte, Art. 19 VO (EU) 2021/782). A passenger enters the journey, sees the expected compensation, and takes the shortest official route to file with DB. Includes a demo of authorized submission against a synthetic provider.
 

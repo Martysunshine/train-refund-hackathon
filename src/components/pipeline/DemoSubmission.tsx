@@ -4,8 +4,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { reviewView } from "@/components/journey/derive";
 import { JourneyTrack } from "@/components/journey/JourneyTrack";
-import { pipeline as copy } from "@/lib/copy/de";
-import { formatCents } from "@/lib/copy/format";
+import { useCopy } from "@/lib/i18n/client";
 import {
   AUTHORITY_TEXT_VERSION,
   DEMO_PERSONAS,
@@ -14,7 +13,7 @@ import {
   evaluateDemoJourney,
 } from "@/lib/pipeline/demo";
 import { MOCK_SCENARIOS, type MockScenario } from "@/lib/pipeline/providers/mock";
-import { berlinToday, formatGermanDate } from "@/lib/rules/dates";
+import { berlinToday } from "@/lib/rules/dates";
 
 const FARES = ["49,90", "80,00", "129,00", "16,02", "15,96"];
 const DELAYS = [65, 87, 125, 45];
@@ -72,6 +71,7 @@ interface Props {
 
 /** Review screen for a synthetic claim, then the binding submit action. */
 export function DemoSubmission({ recipient, authority }: Props) {
+  const { pipeline: copy, fmt, chrome, journey } = useCopy();
   const router = useRouter();
   const [today] = useState(() => berlinToday());
   const [data, setData] = useState<DemoData>(() => initialData(today));
@@ -138,7 +138,7 @@ export function DemoSubmission({ recipient, authority }: Props) {
 
   return (
     <div className="demo">
-      <JourneyTrack view={reviewView(busy)} />
+      <JourneyTrack view={reviewView(busy, journey)} />
       <div className="button-row">
         <button type="button" className="btn btn-secondary" onClick={() => change(generate(today))}>
           {copy.regenerate}
@@ -218,13 +218,13 @@ export function DemoSubmission({ recipient, authority }: Props) {
           <div>
             <dt>{copy.review.journey}</dt>
             <dd>
-              {formatGermanDate(data.journey.date)} · {data.journey.train} · {data.journey.origin} →{" "}
+              {fmt.date(data.journey.date)} · {data.journey.train} · {data.journey.origin} →{" "}
               {data.journey.destination}
             </dd>
           </div>
           <div>
             <dt>{copy.review.delay}</dt>
-            <dd>{data.journey.delayMinutes} Minuten</dd>
+            <dd>{chrome.minutesUnit(data.journey.delayMinutes)}</dd>
           </div>
           <div>
             <dt>{copy.review.fare}</dt>
@@ -233,7 +233,7 @@ export function DemoSubmission({ recipient, authority }: Props) {
           <div>
             <dt>{copy.review.estimate}</dt>
             <dd data-testid="demo-estimate">
-              {eligible ? `${formatCents(eligible.estimatedCents)} (${eligible.ratePercent} %)` : "–"}
+              {eligible ? `${fmt.money(eligible.estimatedCents)} (${eligible.ratePercent} %)` : "–"}
             </dd>
           </div>
           <div>

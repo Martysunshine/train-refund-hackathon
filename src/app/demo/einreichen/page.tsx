@@ -3,15 +3,18 @@ import Link from "next/link";
 import { DemoSubmission } from "@/components/pipeline/DemoSubmission";
 import { ContentPage } from "@/components/site/ContentPage";
 import { SITE } from "@/config/site";
-import { pipeline } from "@/lib/copy/de";
-import { authorityText } from "@/lib/pipeline/demo";
-import { createMockProvider } from "@/lib/pipeline/providers/mock";
+import { getCopy } from "@/lib/i18n/server";
 import { pipelineConfig } from "@/lib/pipeline/service";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Demo: Einreichung", robots: { index: false, follow: false } };
 
-export default function DemoPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const { meta } = await getCopy();
+  return { title: meta.titles.demo, robots: { index: false, follow: false } };
+}
+
+export default async function DemoPage() {
+  const { pipeline, chrome } = await getCopy();
   const config = pipelineConfig();
   if (!config || !config.sendingEnabled) {
     return (
@@ -24,8 +27,7 @@ export default function DemoPage() {
       </ContentPage>
     );
   }
-  // The recipient label is static; no query runs here.
-  const recipient = createMockProvider({ query: async () => ({ rows: [], rowCount: 0 }) }).recipientLabel;
+  const recipient = chrome.mockRecipient;
 
   return (
     <ContentPage>
@@ -34,7 +36,7 @@ export default function DemoPage() {
       </p>
       <h1>{pipeline.demoTitle(SITE.name)}</h1>
       <p>{pipeline.demoIntro}</p>
-      <DemoSubmission recipient={recipient} authority={authorityText(SITE.name)} />
+      <DemoSubmission recipient={recipient} authority={chrome.authorityText(SITE.name)} />
     </ContentPage>
   );
 }
