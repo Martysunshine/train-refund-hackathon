@@ -34,8 +34,9 @@ export function DatenschutzDe({ features }: { features: Features }) {
         </li>
         <li>Personenbezogene Daten, Dateien und Bankdaten speichern wir verschlüsselt.</li>
         <li>
-          Wir setzen kein Tracking, keine Tracking- oder Analyse-Cookies, keine Werbung und keine Sitzungsaufzeichnung
-          ein.
+          Wir verwenden Cloudflare Web Analytics ohne Cookies, um Besuche der Startseite und deren Ladeleistung
+          zusammengefasst zu messen. Wir verwenden keine Tracking- oder Analyse-Cookies, keine Werbung und keine
+          Sitzungsaufzeichnung.
         </li>
         <li>
           Das einzige Cookie ist „lang“. Es wird nur gesetzt, wenn du die Sprache umschaltest, und speichert nur „de“
@@ -55,6 +56,19 @@ export function DatenschutzDe({ features }: { features: Features }) {
         <ExternalLink href={SITE.hosting.privacyUrl} className="text-link">
           Datenschutzhinweise des Hosting-Dienstes
         </ExternalLink>
+      </p>
+
+      <h2>Besuchszählung mit Cloudflare Web Analytics</h2>
+      <p>
+        Auf der öffentlichen Startseite verwenden wir Cloudflare Web Analytics, um Besuche, Seitenaufrufe und
+        Ladezeiten zusammengefasst auszuwerten. Der Dienst verwendet keine Cookies und erstellt keine dauerhaften
+        Besucherkennungen. Die Messung beginnt mit der Einrichtung am 21. November 2026. Automatische Messungen
+        weiterer Seitenwechsel sind deaktiviert; auf Antrags-, Status- und Verwaltungsseiten binden wir das Skript
+        nicht ein. Eingaben im Rechner, Fahrkarten und Formulardaten werden nicht an diesen Analysedienst gesendet.
+        Anbieter ist Cloudflare, Inc. Die technischen Messdaten werden an Cloudflare übermittelt. Mehr dazu in den{" "}
+        <ExternalLink href="https://www.cloudflare.com/web-analytics/" className="text-link">
+          Informationen zu Cloudflare Web Analytics
+        </ExternalLink>.
       </p>
 
       <h2>Cookie für die Spracheinstellung</h2>

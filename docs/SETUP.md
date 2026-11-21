@@ -169,3 +169,14 @@ Not needed: claims are dispatched right after submission and whenever the status
 - Send the access inquiry in `docs/db-anfrage.md` to DB (Phase 0 / Phase 4 dependency).
 - Recruit pilot testers with real delayed journeys and run the two-week pilot (roadmap § 3).
 - The design work from the `train-refund-design` branch will be merged on top of this branch.
+
+## 8. Hackathon traffic dashboard
+
+Cloudflare Web Analytics is configured for bahnrefund.com using **manual** snippet installation. Dashboard:
+https://dash.cloudflare.com/f61b54b46e80659413c0711871ffacef/web-analytics/overview?siteTag~in=ee28350470ba4fab9fc568f812b7cb75
+
+The public homepage includes the public site beacon only when SITE_ENV=production. SPA route measurement is disabled; claim/status/admin pages do not include the beacon. The beacon token is a public site identifier, not a credential. Keep Cloudflare automatic injection disabled to avoid duplicate or unintended page measurements. The CSP permits only Cloudflare's beacon script and its reporting origin in addition to the existing sources.
+
+Report **homepage visits** and **page views** for a specified date/time range in the pitch, not registered users or exact unique people. The same person can generate multiple visits, ad blockers can suppress them, and team/test visits are included. Counting starts with this setup on 21 November 2026; no historical visitor total is reconstructed. Cloudflare's server request/unique-IP totals may include bots, API calls and development traffic.
+
+This is separate from ANALYTICS_ENABLED, which controls database-backed calculator funnel counters and remains false.

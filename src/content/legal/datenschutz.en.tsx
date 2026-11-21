@@ -36,7 +36,7 @@ export function DatenschutzEn({ features }: { features: Features }) {
           it: journey details, ticket, name, address, contact details and bank details. Details are below.
         </li>
         <li>We store personal data, files and bank details encrypted.</li>
-        <li>We use no tracking, no tracking or analytics cookies, no advertising and no session recording.</li>
+        <li>We use cookieless Cloudflare Web Analytics for aggregate homepage visits and loading performance. We use no tracking or analytics cookies, advertising or session recording.</li>
         <li>
           The only cookie is “lang”. It is set only when you switch the language, and it stores only “de” or “en”.
         </li>
@@ -53,6 +53,19 @@ export function DatenschutzEn({ features }: { features: Features }) {
         <ExternalLink href={SITE.hosting.privacyUrl} className="text-link">
           Privacy notice of the hosting service
         </ExternalLink>
+      </p>
+
+      <h2>Visit counts with Cloudflare Web Analytics</h2>
+      <p>
+        We use Cloudflare Web Analytics on the public homepage to measure aggregate visits, page views and loading
+        performance. The service uses no cookies or persistent visitor identifiers. Measurement starts with its setup
+        on 21 November 2026. Automatic measurement of subsequent route changes is disabled; we do not include the
+        script on claim, status or administration pages. Calculator inputs, tickets and form values are not sent to
+        this analytics service. The provider is Cloudflare, Inc. Technical measurement data is transmitted to Cloudflare.
+        See the{" "}
+        <ExternalLink href="https://www.cloudflare.com/web-analytics/" className="text-link">
+          Cloudflare Web Analytics information
+        </ExternalLink>.
       </p>
 
       <h2>Cookie for the language setting</h2>

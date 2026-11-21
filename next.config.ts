@@ -4,14 +4,14 @@ const isDev = process.env.NODE_ENV !== "production";
 
 // Next.js injects inline bootstrap scripts, so script-src needs 'unsafe-inline'
 // without a nonce. Nonces would require middleware, which OpenNext supports only
-// experimentally. connect-src 'self' still blocks any third-party data flow.
+// experimentally. The only external analytics endpoints allowed below belong to Cloudflare Web Analytics.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com/beacon.min.js${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  `connect-src 'self'${isDev ? " ws:" : ""}`,
+  `connect-src 'self' https://cloudflareinsights.com${isDev ? " ws:" : ""}`,
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'self'",

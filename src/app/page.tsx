@@ -1,3 +1,4 @@
+import Script from "next/script";
 import { HeroTrain } from "@/components/brand/HeroTrain";
 import { CalculatorForm } from "@/components/calculator/CalculatorForm";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -13,7 +14,8 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const { faq, form, hero, how, result } = await getCopy();
-  const features = clientFeatures(getFeatures());
+  const serverFeatures = getFeatures();
+  const features = clientFeatures(serverFeatures);
 
   return (
     <>
@@ -105,6 +107,15 @@ export default async function HomePage() {
         </div>
       </main>
       <SiteFooter showLookupAttribution={features.delayLookup} />
+      {serverFeatures.indexable ? (
+        <Script
+          id="cloudflare-home-analytics"
+          type="module"
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          strategy="afterInteractive"
+          data-cf-beacon={JSON.stringify({ token: "00bf705845a144288e1aac965d950499", spa: false })}
+        />
+      ) : null}
     </>
   );
 }
