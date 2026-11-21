@@ -7,6 +7,10 @@ import { nav } from "@/lib/copy/de";
 import "./globals.css";
 import "@/design/index.css";
 
+// Render every page per request: robots/noindex and feature flags come from runtime
+// variables, so nothing environment-specific is frozen into the build.
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const features = getFeatures();
   return {

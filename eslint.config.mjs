@@ -23,7 +23,7 @@ const config = [
     },
   },
   {
-    files: ["scripts/**/*.ts", "tests/**/*.ts", "**/*.test.ts"],
+    files: ["scripts/**/*.ts", "scripts/**/*.mjs", "tests/**/*.ts", "**/*.test.ts"],
     rules: { "no-console": "off" },
   },
 ];

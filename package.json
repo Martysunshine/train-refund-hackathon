@@ -20,9 +20,9 @@
     "check:links": "tsx scripts/check-links.ts",
     "check:release": "tsx --env-file-if-exists=.env.local scripts/check-release.ts",
     "check": "npm run typecheck && npm run lint && npm test",
-    "cf:build": "opennextjs-cloudflare build",
-    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy -- --keep-vars",
+    "cf:build": "node scripts/cf.mjs build",
+    "preview": "node scripts/cf.mjs preview",
+    "deploy": "node scripts/cf.mjs deploy",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {

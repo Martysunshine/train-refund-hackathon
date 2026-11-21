@@ -1,109 +1,85 @@
-# BahnRefund
+# TrainRefund
 
-A deployable, full-light-mode landing page and train-delay compensation MVP. Built from the latest text design recovered from the referenced chat. That chat returned no accessible product-concept attachment; no unseen attachment has been used or inferred.
+Independent German-language calculator for DB long-distance delay compensation (Fahrgastrechte, Art. 19 VO (EU) 2021/782). A passenger enters the journey, sees the expected compensation, and takes the shortest official route to file with DB. Includes a demo of authorized submission against a synthetic provider.
 
-## Run locally
+- **Plan and rules:** [trainrefund.md](trainrefund.md) (roadmap) and [trainrefund_reference.md](trainrefund_reference.md) (rules, fixtures, contracts).
+- **Setup, local test and Cloudflare deployment:** [docs/SETUP.md](docs/SETUP.md).
+- **Access inquiry to DB (German draft):** [docs/db-anfrage.md](docs/db-anfrage.md).
 
-Use Node.js 22.9+ (24 LTS recommended). There are no application dependencies.
+## Quick start
 
 ```sh
+npm install
 cp .env.example .env.local
-npm run dev
+npm run dev          # http://localhost:3000
 ```
 
-Open http://127.0.0.1:4317. You can leave the placeholder out and use manual entry without a key. To run on another port, set `PORT=4320` before `npm run dev`.
+No API key or external service is required. The demo pipeline uses an embedded local database (PGlite) until you configure Postgres.
 
-## Get the actual API key
+## What is built
 
-Verified against the provider's documentation on 21 November 2026:
+| Roadmap phase | Status |
+| --- | --- |
+| 1. Form and calculator | Single mobile-first page. Ticket and outcome selectors route unsupported cases immediately; fare (German comma or point), date, destination delay; compact ja/nein/unsicher questions; error summary; inline result with screen-reader announcement. |
+| 2. Official filing routes | DB account / guest order search / overview by booking channel. EU form path: official PDF, `mailto:` draft with only DB's published recipient and subject, copyable details, checklist, and in-browser prefill of the pinned official PDF. |
+| 3. Public proof of concept | Impressum, Datenschutz, Kontakt from one config file; security headers; noindex outside production; health endpoint; aggregate funnel counters (off by default); link and release checks; Cloudflare Workers deployment. |
+| 4. Authorized submission | Postgres claim + outbox in one transaction, idempotent submission key, claim fingerprint uniqueness, leased dispatcher with fencing and reconciliation, verified status mapping, private expiring/revocable status links, kill switch, review + authority screen. **Mock provider only**; the live adapter refuses to send until DB or a partner authorizes a channel. |
+| Optional lookup | bahnhoftafel.de archive lookup (server-side, only recorded arrivals), shown only when `BT_SCHLUESSEL` is set. |
 
-1. Open **https://developer.bahnhoftafel.de/portal** (also linked as “Schlüssel holen” from the homepage).
-2. Sign in with Discord. Your Discord account must be at least **30 days old**; bot accounts cannot sign in.
-3. If the portal only shows the Discord route, join the server through its “Zum Discord-Server” link, enter **`/portal`** in a channel, then open the private, short-lived, single-use link the bot returns and confirm **Anmelden**.
-4. Create an app in the authenticated portal. Use **BahnRefund** as its name. The provider says creating an app immediately issues a key beginning **`bt_`**. The authenticated button label was not inspected; no key was created for you.
-5. Paste the key in `.env.local`, replacing the example:
+## Architecture
 
-```dotenv
-BT_SCHLUESSEL=bt_your_actual_key
+```
+src/lib/rules/        Pure rules engine db-domestic-single-v1 + acceptance fixtures (no I/O)
+src/lib/copy/         All German strings (de.ts) and money formatting
+src/lib/routes/       Official links, EU mail details, route selection
+src/lib/eu-form/      Pinned EU form template (SHA-256) and local PDF prefill
+src/lib/lookup/       bahnhoftafel.de adapter
+src/lib/pipeline/     DB access (pg / PGlite), migrations, claims, dispatcher, providers, demo data
+src/lib/config/env.ts Runtime configuration and feature flags (server only)
+src/components/       Calculator, result and handoff, pipeline demo and status UI
+src/app/              Pages and API routes (Next.js App Router)
+scripts/              migrate, worker, check-links, check-release, Cloudflare wrapper
+tests/e2e/            Playwright browser tests
 ```
 
-Restart the local server after changing it. Alternatively set a shell variable for the same terminal before launching:
+Key decisions:
 
-```sh
-export BT_SCHLUESSEL='bt_your_actual_key'
-npm run dev
-```
+- **Rules first, integer money.** The engine follows the reference decision order and computes in hundredths of a cent with a single half-up rounding. An exact amount below 4,00 € that would round to 4,00 € goes to official review. Deadlines never reject; journeys older than 12 months go to review.
+- **Passenger input stays in the browser.** The calculator makes no network request. Nothing is written to URLs, storage, cookies, logs or analytics. The only exception is the optional lookup (train number and date).
+- **No duplicate submissions.** Repeat clicks, concurrent workers, lost responses and expired leases are covered by tests. An uncertain send is reconciled with the provider before any resend.
+- **Configuration at runtime.** Every page renders per request, so Cloudflare variables decide features without a rebuild. The Cloudflare wrapper strips local `.env` values from the bundle.
 
-Do not use `NEXT_PUBLIC_` or `VITE_` prefixes. Never put the key in client JavaScript, a URL, Git, or a chat message. `.env.local` is ignored. The server sends the key in an `Authorization: Bearer …` header to a fixed upstream host.
+## Commands
 
-Provider sources: [portal](https://developer.bahnhoftafel.de/portal), [account requirements](https://developer.bahnhoftafel.de/docs/konto.html), [authentication quickstart](https://developer.bahnhoftafel.de/docs/), [train-run reference](https://developer.bahnhoftafel.de/docs/referenz/zuglaeufe.html).
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run check` | Typecheck, lint, unit tests |
+| `npm run test:e2e` | Browser tests (production build, in-memory database) |
+| `npm run db:migrate` | Apply migrations to `DATABASE_URL` |
+| `npm run worker` | Local dispatcher loop (optional) |
+| `npm run check:links` | Verify official links and the EU mail address |
+| `npm run check:release` | Release gate (operator details, production flags) |
+| `npm run preview` | Build for Cloudflare and run locally in workerd (reads `.dev.vars`) |
+| `npm run deploy` | Build and deploy to Cloudflare Workers |
 
-The documented lookup is `GET /v1/trains/{train}/runs/{date}`. This MVP supports ICE, IC and EC train numbers and asks the user to select their arrival stop. Long-distance archive recording starts in **October 2026**. Missing records, timeouts, rejected keys and quota errors all preserve manual entry. No live authenticated journey has been tested because no key was supplied.
+## Configuration
 
-## Deploy on Vercel
+See [.env.example](.env.example). All values are server-side.
 
-The included `api/index.js` adapts the same Worker to a Node.js function. `vercel.json` routes requests to it and explicitly builds only the function, so source files are not published as static assets. This uses Vercel's supported legacy `builds` configuration intentionally; do not combine it with a `functions` property.
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SITE_ENV` | — | `production` allows indexing; anything else is noindex |
+| `SITE_URL` | `http://localhost:3000` | Canonical origin |
+| `DATABASE_URL` | — | `postgresql://…` or `pglite:./.data/pglite` / `pglite:memory` |
+| `DEMO_MODE` | `false` | Enables `/demo/einreichen` and status pages (synthetic data) |
+| `SUBMISSION_ENABLED` | `true` | Kill switch for dispatch and new submissions |
+| `DISPATCH_SECRET` | — | Bearer secret for `POST /api/internal/dispatch` |
+| `BT_SCHLUESSEL` | — | bahnhoftafel.de key for the optional lookup |
+| `ANALYTICS_ENABLED` | `false` | Aggregate daily event counts (needs `DATABASE_URL` and legal sign-off) |
 
-1. Put this folder in your own Git repository and import it into Vercel, or run `npx vercel` from this folder and follow the account/project prompts.
-2. Choose Node.js 24 in the project settings. Keep the included routing/build configuration; no framework or application dependency install is needed.
-3. In **Project → Settings → Environment Variables**, add `BT_SCHLUESSEL` with the real key. Enable it for Production, and Preview if desired. Environment settings vary by account UI; use the project environment-variable screen.
-4. Deploy or redeploy after saving the variable. With the CLI, use `npx vercel --prod` for production.
-5. Open `/api/health`: expect `{"ok":true,"archiveConfigured":true,"ocr":false}`. `archiveConfigured` checks only presence, not whether the key is valid. Test a real archived journey from October 2026 onward and confirm the selected stop against your own evidence.
+## Relation to the earlier version on `main`
 
-Vercel documentation: [Node.js runtime](https://vercel.com/docs/functions/runtimes/node-js), [deployment configuration](https://vercel.com/docs/project-configuration/vercel-json), [environment variables](https://vercel.com/docs/environment-variables).
+The first version on `main` (single-file worker "BahnRefund") was replaced on this branch by the Next.js build the roadmap specifies. Kept: the visual style, the delay-lookup idea and its tests (ported to TypeScript), security headers. Changed: the calculator now follows the reference fixtures (the old float maths treated 15,99 € at 60 minutes as payable; return tickets and passes now get their official route). Dropped: ticket upload without OCR, the home-made claim draft (replaced by the official EU form) and the share card.
 
-The Vercel adapter has been exercised locally; a Vercel-hosted deployment was not created in your account. The Sites deployment uses the Worker directly.
-
-## Deploy on Cloudflare Workers
-
-```sh
-npx wrangler secret put BT_SCHLUESSEL
-npx wrangler deploy
-```
-
-Wrangler prompts for the key. `wrangler.jsonc` points at `worker/index.js`. To use Wrangler locally, store the secret in an ignored `.dev.vars` and run `npx wrangler dev`. This path is supplied as an alternative and has not been deployed to your Cloudflare account.
-
-## Sites deployment
-
-`.openai/hosting.json` retains the private Site identity created for this project. `npm run build` produces the self-contained `dist/server/index.js` Worker and manifest. The deployed MVP works without a key in manual mode. Configure `BT_SCHLUESSEL` as a **server runtime secret** for that Site and republish to enable the archive lookup. `.env.local` is for the included local server; uploading it is not how a hosted secret is configured. If you deploy a separate copy through Sites, register a new Site identity instead of overwriting this one.
-
-## What works
-
-- Responsive light landing page, local file chooser and drag-and-drop (PDF/JPEG/PNG/WebP, maximum 10 MB, basic signature check).
-- Local image/PDF preview and editable journey fields. **OCR is not connected**: no fields are claimed to have been extracted.
-- Manual arrival delay; server-only archive integration with editable stop selection. Recorded actual and scheduled timestamps are compared; a predicted delay alone is never represented as an observed arrival.
-- Compensation estimate at 60/120 minute boundaries, half-fare basis for return tickets, rounding to cents and a €4 payout warning. Season/pass tickets and abandoned trips are routed to DB for separate assessment.
-- Native share with copy fallback, WhatsApp link and downloadable PNG result card. Shared text/card omit passenger, route, travel date, booking code and original ticket.
-- Downloadable German HTML claim draft with contact/payment blanks, escaped user content, and a print/save-as-PDF option. **This is not an official form, signed proof, guaranteed claim, or automatic submission.**
-- Files/form details remain in page memory; reset/reload clears them. Lookup sends train/date to the server/provider. No database, browser storage or analytics.
-
-## Calculation scope
-
-Standard delay compensation for completed single-ticket journeys only: 25% at 60–119 minutes and 50% at 120+ minutes; below 60 minutes gives €0. The final destination of the **ticket**, including connections, determines the delay. Selecting a train stop is appropriate only if it represents that final arrival. The traveller must confirm the details. Under €4 is not paid. Certain extraordinary circumstances and prior knowledge of the delay can exclude compensation. Other rights, cancelled/abandoned trips, expenses, reservations and pass fares need separate assessment. DB currently states a 12-month filing period.
-
-Source: [DB passenger rights](https://www.bahn.de/service/informationen-buchung/fahrgastrechte/rechtliche-regelungen), [DB compensation thresholds](https://www.bahn.de/faq/welche-entschaedigung-erhalte-ich-wenn-mein-zug-verspaetet-am-zielbahnhof-ankommt). These are estimates and general information, not legal advice.
-
-## Validation
-
-```sh
-npm test
-npm run build
-npm run validate
-```
-
-Tests cover refund thresholds, rounding/payout minimum, return fares, invalid inputs, observed versus missing/cancelled arrival data, API authentication/error mappings, secret non-disclosure, route headers and client syntax. UI checks covered an image selection with explicit OCR placeholder, missing-key manual fallback, unsupported pass handling, a return-ticket result, claim/PNG downloads and a 390px mobile layout with no horizontal overflow.
-
-Real-key lookup, native OS sharing, WhatsApp delivery and external claim submission were not performed. Browser downloads were checked; the print/PDF action uses the user's browser print service and is not a server-generated PDF.
-
-## Source guide
-
-- `worker/index.js`: self-contained server, HTML/CSS and browser JS. `calculateRefund` is shared with the browser code; `normalizeRun` handles provider records.
-- `api/index.js`: Vercel Node.js adapter.
-- `scripts/dev.mjs`: local preview server.
-- `scripts/build.sh`, `scripts/validate-artifact.mjs`: deterministic Sites package and validation.
-- `test/app.test.mjs`: core/API checks.
-- `.env.example`, `vercel.json`, `wrangler.jsonc`: deployment configuration.
-
-The MVP uses no external fonts, trackers, packages or image assets. Source attribution is displayed in the footer and archive-lookup status. The provider's own archive recordings and underlying ÖBB/VBB timetable / DB InfraGO delay sources are identified; see its [data sources and licences](https://developer.bahnhoftafel.de/docs/datenquellen.html) and [terms](https://developer.bahnhoftafel.de/docs/nutzungsbedingungen.html).
-
-For a public launch, supply the operator's real legal/contact/privacy information and configure host-side rate limits on `/api/runs` appropriate to your provider quota. The MVP currently relies on provider limits and host controls; it is not a multi-user claim-management platform.
+Not legal advice. DB checks and decides every claim.
