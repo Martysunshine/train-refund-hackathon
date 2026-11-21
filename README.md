@@ -1,10 +1,11 @@
 # BahnRefund
 
-Independent German-language calculator for DB long-distance delay compensation (Fahrgastrechte, Art. 19 VO (EU) 2021/782). A passenger enters the journey, sees the expected compensation, and takes the shortest official route to file with DB. Includes a demo of authorized submission against a synthetic provider.
+Free, independent tool for DB long-distance delay compensation (Fahrgastrechte, Art. 19 VO (EU) 2021/782), in German and English.
 
-- **Plan and rules:** [trainrefund.md](trainrefund.md) (roadmap) and [trainrefund_reference.md](trainrefund_reference.md) (rules, fixtures, contracts).
+A passenger uploads a photo of their ticket (instant result) or enters the journey by hand, sees the expected compensation on the site, and then asks for the claim by email. We send them a ready-to-forward claim and the official EU form with the journey filled in. **They send it to Deutsche Bahn themselves.** We do not file anything, do not touch the money, take no commission, and store only the passenger's email address (when they ask for the claim) and a daily visit count.
+
 - **Setup, local test and Cloudflare deployment:** [docs/SETUP.md](docs/SETUP.md).
-- **Access inquiry to DB (German draft):** [docs/db-anfrage.md](docs/db-anfrage.md).
+- **Plan and rules:** [trainrefund.md](trainrefund.md) and [trainrefund_reference.md](trainrefund_reference.md). The rules sections stay valid; the phase 4 "authorized submission" idea is dropped (see below).
 
 ## Quick start
 
@@ -14,39 +15,41 @@ cp .env.example .env.local
 npm run dev          # http://localhost:3000
 ```
 
-No API key or external service is required. The demo pipeline uses an embedded local database (PGlite) until you configure Postgres.
+No API key is required for the by-hand calculator. The photo button needs `ANTHROPIC_API_KEY`; the claim email needs `DATABASE_URL` (a local database is used by default) and, for real delivery, `RESEND_API_KEY` and `EMAIL_LIVE=true`. Until then emails stay in sandbox: nothing reaches anyone.
 
-## What is built
+## The flow
 
-| Roadmap phase | Status |
-| --- | --- |
-| 1. Form and calculator | Single mobile-first page. Ticket and outcome selectors route unsupported cases immediately; fare (German comma or point), date, destination delay; compact ja/nein/unsicher questions; error summary; inline result with screen-reader announcement. |
-| 2. Official filing routes | DB account / guest order search / overview by booking channel. EU form path: official PDF, `mailto:` draft with only DB's published recipient and subject, copyable details, checklist, and in-browser prefill of the pinned official PDF. |
-| 3. Public proof of concept | Impressum, Datenschutz, Kontakt from one config file; security headers; noindex outside production; health endpoint; aggregate funnel counters (off by default); link and release checks; Cloudflare Workers deployment. |
-| 4. Authorized submission | Postgres claim + outbox in one transaction, idempotent submission key, claim fingerprint uniqueness, leased dispatcher with fencing and reconciliation, verified status mapping, private expiring/revocable status links, kill switch, review + authority screen. **Mock provider only**; the live adapter refuses to send until DB or a partner authorizes a channel. |
-| Optional lookup | bahnhoftafel.de archive lookup (server-side, only recorded arrivals), shown only when `BT_SCHLUESSEL` is set. |
+1. **First screen:** two buttons and no questions: *Upload ticket photo (instant result)* and *Enter it yourself*.
+2. **Photo:** the browser scales the photo down, the server reads it with Claude (nothing is stored), and the amount for each delay band (under 60, 60–119, 120+ minutes) is shown at once, because a ticket does not show how late the train was. One tap picks the band. If the picture shows the delay, the exact amount is used.
+3. **By hand:** the calculator form, unchanged in behaviour: ticket type, journey, fare, delay, a few yes/no questions.
+4. **Result on the site:** the amount and how it was worked out. Single tickets: 25 % from 60 min, 50 % from 120 min. Return tickets: the same on half the price. Under €4 DB does not pay. Deutschlandticket and season tickets show DB's flat amounts and the official route.
+5. **At the end:** the passenger enters their email address and presses *Email the refund claim to me*. The email contains a short guide, the claim to DB in German (first person, ready to send) and the pre-filled EU form as a PDF. The server recalculates the amount itself; it never accepts one from the browser.
 
 ## Architecture
 
 ```
-src/lib/rules/        Pure rules engine db-domestic-single-v1 + acceptance fixtures (no I/O)
-src/lib/copy/         All German strings (de.ts) and money formatting
-src/lib/routes/       Official links, EU mail details, route selection
-src/lib/eu-form/      Pinned EU form template (SHA-256) and local PDF prefill
-src/lib/lookup/       bahnhoftafel.de adapter
-src/lib/pipeline/     DB access (pg / PGlite), migrations, claims, dispatcher, providers, demo data
-src/lib/config/env.ts Runtime configuration and feature flags (server only)
-src/components/       Calculator, result and handoff, pipeline demo and status UI
-src/app/              Pages and API routes (Next.js App Router)
-scripts/              migrate, worker, check-links, check-release, Cloudflare wrapper
-tests/e2e/            Playwright browser tests
+src/lib/rules/         Pure rules engine db-domestic-v2 + acceptance fixtures (no I/O)
+src/lib/ticket/        Ticket photo: file checks, reading → calculator answers, per-band results, journey cleaning
+src/lib/agent/         Claude ticket reader (structured output) and a fake for tests
+src/lib/claim-email/   Claim email composer, request validation, PDF attachment, send logic
+src/lib/email/         Resend transport and the sandbox guard (EMAIL_LIVE)
+src/lib/db/            Postgres / PGlite client, migrations, contacts (email + send limit)
+src/lib/eu-form/       Pinned EU form template (SHA-256) and PDF prefill
+src/lib/copy/          All German and English strings
+src/lib/config/env.ts  Runtime configuration and feature flags (server only)
+src/components/flow/   Start card, instant result, claim email panel
+src/components/        Calculator, result, journey line
+src/app/               Pages and API routes (Next.js App Router)
+scripts/               migrate, stats, check-links, check-release, Cloudflare wrapper
+tests/e2e/             Playwright browser tests
 ```
 
 Key decisions:
 
-- **Rules first, integer money.** The engine follows the reference decision order and computes in hundredths of a cent with a single half-up rounding. An exact amount below 4,00 € that would round to 4,00 € goes to official review. Deadlines never reject; journeys older than 12 months go to review.
-- **Passenger input stays in the browser.** The calculator makes no network request. Nothing is written to URLs, storage, cookies, logs or analytics. The only exception is the optional lookup (train number and date).
-- **No duplicate submissions.** Repeat clicks, concurrent workers, lost responses and expired leases are covered by tests. An uncertain send is reconciled with the provider before any resend.
+- **Rules first, integer money.** Amounts are computed in hundredths of a cent with a single half-up rounding. An exact amount below 4,00 € that would round to 4,00 € goes to official review. Deadlines never reject; journeys older than 12 months go to review. The AI only reads the ticket; every euro amount comes from the rules.
+- **Nothing is sent or stored before the passenger asks for the claim.** The calculator makes no request. Reading a photo sends the file to the server and Anthropic for that request only.
+- **We never see name, address or bank details.** The passenger writes them into the PDF themselves, and DB pays to the account in that form.
+- **Email limits.** One claim email per address every two minutes and five a day, reserved atomically in the database; a per-IP limit keyed on Cloudflare's header; a honeypot; only cleaned journey fields can enter an email.
 - **Configuration at runtime.** Every page renders per request, so Cloudflare variables decide features without a rebuild. The Cloudflare wrapper strips local `.env` values from the bundle.
 
 ## Commands
@@ -55,13 +58,15 @@ Key decisions:
 | --- | --- |
 | `npm run dev` | Development server |
 | `npm run check` | Typecheck, lint, unit tests |
-| `npm run test:e2e` | Browser tests (production build, in-memory database) |
+| `npm run test:e2e` | Browser tests (production build, in-memory database, no external service) |
 | `npm run db:migrate` | Apply migrations to `DATABASE_URL` |
-| `npm run worker` | Local dispatcher loop (optional) |
+| `npm run stats` | Visits and claim emails per day, number of stored addresses. In bash, `npm run stats -- --export` prints the addresses as CSV; in PowerShell use `npx tsx scripts/stats.ts --export`. |
 | `npm run check:links` | Verify official links and the EU mail address |
 | `npm run check:release` | Release gate (operator details, production flags) |
 | `npm run preview` | Build for Cloudflare and run locally in workerd (reads `.dev.vars`) |
 | `npm run deploy` | Build and deploy to Cloudflare Workers |
+
+On Windows, run tests from `C:\…` with an upper-case drive letter; from `c:\…` the unit test runner fails to start.
 
 ## Configuration
 
@@ -71,15 +76,17 @@ See [.env.example](.env.example). All values are server-side.
 | --- | --- | --- |
 | `SITE_ENV` | — | `production` allows indexing; anything else is noindex |
 | `SITE_URL` | `http://localhost:3000` | Canonical origin |
-| `DATABASE_URL` | — | `postgresql://…` or `pglite:./.data/pglite` / `pglite:memory` |
-| `DEMO_MODE` | `false` | Enables `/demo/einreichen` and status pages (synthetic data) |
-| `SUBMISSION_ENABLED` | `true` | Kill switch for dispatch and new submissions |
-| `DISPATCH_SECRET` | — | Bearer secret for `POST /api/internal/dispatch` |
-| `BT_SCHLUESSEL` | — | bahnhoftafel.de key for the optional lookup |
-| `ANALYTICS_ENABLED` | `false` | Aggregate daily event counts (needs `DATABASE_URL` and legal sign-off) |
+| `DATABASE_URL` | — | `postgresql://…` or `pglite:./.data/pglite` / `pglite:memory`. Without it the claim email button is hidden. |
+| `ANALYTICS_ENABLED` | `false` | Daily visit and funnel counts (numbers only; needs `DATABASE_URL`) |
+| `ANTHROPIC_API_KEY` | — | Reads ticket photos. Without it only the by-hand button is shown. |
+| `RESEND_API_KEY` | — | Sends the claim email |
+| `EMAIL_FROM` | `BahnRefund <antrag@bahnrefund.com>` | Sender; the domain must be verified in Resend |
+| `EMAIL_LIVE` | `false` | `true`: email goes to the address the passenger typed. Anything else: to `SANDBOX_EMAIL`, or nowhere. |
+| `SANDBOX_EMAIL` | — | Your inbox for testing; the subject shows the real recipient |
+| `BT_SCHLUESSEL` | — | bahnhoftafel.de key for the optional delay lookup |
 
-## Relation to the earlier version on `main`
+## What changed from the claims-service version
 
-The first version on `main` (single-file worker "BahnRefund") was replaced on this branch by the Next.js build the roadmap specifies. Kept: the visual style, the delay-lookup idea and its tests (ported to TypeScript), security headers. Changed: the calculator now follows the reference fixtures (the old float maths treated 15,99 € at 60 minutes as payable; return tickets and passes now get their official route). Dropped: ticket upload without OCR, the home-made claim draft (replaced by the official EU form) and the share card.
+An earlier version on this branch filed claims for passengers (bank details, encrypted storage, back office, payouts, commission, AI handling of DB's replies, a synthetic submission demo). That direction was dropped: DB lists no email address for compensation claims other than the EU form route, and the passenger sending their own claim needs none of it. Dropping the old tables (`claims`, `outbox`, `claim_events`, `mock_provider_receipts`, `claim_files`, `claim_messages`, `settlements`) is a manual step after a row count, not a migration; see docs/SETUP.md §6.7.
 
 Not legal advice. DB checks and decides every claim.

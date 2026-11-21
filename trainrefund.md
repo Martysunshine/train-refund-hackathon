@@ -1,5 +1,7 @@
 # TrainRefund product roadmap
 
+> **Update, 22 November 2026.** The product direction changed: BahnRefund no longer files claims for passengers. The passenger calculates here (photo or by hand), receives a ready-to-send claim and the pre-filled EU form by email, and sends it to DB themselves. Phase 4 ("authorized submission", mock provider, status pages, payouts) was removed and is no longer planned. Return tickets are now calculated on half the price paid (rules `db-domestic-v2`). The rules, fixtures and calculation sections below remain the source for the calculator. See README.md.
+
 **21 November 2026 · Germany · Hackathon build and public proof of concept**
 
 A passenger enters their journey details, gets an estimate of the compensation they could receive, and takes the shortest available route to file. Start with a single German-language form for domestic DB long-distance journeys. The passenger can file through DB from day one. Enable submission from TrainRefund when DB or an authorized partner provides an approved integration.
