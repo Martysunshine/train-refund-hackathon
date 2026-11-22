@@ -17,9 +17,7 @@
 
 BahnRefund is live and real people are using it. **We'd love for you to see it for yourself:** open our internal statistics page and watch users, visits and sent claims come in, hour by hour.
 
-> **[bahnrefund.com/stats](https://bahnrefund.com/stats)**<br>
-> Username: `jury`<br>
-> Password: `Layla AI`
+> **[Open the live stats at bahnrefund.com/stats →](https://bahnrefund.com/stats)**
 
 The page updates every minute.
 
