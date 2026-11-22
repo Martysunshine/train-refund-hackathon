@@ -3,12 +3,17 @@
  * it is redirected to SANDBOX_EMAIL (subject marked) or, without a sandbox address,
  * not sent at all. Local runs and tests with made-up addresses therefore never mail anyone.
  */
-import { type EmailTransport, logTransport, type OutboundEmail, resendTransport } from "./transport";
+import { EmailAccountError, type EmailTransport, logTransport, type OutboundEmail, resendTransport } from "./transport";
 
 export interface MailerConfig {
   live: boolean;
   sandboxEmail?: string;
   resendApiKey?: string;
+  /**
+   * A second Resend account, used only when the first cannot send (quota used up, key refused).
+   * Its sender must be on a domain verified in that account, e.g. a subdomain.
+   */
+  fallback?: { resendApiKey: string; from: string };
 }
 
 export interface RoutedEmail {
@@ -44,20 +49,35 @@ export interface Mailer {
   send(message: OutboundEmail, idempotencyKey: string): Promise<SendResult>;
 }
 
-export function createMailer(cfg: MailerConfig, transports?: { resend?: EmailTransport; log?: EmailTransport }): Mailer {
+export function createMailer(
+  cfg: MailerConfig,
+  transports?: { resend?: EmailTransport; fallback?: EmailTransport; log?: EmailTransport },
+): Mailer {
   const log = transports?.log ?? logTransport();
   const resend = transports?.resend ?? (cfg.resendApiKey ? resendTransport(cfg.resendApiKey) : undefined);
+  const fallback =
+    transports?.fallback ?? (cfg.fallback ? resendTransport(cfg.fallback.resendApiKey) : undefined);
   return {
     async send(message, idempotencyKey) {
       const routed = routeEmail(message, cfg);
       const transport = routed.deliver && resend ? resend : log;
-      const { providerMessageId } = await transport.send(routed.message, idempotencyKey);
+      let sent = routed.message;
+      let providerMessageId: string;
+      try {
+        ({ providerMessageId } = await transport.send(sent, idempotencyKey));
+      } catch (error) {
+        if (!(error instanceof EmailAccountError) || !fallback || !cfg.fallback || transport === log) throw error;
+        // The reason only, never an address: visible in `wrangler tail`.
+        console.info(JSON.stringify({ event: "email_fallback_account", reason: error.code }));
+        sent = { ...sent, from: cfg.fallback.from };
+        ({ providerMessageId } = await fallback.send(sent, idempotencyKey));
+      }
       return {
         providerMessageId,
         sandboxed: routed.sandboxed,
         delivered: transport.name !== "log",
         transport: transport.name,
-        sent: routed.message,
+        sent,
       };
     },
   };

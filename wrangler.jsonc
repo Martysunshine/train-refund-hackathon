@@ -32,6 +32,9 @@
     "ANALYTICS_ENABLED": "true",
     "EMAIL_LIVE": "true",
     "EMAIL_FROM": "BahnRefund <info@bahnrefund.com>",
+    // Sender for the second Resend account (secret RESEND_FALLBACK_API_KEY), used only when the
+    // first account hits its daily quota. mail.bahnrefund.com is verified in that account.
+    "EMAIL_FROM_FALLBACK": "BahnRefund <info@mail.bahnrefund.com>",
     "DB_BACKEND": "d1"
   },
   // The database: Cloudflare D1. The first deploy creates it by name; tables come from migrations/d1

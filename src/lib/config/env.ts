@@ -23,6 +23,10 @@ export interface ServerEnv {
   /** Sends the claim email through Resend. */
   RESEND_API_KEY?: string;
   EMAIL_FROM?: string;
+  /** Optional second Resend account, used when the first hits its quota or refuses the key. */
+  RESEND_FALLBACK_API_KEY?: string;
+  /** Sender for the second account, on a domain verified there (e.g. info@mail.bahnrefund.com). */
+  EMAIL_FROM_FALLBACK?: string;
   /** "true": emails go to the address the passenger typed. Otherwise to SANDBOX_EMAIL or nowhere. */
   EMAIL_LIVE?: string;
   SANDBOX_EMAIL?: string;
@@ -39,6 +43,8 @@ const KEYS: (keyof ServerEnv)[] = [
   "TICKET_READER",
   "RESEND_API_KEY",
   "EMAIL_FROM",
+  "RESEND_FALLBACK_API_KEY",
+  "EMAIL_FROM_FALLBACK",
   "EMAIL_LIVE",
   "SANDBOX_EMAIL",
 ];

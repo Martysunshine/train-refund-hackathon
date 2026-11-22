@@ -39,6 +39,10 @@ export async function POST(request: Request) {
     live: env.EMAIL_LIVE === "true",
     sandboxEmail: env.SANDBOX_EMAIL,
     resendApiKey: env.RESEND_API_KEY,
+    fallback:
+      env.RESEND_FALLBACK_API_KEY && env.EMAIL_FROM_FALLBACK
+        ? { resendApiKey: env.RESEND_FALLBACK_API_KEY, from: env.EMAIL_FROM_FALLBACK }
+        : undefined,
   });
 
   try {

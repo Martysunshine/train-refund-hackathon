@@ -29,6 +29,17 @@ export class EmailRejectedError extends Error {
   }
 }
 
+/**
+ * The account cannot send right now: daily or monthly quota used up, key refused, or sender domain
+ * not verified in that account. Nothing was sent, so another Resend account may send it instead.
+ */
+export class EmailAccountError extends EmailRejectedError {
+  constructor(code: string) {
+    super(code);
+    this.name = "EmailAccountError";
+  }
+}
+
 /** Timeout, 429 or 5xx: acceptance unknown. Safe to retry with the same idempotency key. */
 export class EmailUncertainError extends Error {
   constructor(public readonly code: string) {
@@ -79,7 +90,14 @@ export function resendTransport(apiKey: string, fetchImpl: typeof fetch = fetch)
         if (typeof body.id !== "string") throw new EmailUncertainError("no_id");
         return { providerMessageId: body.id };
       }
-      if (response.status === 429 || response.status >= 500) throw new EmailUncertainError(`http_${response.status}`);
+      if (response.status === 429) {
+        const body = (await response.json().catch(() => ({}))) as { name?: unknown };
+        const name = typeof body.name === "string" ? body.name : "";
+        if (name.endsWith("_quota_exceeded")) throw new EmailAccountError(name);
+        throw new EmailUncertainError("http_429");
+      }
+      if (response.status === 401 || response.status === 403) throw new EmailAccountError(`http_${response.status}`);
+      if (response.status >= 500) throw new EmailUncertainError(`http_${response.status}`);
       throw new EmailRejectedError(`http_${response.status}`);
     },
   };

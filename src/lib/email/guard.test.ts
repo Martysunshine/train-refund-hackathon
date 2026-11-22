@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { createMailer } from "./guard";
-import type { EmailTransport, OutboundEmail } from "./transport";
+import { EmailAccountError, type EmailTransport, EmailUncertainError, type OutboundEmail } from "./transport";
 
 let sent: OutboundEmail[];
 
@@ -42,5 +42,43 @@ describe("email sandbox guard", () => {
     const r = await mailer({ live: true, sandboxEmail: "sandbox@example.com" }).send(message, "k1");
     expect(r).toMatchObject({ delivered: true, sandboxed: false });
     expect(sent[0]!.to).toBe("reisende@example.com");
+  });
+});
+
+describe("fallback to a second Resend account", () => {
+  const failing = (error: Error): EmailTransport => ({
+    name: "resend",
+    async send() {
+      throw error;
+    },
+  });
+  const withFallback = (primary: EmailTransport) =>
+    createMailer(
+      { live: true, resendApiKey: "x", fallback: { resendApiKey: "y", from: "BahnRefund <info@mail.example.com>" } },
+      { resend: primary, fallback: capture() },
+    );
+
+  it("sends through the second account with its own sender when the first hits its quota", async () => {
+    const r = await withFallback(failing(new EmailAccountError("daily_quota_exceeded"))).send(message, "k1");
+    expect(r).toMatchObject({ delivered: true, sandboxed: false });
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ to: "reisende@example.com", from: "BahnRefund <info@mail.example.com>" });
+  });
+
+  it("also falls back when the first account's key is refused", async () => {
+    await withFallback(failing(new EmailAccountError("http_401"))).send(message, "k1");
+    expect(sent).toHaveLength(1);
+  });
+
+  it("does not fall back when the first send may have gone out", async () => {
+    await expect(withFallback(failing(new EmailUncertainError("http_500"))).send(message, "k1")).rejects.toThrow(
+      EmailUncertainError,
+    );
+    expect(sent).toHaveLength(0);
+  });
+
+  it("without a second account, the account error reaches the caller", async () => {
+    const m = createMailer({ live: true, resendApiKey: "x" }, { resend: failing(new EmailAccountError("http_403")) });
+    await expect(m.send(message, "k1")).rejects.toThrow(EmailAccountError);
   });
 });

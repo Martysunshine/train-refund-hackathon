@@ -122,6 +122,7 @@ A `.env` file is never deployed. It only configures your own machine. Production
 | Non-secret settings (`SITE_ENV`, `SITE_URL`, `ANALYTICS_ENABLED`, `EMAIL_LIVE`, `EMAIL_FROM`, `DB_BACKEND`) | `wrangler.jsonc` → `vars` | Deployed with the code by `npm run deploy`. Nothing to set by hand. |
 | `ANTHROPIC_API_KEY`, `RESEND_API_KEY` | Cloudflare secrets | Once, from a terminal: `npx wrangler secret put ANTHROPIC_API_KEY`, then `npx wrangler secret put RESEND_API_KEY`. Wrangler prompts for the value (paste it) and sends it straight to Cloudflare. |
 | `BT_SCHLUESSEL` (optional) | Cloudflare secret | `npx wrangler secret put BT_SCHLUESSEL` |
+| `RESEND_FALLBACK_API_KEY` (optional) | Cloudflare secret | `npx wrangler secret put RESEND_FALLBACK_API_KEY`. A key from a second Resend account where `mail.bahnrefund.com` is verified. Used only when the first account hits its daily quota or refuses the key; the sender is `EMAIL_FROM_FALLBACK` in `wrangler.jsonc`. |
 | The database | D1 binding `DB` | Section 4. No secret. |
 
 The secrets stay on Cloudflare and survive every later deploy (`--keep-vars`), so whoever deploys next (Sean) needs **Cloudflare access, not the keys**. `.env.production.example` lists everything for reference. **Never commit a real key**, not even into `.env.example`: git history keeps it forever, and Anthropic and Resend revoke keys that show up on GitHub.
