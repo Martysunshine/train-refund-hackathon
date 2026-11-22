@@ -76,6 +76,11 @@
     margin-top: 12px;
     text-align: center;
   }
+
+  /* The hero ends right at the screen bottom; give the next section a clear start. */
+  .how {
+    padding-top: 112px;
+  }
 }
 
 /* ------------------------------------------------------------------ */
