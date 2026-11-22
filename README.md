@@ -15,13 +15,13 @@
 
 ## 📊 Jury: see our live numbers
 
-BahnRefund is live and real people are using it. **We'd love for you to see it for yourself:** open our private stats page and watch users, visits and sent claims come in, hour by hour.
+BahnRefund is live and real people are using it. **We'd love for you to see it for yourself:** open our internal statistics page and watch users, visits and sent claims come in, hour by hour.
 
 > **[bahnrefund.com/stats](https://bahnrefund.com/stats)**<br>
 > Username: `jury`<br>
 > Password: `Layla AI`
 
-The page updates every minute and shows totals only, never anyone's personal data.
+The page updates every minute.
 
 ## The problem
 
