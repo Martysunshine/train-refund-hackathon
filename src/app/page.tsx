@@ -88,7 +88,7 @@ export default async function HomePage() {
           </div>
         </section>
       </main>
-      <SiteFooter showLookupAttribution={features.delayLookup} />
+      <SiteFooter />
     </>
   );
 }
