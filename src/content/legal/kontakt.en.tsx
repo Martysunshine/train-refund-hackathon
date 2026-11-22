@@ -1,6 +1,6 @@
 import { Value } from "@/components/site/ContentPage";
 import { ExternalLink } from "@/components/ui/ExternalLink";
-import { hasPlaceholder, SITE } from "@/config/site";
+import { filled, hasPlaceholder, SITE } from "@/config/site";
 import { OFFICIAL_LINKS } from "@/lib/routes/official-links";
 
 export function KontaktEn() {
@@ -11,14 +11,19 @@ export function KontaktEn() {
         <em>This is a convenience translation. The German version is legally binding.</em>
       </p>
       <h1>Contact</h1>
-      <p>
-        Questions, errors in the calculator or feedback about {SITE.name}? Send us an email. We usually reply within two
-        working days.
-      </p>
-      <p>
-        Email:{" "}
-        {hasPlaceholder(email) ? <Value>{email}</Value> : <a href={`mailto:${email}`}>{email}</a>}
-      </p>
+      {filled(email) ? (
+        <>
+          <p>
+            Questions, errors in the calculator or feedback about {SITE.name}? Send us an email. We usually reply within
+            two working days.
+          </p>
+          <p>
+            Email: {hasPlaceholder(email) ? <Value>{email}</Value> : <a href={`mailto:${email}`}>{email}</a>}
+          </p>
+        </>
+      ) : (
+        <p>{SITE.name} is a hackathon prototype. There is currently no public contact address for this project.</p>
+      )}
 
       <h2>Questions about your claim with DB</h2>
       <p>

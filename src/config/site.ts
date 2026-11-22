@@ -16,14 +16,15 @@ export const SITE = {
   defaultUrl: "http://localhost:3000",
   operator: {
     /** Legal name, e.g. "Muster GmbH" or full name of a sole trader. */
-    name: "[[BITTE AUSFÜLLEN: Name oder Firma des Betreibers]]",
-    /** Persons authorised to represent (for a GmbH: Geschäftsführer). Empty string if a sole trader. */
-    representedBy: "[[BITTE AUSFÜLLEN: Vertretungsberechtigte Person]]",
-    street: "[[BITTE AUSFÜLLEN: Straße und Hausnummer]]",
-    postalCode: "[[BITTE AUSFÜLLEN: PLZ]]",
-    city: "[[BITTE AUSFÜLLEN: Ort]]",
+    name: "Sean Janke",
+    /** Persons authorised to represent (for a GmbH: Geschäftsführer). Empty string for a private person. */
+    representedBy: "",
+    // Left blank on purpose (hackathon prototype run by a private person): blank fields are not shown.
+    street: "",
+    postalCode: "",
+    city: "",
     country: "Deutschland",
-    email: "[[BITTE AUSFÜLLEN: kontakt@deine-domain.de]]",
+    email: "",
     /** Optional. Leave empty to hide. */
     phone: "",
     /** e.g. "Amtsgericht Berlin-Charlottenburg, HRB 123456". Leave empty if not registered. */
@@ -31,7 +32,15 @@ export const SITE = {
     /** USt-IdNr. per § 27a UStG. Leave empty if none. */
     vatId: "",
     /** Responsible for content per § 18 Abs. 2 MStV (name and address). */
-    contentResponsible: "[[BITTE AUSFÜLLEN: Name und Anschrift der inhaltlich verantwortlichen Person]]",
+    contentResponsible: "Sean Janke",
+  },
+  /**
+   * What this site is, stated openly on every page: a hackathon prototype, not a registered business.
+   * The operator is a private person; the hackathon host is named only as the host.
+   */
+  project: {
+    host: "Layla AI",
+    team: "Los Angeles",
   },
   hosting: {
     name: "Cloudflare, Inc.",
@@ -43,6 +52,11 @@ export const SITE = {
   /** Date the terms of use were last reviewed (shown on /nutzungsbedingungen). */
   termsUpdated: "22.11.2026",
 } as const;
+
+/** A field that has a value. Blank operator fields are simply left out of the legal pages. */
+export function filled(value: string): boolean {
+  return value.trim() !== "";
+}
 
 export function hasPlaceholder(value: string): boolean {
   return value.includes(PLACEHOLDER_MARK);

@@ -16,6 +16,9 @@ const warnings: string[] = [];
 for (const [key, value] of Object.entries(SITE.operator)) {
   if (typeof value === "string" && hasPlaceholder(value)) problems.push(`src/config/site.ts: operator.${key} is still a placeholder`);
 }
+// Left blank on purpose for the hackathon prototype: allowed, but it is not the usual legal minimum.
+const blank = (["street", "postalCode", "city", "email"] as const).filter((k) => SITE.operator[k].trim() === "");
+if (blank.length > 0) warnings.push(`Operator ${blank.join(", ")} are blank, so the Impressum, privacy notice and contact page show no postal address or email. Fine for a hackathon prototype; fill them in src/config/site.ts before any real launch.`);
 
 const pdfPath = `public${TEMPLATE_PATH}`;
 if (!existsSync(pdfPath)) problems.push(`${pdfPath} is missing`);

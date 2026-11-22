@@ -1,6 +1,6 @@
 import { Value } from "@/components/site/ContentPage";
 import { ExternalLink } from "@/components/ui/ExternalLink";
-import { hasPlaceholder, SITE } from "@/config/site";
+import { filled, hasPlaceholder, SITE } from "@/config/site";
 import { OFFICIAL_LINKS } from "@/lib/routes/official-links";
 
 export function KontaktDe() {
@@ -8,14 +8,21 @@ export function KontaktDe() {
   return (
     <>
       <h1>Kontakt</h1>
-      <p>
-        Fragen, Fehler im Rechner oder Feedback zu {SITE.name}? Schreib uns eine E-Mail. Wir antworten in der Regel
-        innerhalb von zwei Werktagen.
-      </p>
-      <p>
-        E-Mail:{" "}
-        {hasPlaceholder(email) ? <Value>{email}</Value> : <a href={`mailto:${email}`}>{email}</a>}
-      </p>
+      {filled(email) ? (
+        <>
+          <p>
+            Fragen, Fehler im Rechner oder Feedback zu {SITE.name}? Schreib uns eine E-Mail. Wir antworten in der Regel
+            innerhalb von zwei Werktagen.
+          </p>
+          <p>
+            E-Mail: {hasPlaceholder(email) ? <Value>{email}</Value> : <a href={`mailto:${email}`}>{email}</a>}
+          </p>
+        </>
+      ) : (
+        <p>
+          {SITE.name} ist ein Hackathon-Prototyp. Für dieses Projekt gibt es derzeit keine öffentliche Kontaktadresse.
+        </p>
+      )}
 
       <h2>Fragen zu deinem Antrag bei der DB</h2>
       <p>

@@ -1,5 +1,5 @@
 import { Value } from "@/components/site/ContentPage";
-import { SITE } from "@/config/site";
+import { filled, SITE } from "@/config/site";
 
 export function ImpressumDe() {
   const o = SITE.operator;
@@ -10,12 +10,24 @@ export function ImpressumDe() {
       <h2>Angaben gemäß § 5 DDG</h2>
       <address>
         <Value>{o.name}</Value>
-        <br />
-        <Value>{o.street}</Value>
-        <br />
-        <Value>{o.postalCode}</Value> <Value>{o.city}</Value>
-        <br />
-        {o.country}
+        {filled(o.street) ? (
+          <>
+            <br />
+            <Value>{o.street}</Value>
+          </>
+        ) : null}
+        {filled(o.postalCode) || filled(o.city) ? (
+          <>
+            <br />
+            <Value>{o.postalCode}</Value> <Value>{o.city}</Value>
+          </>
+        ) : null}
+        {filled(o.street) || filled(o.city) ? (
+          <>
+            <br />
+            {o.country}
+          </>
+        ) : null}
       </address>
 
       {o.representedBy ? (
@@ -27,16 +39,20 @@ export function ImpressumDe() {
         </>
       ) : null}
 
-      <h2>Kontakt</h2>
-      <p>
-        E-Mail: <Value>{o.email}</Value>
-        {o.phone ? (
-          <>
-            <br />
-            Telefon: {o.phone}
-          </>
-        ) : null}
-      </p>
+      {filled(o.email) || filled(o.phone) ? (
+        <>
+          <h2>Kontakt</h2>
+          <p>
+            {filled(o.email) ? <>E-Mail: <Value>{o.email}</Value></> : null}
+            {filled(o.phone) ? (
+              <>
+                {filled(o.email) ? <br /> : null}
+                Telefon: {o.phone}
+              </>
+            ) : null}
+          </p>
+        </>
+      ) : null}
 
       {o.register ? (
         <>
@@ -55,6 +71,16 @@ export function ImpressumDe() {
       <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
       <p>
         <Value>{o.contentResponsible}</Value>
+      </p>
+
+      <h2>Hackathon-Projekt, kein Unternehmen</h2>
+      <p>
+        {SITE.name} ist ein Prototyp, der von einem Team aus {SITE.project.team} im Rahmen eines von {SITE.project.host}{" "}
+        veranstalteten Hackathons entwickelt wurde. Betreiber dieser Website ist ausschließlich {o.name} als
+        Privatperson. {SITE.project.host} hat den Hackathon veranstaltet, ist aber nicht Betreiber dieser Website. Es
+        besteht kein Unternehmen: keine Gesellschaft, kein Handelsregister- oder sonstiger Registereintrag und keine
+        Umsatzsteuer-Identifikationsnummer. Das Angebot ist kostenlos und nicht kommerziell. Es kann jederzeit geändert oder
+        eingestellt werden.
       </p>
 
       <h2>Unabhängigkeit</h2>

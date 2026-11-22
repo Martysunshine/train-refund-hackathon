@@ -1,7 +1,7 @@
 // DRAFT: requires review by a German lawyer before going live.
 import { Value } from "@/components/site/ContentPage";
 import { ExternalLink } from "@/components/ui/ExternalLink";
-import { SITE } from "@/config/site";
+import { filled, SITE } from "@/config/site";
 import type { Features } from "@/lib/config/env";
 import { RETENTION_MONTHS } from "@/lib/db/contacts";
 
@@ -15,10 +15,18 @@ export function DatenschutzDe({ features }: { features: Features }) {
       <h2>Verantwortlicher</h2>
       <address>
         <Value>{o.name}</Value>
-        <br />
-        <Value>{o.street}</Value>, <Value>{o.postalCode}</Value> <Value>{o.city}</Value>, {o.country}
-        <br />
-        E-Mail: <Value>{o.email}</Value>
+        {filled(o.street) || filled(o.city) ? (
+          <>
+            <br />
+            <Value>{o.street}</Value>, <Value>{o.postalCode}</Value> <Value>{o.city}</Value>, {o.country}
+          </>
+        ) : null}
+        {filled(o.email) ? (
+          <>
+            <br />
+            E-Mail: <Value>{o.email}</Value>
+          </>
+        ) : null}
       </address>
 
       <h2>Das Wichtigste in Kürze</h2>
@@ -71,7 +79,7 @@ export function DatenschutzDe({ features }: { features: Features }) {
       </p>
       <p>
         <strong>Speicherdauer:</strong> Wir löschen die Adresse {RETENTION_MONTHS} Monate nach deiner letzten Anforderung,
-        oder früher, wenn du es verlangst. Schreib uns dazu an die oben genannte Adresse.
+        oder früher, wenn du es verlangst. Wende dich dazu an den Betreiber (siehe Impressum).
       </p>
       <p>
         <strong>Dienstleister:</strong> Die Adresse liegt in einer Datenbank bei Neon Inc. (Speicherort EU-Region

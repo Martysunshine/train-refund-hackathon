@@ -1,5 +1,5 @@
 import { Value } from "@/components/site/ContentPage";
-import { SITE } from "@/config/site";
+import { filled, SITE } from "@/config/site";
 import { countryEn } from "./country";
 
 export function ImpressumEn() {
@@ -14,12 +14,24 @@ export function ImpressumEn() {
       <h2>Information pursuant to § 5 DDG</h2>
       <address>
         <Value>{o.name}</Value>
-        <br />
-        <Value>{o.street}</Value>
-        <br />
-        <Value>{o.postalCode}</Value> <Value>{o.city}</Value>
-        <br />
-        {countryEn(o.country)}
+        {filled(o.street) ? (
+          <>
+            <br />
+            <Value>{o.street}</Value>
+          </>
+        ) : null}
+        {filled(o.postalCode) || filled(o.city) ? (
+          <>
+            <br />
+            <Value>{o.postalCode}</Value> <Value>{o.city}</Value>
+          </>
+        ) : null}
+        {filled(o.street) || filled(o.city) ? (
+          <>
+            <br />
+            {countryEn(o.country)}
+          </>
+        ) : null}
       </address>
 
       {o.representedBy ? (
@@ -31,16 +43,20 @@ export function ImpressumEn() {
         </>
       ) : null}
 
-      <h2>Contact</h2>
-      <p>
-        Email: <Value>{o.email}</Value>
-        {o.phone ? (
-          <>
-            <br />
-            Phone: {o.phone}
-          </>
-        ) : null}
-      </p>
+      {filled(o.email) || filled(o.phone) ? (
+        <>
+          <h2>Contact</h2>
+          <p>
+            {filled(o.email) ? <>Email: <Value>{o.email}</Value></> : null}
+            {filled(o.phone) ? (
+              <>
+                {filled(o.email) ? <br /> : null}
+                Phone: {o.phone}
+              </>
+            ) : null}
+          </p>
+        </>
+      ) : null}
 
       {o.register ? (
         <>
@@ -59,6 +75,14 @@ export function ImpressumEn() {
       <h2>Responsible for content pursuant to § 18 Abs. 2 MStV</h2>
       <p>
         <Value>{o.contentResponsible}</Value>
+      </p>
+
+      <h2>Hackathon project, not a business</h2>
+      <p>
+        {SITE.name} is a prototype built by a team from {SITE.project.team} at a hackathon run by {SITE.project.host}. The
+        sole operator of this website is {o.name}, as a private person. {SITE.project.host} ran the hackathon but is not
+        the operator of this website. There is no business: no company, no commercial register or other register entry and
+        no VAT ID. The service is free and non-commercial, and may be changed or discontinued at any time.
       </p>
 
       <h2>Independence</h2>

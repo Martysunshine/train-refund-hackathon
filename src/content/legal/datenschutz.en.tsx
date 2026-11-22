@@ -1,7 +1,7 @@
 // DRAFT: requires review by a German lawyer before going live.
 import { Value } from "@/components/site/ContentPage";
 import { ExternalLink } from "@/components/ui/ExternalLink";
-import { SITE } from "@/config/site";
+import { filled, SITE } from "@/config/site";
 import type { Features } from "@/lib/config/env";
 import { RETENTION_MONTHS } from "@/lib/db/contacts";
 import { countryEn } from "./country";
@@ -19,10 +19,18 @@ export function DatenschutzEn({ features }: { features: Features }) {
       <h2>Controller</h2>
       <address>
         <Value>{o.name}</Value>
-        <br />
-        <Value>{o.street}</Value>, <Value>{o.postalCode}</Value> <Value>{o.city}</Value>, {countryEn(o.country)}
-        <br />
-        Email: <Value>{o.email}</Value>
+        {filled(o.street) || filled(o.city) ? (
+          <>
+            <br />
+            <Value>{o.street}</Value>, <Value>{o.postalCode}</Value> <Value>{o.city}</Value>, {countryEn(o.country)}
+          </>
+        ) : null}
+        {filled(o.email) ? (
+          <>
+            <br />
+            Email: <Value>{o.email}</Value>
+          </>
+        ) : null}
       </address>
 
       <h2>The key points</h2>
@@ -68,7 +76,7 @@ export function DatenschutzEn({ features }: { features: Features }) {
       </p>
       <p>
         <strong>Retention:</strong> We delete the address {RETENTION_MONTHS} months after you last asked for a claim, or
-        earlier if you ask us to. To do so, write to the address above.
+        earlier if you ask us to. To do so, contact the operator (see the legal notice).
       </p>
       <p>
         <strong>Service providers:</strong> The address is kept in a database at Neon Inc. (stored in the EU region
