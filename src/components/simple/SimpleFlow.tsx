@@ -12,7 +12,7 @@ import { looksLikeEmail } from "@/lib/claim-email/address";
 import type { ClaimEmailRequest } from "@/lib/claim-email/request";
 import type { ClientFeatures } from "@/lib/config/env";
 import {
-  bandAmounts,
+  bandRates,
   type Draft,
   delayFromBand,
   detailErrors,
@@ -35,6 +35,7 @@ import { cleanStation } from "@/lib/ticket/journey";
 import { bandOf, DELAY_BANDS, type DelayBand } from "@/lib/ticket/quick";
 import { prepareTicketFile } from "@/lib/ticket/shrink";
 import { readingFromExtraction } from "@/lib/ticket/to-form";
+import { Confetti } from "./Confetti";
 import { DocPreview } from "./DocPreview";
 
 type PhotoError = "read_failed" | "type" | "size" | "rate_limited" | "unavailable";
@@ -272,7 +273,7 @@ export function SimpleFlow({ features, cta }: Props) {
 
   // ---------------------------------------------------------------- derived
 
-  const amounts = useMemo(() => bandAmounts(draft, today), [draft, today]);
+  const rates = useMemo(() => bandRates(draft, today), [draft, today]);
   const result = useMemo(() => evaluateDraft(draft, exclusions, today), [draft, exclusions, today]);
   const fareCents = fareCentsOf(draft.fare);
   const route = [draft.journey.origin, draft.journey.destination].filter(Boolean).join(" – ");
@@ -723,7 +724,7 @@ export function SimpleFlow({ features, cta }: Props) {
                     {s.delay.bands[b]}
                     {band === b && draft.delay?.exact ? <span className="sf-choice-note">{s.delay.exact(draft.delay.minutes)}</span> : null}
                   </span>
-                  <span className={`sf-choice-amount${amounts[b] > 0 ? " is-money" : ""}`}>{amounts[b] > 0 ? t.fmt.money(amounts[b]) : t.quick.noMoney}</span>
+                  {rates[b] !== null ? <span className="sf-choice-amount is-money">{s.delay.rate(rates[b])}</span> : null}
                 </label>
               ))}
             </fieldset>
@@ -902,6 +903,7 @@ export function SimpleFlow({ features, cta }: Props) {
                 <div className="sf-body">{body()}</div>
               </div>
             </div>
+            {screen === "result" ? <Confetti /> : null}
             <input
               id={fileInput}
               className="visually-hidden"

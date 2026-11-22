@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_JOURNEY } from "@/lib/ticket/journey";
 import {
-  bandAmounts,
+  bandRates,
   delayFromBand,
   detailErrors,
   type Draft,
@@ -22,16 +22,14 @@ const draft = (over: Partial<Draft> = {}): Draft => ({
   ...over,
 });
 
-describe("bandAmounts", () => {
-  it("shows what DB pays for each delay band", () => {
-    const amounts = bandAmounts(draft(), TODAY);
-    expect(amounts.under60).toBe(0);
-    expect(amounts["60to119"]).toBe(2000);
-    expect(amounts["120plus"]).toBe(4000);
+describe("bandRates", () => {
+  it("shows the share of the fare DB pays for each delay band, nothing under 60 minutes", () => {
+    expect(bandRates(draft(), TODAY)).toEqual({ under60: null, "60to119": 25, "120plus": 50 });
   });
 
-  it("halves the fare for a return ticket", () => {
-    expect(bandAmounts(draft({ ticketType: "return" }), TODAY)["60to119"]).toBe(1000);
+  it("is the same share for a return ticket and before a fare is known", () => {
+    expect(bandRates(draft({ ticketType: "return" }), TODAY)).toEqual({ under60: null, "60to119": 25, "120plus": 50 });
+    expect(bandRates(draft({ fare: "" }), TODAY)).toEqual({ under60: null, "60to119": 25, "120plus": 50 });
   });
 });
 

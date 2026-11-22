@@ -77,14 +77,17 @@ test("by hand: amounts per delay band, the result, and the claim email", async (
   await openFlow(page);
   await enterByHand(page, { fare: "80,00" });
   await expect(screen(page).getByRole("heading", { name: "Wie spät warst du am Ziel?" })).toBeVisible();
-  await expect(page.getByTestId("band-under60")).toContainText("0 €");
-  await expect(page.getByTestId("band-60to119")).toContainText("20,00 €");
-  await expect(page.getByTestId("band-120plus")).toContainText("40,00 €");
+  // The share of the fare per band; the amount waits for the result screen.
+  await expect(page.getByTestId("band-under60")).toHaveText("Unter 60 Minuten");
+  await expect(page.getByTestId("band-60to119")).toHaveText("60 bis 119 Minuten25 %");
+  await expect(page.getByTestId("band-120plus")).toHaveText("120 Minuten oder mehr50 %");
+  await expect(screen(page)).not.toContainText("€");
 
   await delayToResult(page, "60to119");
   await expect(page.getByTestId("amount")).toHaveText("20,00 €");
   await expect(screen(page)).toContainText("25 % von 80,00 € bei 60–119 Min. Verspätung");
   await expect(screen(page).getByRole("img", { name: /Vorschau deines Antrags/ })).toBeVisible();
+  await expect(page.locator(".sf-confetti")).toHaveAttribute("aria-hidden", "true");
 
   // Nothing leaves the browser without a valid address.
   let sent = 0;
@@ -136,7 +139,7 @@ test("by hand: a missing fare and a future date are shown at the fields", async 
 test("a return ticket is calculated on half the price", async ({ page }) => {
   await openFlow(page);
   await enterByHand(page, { ticket: "return", fare: "120,00" });
-  await expect(page.getByTestId("band-60to119")).toContainText("15,00 €");
+  await expect(page.getByTestId("band-60to119")).toContainText("25 %");
   await delayToResult(page, "120plus");
   await expect(page.getByTestId("amount")).toHaveText("30,00 €");
   await expect(screen(page)).toContainText("50 % von der Hälfte von 120,00 €");
@@ -192,8 +195,8 @@ test("photo: shows what was read, then amounts for this ticket, the result and t
 
   await page.getByTestId("check-confirm").click();
   await expect(screen(page).getByRole("heading", { name: "Wie spät warst du in Berlin Hbf?" })).toBeVisible();
-  await expect(page.getByTestId("band-60to119")).toContainText("19,98 €");
-  await expect(page.getByTestId("band-120plus")).toContainText("39,95 €");
+  await expect(page.getByTestId("band-60to119")).toContainText("25 %");
+  await expect(page.getByTestId("band-120plus")).toContainText("50 %");
 
   await delayToResult(page, "60to119");
   await expect(page.getByTestId("amount")).toHaveText("19,98 €");
@@ -310,10 +313,19 @@ test("the send button points to the terms and the privacy policy", async ({ page
 
 test("at 360 px: no horizontal scroll and no serious axe violations, from the hero to the result", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
-  const axe = async () =>
-    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations.filter((v) =>
+  const axe = async () => {
+    // Contrast is measured on the settled screen, not half-way through its fade-in.
+    await page.evaluate(() =>
+      Promise.all(
+        (document.querySelector(".sf")?.getAnimations({ subtree: true }) ?? [])
+          .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => undefined)),
+      ),
+    );
+    return (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations.filter((v) =>
       ["serious", "critical"].includes(v.impact ?? ""),
     );
+  };
   await expectNoHorizontalScroll(page);
   await openFlow(page);
   await expectNoHorizontalScroll(page);

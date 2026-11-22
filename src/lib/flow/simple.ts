@@ -80,13 +80,17 @@ export function evaluateDraft(draft: Draft, exclusions: Exclusions, today: strin
   return evaluate(facts(draft, draft.delay?.minutes ?? BAND_MINUTES["60to119"], exclusions), { today });
 }
 
-/** What DB pays per delay band, in cents (0 when nothing is paid). */
-export function bandAmounts(draft: Draft, today: string): Record<DelayBand, number> {
+/**
+ * The share of the fare (in percent) DB pays per delay band; null where it pays nothing.
+ * Shown before the amount, so it is worked out on a sample fare: the share does not depend on it.
+ */
+export function bandRates(draft: Draft, today: string): Record<DelayBand, number | null> {
+  const ticketType = draft.ticketType === "return" ? "return" : "db_single";
   const entries = DELAY_BANDS.map((band) => {
-    const r = evaluate(facts(draft, BAND_MINUTES[band], NO_EXCLUSIONS), { today });
-    return [band, r.kind === "eligible_estimate" ? r.estimatedCents : 0] as const;
+    const r = evaluate(standardFacts({ ticketType, fare: "100,00", journeyDate: today }, BAND_MINUTES[band]), { today });
+    return [band, r.kind === "eligible_estimate" ? r.ratePercent : null] as const;
   });
-  return Object.fromEntries(entries) as Record<DelayBand, number>;
+  return Object.fromEntries(entries) as Record<DelayBand, number | null>;
 }
 
 export type DetailErrors = Partial<Record<"fare" | "journeyDate", FieldErrorCode>>;

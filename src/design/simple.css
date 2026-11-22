@@ -25,11 +25,18 @@
 }
 
 @media (max-width: 1023px) {
+  /* The hero fills the first screen below the header; the train takes the free height. */
   .hero {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - var(--header-h));
     padding: 40px 0 32px;
   }
 
   .hero-inner {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     gap: 0;
   }
 
@@ -43,6 +50,10 @@
   }
 
   .hero-train {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
     order: 1;
     margin-top: 8px;
   }
@@ -758,6 +769,22 @@
   outline: 1px solid var(--ink);
 }
 
+/* iOS Safari gives date fields an intrinsic width wider than the column and centres the value. */
+.sf-input[type="date"] {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  height: 56px;
+  -webkit-appearance: none;
+  appearance: none;
+  text-align: left;
+}
+
+.sf-input[type="date"]::-webkit-date-and-time-value {
+  margin: 0;
+  text-align: left;
+}
+
 .sf-input.is-invalid {
   border-color: var(--danger);
 }
@@ -790,6 +817,15 @@
 /* ------------------------------------------------------------------ */
 /* Result                                                              */
 /* ------------------------------------------------------------------ */
+
+.sf-confetti {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 
 .sf-amount-block {
   display: flex;

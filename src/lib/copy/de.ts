@@ -719,6 +719,7 @@ export const simple = {
     bands: { under60: "Unter 60 Minuten", "60to119": "60 bis 119 Minuten", "120plus": "120 Minuten oder mehr" },
     lookup: "Weiß ich nicht genau, nachschlagen",
     required: "Wähle, wie spät du angekommen bist.",
+    rate: (percent: number) => `${percent} %`,
     exact: (minutes: number) => `${formatMinutes(minutes)} laut Archiv`,
   },
   exclusions: {
