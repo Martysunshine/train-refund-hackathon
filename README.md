@@ -11,21 +11,17 @@
   <a href="https://bahnrefund.com"><b>Try it live at bahnrefund.com →</b></a>
 </p>
 
-<p align="center">
-  Free · No sign-up · No commission · German and English
-</p>
-
 <br>
 
 ## The problem
 
-Everyone in Germany knows the feeling. Your ICE arrives 70 minutes late, you get off annoyed and think "don't they owe me money for this?" And then nothing happens.
+Your ICE arrives 70 minutes late. Annoying, but most people just shrug it off. Many don't even know they're entitled to money back, and those who do rarely bother to claim it.
 
 The rule itself is simple. Arrive **60 minutes** late and you get **25 %** of your fare back. Arrive **120 minutes** late and it's **50 %**. It's EU law, and Deutsche Bahn has to pay. Getting there is the hard part: a long form full of legal terms, train numbers and times to dig up, and you still don't know whether it's worth the effort. So most people just leave the money on the table.
 
 ## Our solution
 
-BahnRefund turns that form into one minute on your phone. Take a photo of your ticket and our AI reads the route, date, train and price. Tap how late you arrived and you see the amount right away. If you want, we email you a ready-to-send claim and the official EU form, already filled in. Add your name and IBAN, send it off, done.
+BahnRefund turns that form into one minute on your phone. Take a photo of your ticket and our AI reads the route, date, train and price. Tap how late you arrived and you see the amount right away. Don't remember how late you were? Enter the train number and we look up the recorded arrival in a delay archive for you. If you want, we email you a ready-to-send claim and the official EU form, already filled in. Add your name and IBAN, send it off, done.
 
 <p align="center">
   <img src="docs/readme/flow.png" alt="The flow in four steps: snap the ticket, check the details, pick the delay, get the claim." width="100%">
@@ -56,6 +52,7 @@ She snaps her ticket, confirms the details and taps "120 minutes or more". BahnR
 | | |
 | --- | --- |
 | **Reading the ticket** | Claude by Anthropic reads the photo and returns structured journey data. The image is never stored. |
+| **Finding the delay** | An optional lookup in the bahnhoftafel.de delay archive: train number and date in, recorded arrival at your station out. |
 | **Calculating the amount** | Our own rules engine for Art. 19 of Regulation (EU) 2021/782, exact to the cent with integer maths. The server recalculates every amount itself and never trusts the browser. |
 | **Writing the claim** | A claim letter in German plus the official EU form as a PDF, filled in automatically and sent by email via Resend. |
 | **Stack** | Next.js and React on Cloudflare Workers with a D1 database. Fast, cheap and served close to every user. |
@@ -64,7 +61,7 @@ She snaps her ticket, confirms the details and taps "120 minutes or more". BahnR
 
 ## What's next
 
-Look up the delay automatically from timetable data so you don't even have to tap. Remind you when one of your trips was late. Add more rail operators across Europe, since the regulation applies in every EU country.
+Look up the delay on its own as soon as the ticket is read, so you don't even have to tap. Remind you when one of your trips was late. Add more rail operators across Europe, since the regulation applies in every EU country.
 
 ## For developers
 
