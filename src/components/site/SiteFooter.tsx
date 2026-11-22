@@ -11,7 +11,7 @@ export async function SiteFooter({ showLookupAttribution = false }: { showLookup
       <div className="wrap site-footer-inner">
         <div className="site-footer-text">
           <p className="site-footer-logo" aria-hidden="true">
-            <LogoMark size={28} />
+            <LogoMark size={36} />
             <LogoWord />
           </p>
           <p>{footer.independence(SITE.name)}</p>

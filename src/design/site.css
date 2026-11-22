@@ -237,10 +237,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.how-step:last-child .how-sign {
-  background: var(--green);
-}
-
 .how-step h3 {
   margin: 0;
   padding-top: var(--space-5);
@@ -364,10 +360,10 @@
 .site-footer-logo {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding-bottom: 4px;
   color: var(--ink);
-  font-size: 0.9375rem;
+  font-size: 1.1875rem;
   font-weight: var(--weight-bold);
   line-height: 130%;
   letter-spacing: -0.01em;
