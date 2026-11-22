@@ -52,6 +52,14 @@ const visits = await query(
           SUM(CASE WHEN event = 'claim_email_sent' THEN count ELSE 0 END) AS sent
    FROM funnel_counts WHERE day >= '${sinceDay}' GROUP BY day ORDER BY day`,
 );
+const allTime =
+  (
+    await query(
+      `SELECT SUM(CASE WHEN event = 'visit' THEN count ELSE 0 END) AS visits,
+              SUM(CASE WHEN event = 'claim_email_sent' THEN count ELSE 0 END) AS sent
+       FROM funnel_counts`,
+    )
+  )[0] ?? {};
 const totals =
   (
     await query(
@@ -66,6 +74,14 @@ console.log(`Last ${days} days (${useD1 ? "production D1" : "local/Postgres"})\n
 console.log("day         visits  claim emails");
 for (const r of visits) console.log(`${String(r.day).slice(0, 10)}  ${String(n(r.visits)).padStart(6)}  ${String(n(r.sent)).padStart(12)}`);
 if (visits.length === 0) console.log("(no visits recorded; is ANALYTICS_ENABLED=true?)");
-console.log(`\nEmail addresses stored: ${n(totals.addresses)} (${n(totals.new_addresses)} new in this period)`);
-console.log(`Claim emails sent, all time: ${n(totals.claims)}`);
+const periodVisits = visits.reduce((sum, r) => sum + n(r.visits), 0);
+const periodSent = visits.reduce((sum, r) => sum + n(r.sent), 0);
+console.log("-".repeat(32));
+console.log(`total       ${String(periodVisits).padStart(6)}  ${String(periodSent).padStart(12)}`);
+
+console.log("\nAll time");
+console.log(`  Visits:            ${n(allTime.visits)}`);
+console.log(`  Claim emails sent: ${n(totals.claims)}`);
+console.log(`  Email addresses:   ${n(totals.addresses)} (${n(totals.new_addresses)} new in the last ${days} days)`);
+console.log("\nVisits count page loads, not people: one person opening the site twice counts twice.");
 process.exit(0);

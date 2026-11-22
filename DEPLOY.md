@@ -1,6 +1,6 @@
 # BahnRefund: manual for deploying and running it
 
-For whoever deploys and operates the site. Longer reference: [docs/SETUP.md](docs/SETUP.md). Product and code overview: [README.md](README.md).
+For whoever deploys and operates the site. Longer reference: [docs/SETUP.md](docs/SETUP.md). Product overview: [README.md](README.md). Code overview: [docs/TECHNICAL.md](docs/TECHNICAL.md).
 
 ## 1. What it is, in one minute
 
