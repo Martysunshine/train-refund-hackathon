@@ -21,14 +21,14 @@ export const newTab: string = "(öffnet in einem neuen Tab)";
 
 export const hero = {
   /** Two lines: the question, then the promise. */
-  headline: ["Zug verspätet?", "Hol dir dein Geld zurück."],
-  lede: "Foto der Fahrkarte hochladen und sofort sehen, wie viel dir zusteht. Kostenlos, ohne Provision.",
+  headline: ["Zug verspätet?", "Geld zurück."],
+  lede: "In einer Minute weißt du, wie viel Geld dir zusteht.",
   cta: "Jetzt prüfen",
 };
 
 export const nav = {
   homeLabel: "Startseite",
-  skip: "Zum Rechner springen",
+  skip: "Zum Inhalt springen",
 };
 
 export const form = {
@@ -646,4 +646,134 @@ export const chrome = {
   announceHint: "Hinweis",
   missedConnectionStation: "Bahnhof des verpassten Anschlusses",
   euFormLanguageNote: "",
+};
+
+/** The step-by-step check that opens from "Jetzt prüfen". */
+export const simple = {
+  dialogLabel: "Entschädigung prüfen",
+  back: "Zurück",
+  close: "Schließen",
+  next: "Weiter",
+  progress: (step: number) => `${step}/3`,
+  progressLabel: (step: number) => `Schritt ${step} von 3`,
+  footnote: "Kostenlos, ohne Anmeldung, ohne Provision.",
+  choose: {
+    title: "Wie möchtest du starten?",
+    intro: "Beides dauert nur eine Minute.",
+    photoTitle: "Fahrkarte fotografieren",
+    photoText: "Wir lesen Strecke, Datum und Preis automatisch aus.",
+    photoBadge: "Am schnellsten",
+    photoDrop: "Zum Hochladen loslassen",
+    manualTitle: "Daten selbst eingeben",
+    manualText: "Ohne Foto. Ein paar kurze Fragen zu deiner Fahrt.",
+  },
+  reading: {
+    title: "Wir lesen deine Fahrkarte …",
+    note: "Dauert meist nur ein paar Sekunden.",
+  },
+  photoFailed: {
+    title: "Das Foto konnten wir nicht lesen.",
+    body: "Am besten klappt es mit der ganzen Fahrkarte, gerade und gut beleuchtet. Oder du gibst die Daten selbst ein, dauert eine Minute.",
+    retry: "Neues Foto aufnehmen",
+    manual: "Selbst eingeben",
+  },
+  check: {
+    title: "Stimmt das?",
+    intro: "Das haben wir auf deiner Fahrkarte gelesen.",
+    route: "Strecke",
+    dateTrain: "Datum und Zug",
+    date: "Reisedatum",
+    ticket: "Fahrkarte",
+    fare: "Fahrpreis",
+    missing: "Nicht erkannt",
+    travelClass: (c: 1 | 2) => `${c}. Klasse`,
+    change: "Ändern",
+    changeLabel: (what: string) => `${what} ändern`,
+    confirm: "Ja, stimmt",
+    lowConfidence: "Das Foto war schwer zu lesen. Prüf die Angaben bitte genau.",
+  },
+  ticket: {
+    title: "Welche Fahrkarte hattest du?",
+    intro: "Gekauft bei der DB: bahn.de, DB Navigator, Reisezentrum oder Automat.",
+    options: {
+      db_single: "Einfache Fahrt",
+      return: "Hin- und Rückfahrt",
+      deutschlandticket: "Deutschlandticket",
+      unsure: "Etwas anderes",
+    },
+    required: "Wähle deine Fahrkarte.",
+  },
+  details: {
+    title: "Was hat sie gekostet?",
+    intro: "Steht auf deiner Fahrkarte. Ohne Sitzplatzreservierung.",
+    editTitle: "Deine Fahrt",
+    editIntro: "Korrigiere, was wir falsch gelesen haben.",
+    fare: "Fahrpreis",
+    date: "Reisedatum",
+    origin: "Von",
+    destination: "Nach",
+  },
+  delay: {
+    title: (destination: string) => (destination ? `Wie spät warst du in ${destination}?` : "Wie spät warst du am Ziel?"),
+    intro: "Zählt nur die Ankunft am Ziel deiner Fahrkarte.",
+    bands: { under60: "Unter 60 Minuten", "60to119": "60 bis 119 Minuten", "120plus": "120 Minuten oder mehr" },
+    lookup: "Weiß ich nicht genau, nachschlagen",
+    required: "Wähle, wie spät du angekommen bist.",
+    exact: (minutes: number) => `${formatMinutes(minutes)} laut Archiv`,
+  },
+  exclusions: {
+    title: "Trifft etwas davon zu?",
+    intro: "Dann zahlt die DB meist nichts. Tipp an, was zutrifft.",
+    items: {
+      disclosed: "Ich wusste beim Kauf schon von der Verspätung.",
+      refunded: "Der Fahrpreis wurde mir schon erstattet.",
+      filed: "Ich habe für diese Fahrt schon einen Antrag gestellt.",
+      invalid: "Ich hatte keine gültige Fahrkarte.",
+    },
+    none: "Nichts davon, weiter",
+  },
+  result: {
+    owed: "Dir stehen zu",
+    basis: (rate: number, fareCents: number, half: boolean, delay: string) =>
+      `${rate} % von ${half ? "der Hälfte von " : ""}${formatCents(fareCents)} bei ${delay} Verspätung`,
+    delayBand: { under60: "unter 60 Min.", "60to119": "60–119 Min.", "120plus": "120+ Min." },
+    delayExact: (minutes: number) => `${minutes} Min.`,
+    docLabel: "Vorschau deines Antrags an die DB. Den vollständigen Text bekommst du per E-Mail.",
+    docKicker: "Fahrgastrechte · EU 2021/782",
+    docTitle: "Antrag auf Entschädigung",
+    docGreeting: "Sehr geehrte Damen und Herren,",
+    docBody:
+      "hiermit beantrage ich eine Fahrpreisentschädigung nach Art. 19 der Verordnung (EU) 2021/782 wegen Verspätung am Zielbahnhof.",
+    docDate: "Reisedatum",
+    docRoute: "Strecke",
+    docFare: "Fahrpreis",
+    docClaimed: "Beantragt",
+    stampTop: "Bereit",
+    stampBottom: "zum Senden",
+    lockNote: "Den vollständigen Antrag bekommst du per E-Mail",
+    sendTitle: "Dein Antrag ist fertig. Wohin sollen wir ihn schicken?",
+    emailLabel: "Deine E-Mail-Adresse",
+    emailError: "Gib eine gültige E-Mail-Adresse ein, z. B. name@beispiel.de.",
+    send: "Antrag senden",
+    sending: "Wird gesendet …",
+    legalBefore: "Es gelten",
+    termsLink: "Nutzungsbedingungen",
+    legalAnd: "und",
+    privacyLink: "Datenschutz",
+    legalAfter: ".",
+    unavailable: "Der E-Mail-Versand ist hier gerade nicht eingerichtet. Versuch es später noch einmal.",
+  },
+  sent: {
+    title: "Schau in dein Postfach.",
+    body: (amount: string, email: string) =>
+      `Der Antrag über ${amount} ist an ${email} unterwegs. Name und Bankverbindung ergänzen, an die DB weiterleiten, fertig.`,
+    sandbox: "Testbetrieb: Der Antrag wurde erstellt, die E-Mail ging aber nicht an deine Adresse.",
+    again: "Weitere Fahrt prüfen",
+    spam: "Keine E-Mail da? Schau im Spam-Ordner nach.",
+  },
+  outcome: {
+    under60Title: "Unter 60 Minuten zahlt die DB leider nichts.",
+    under60Body: "Ab 60 Minuten Verspätung am Ziel bekommst du 25 %, ab 120 Minuten 50 % des Fahrpreises.",
+    again: "Andere Fahrt prüfen",
+  },
 };

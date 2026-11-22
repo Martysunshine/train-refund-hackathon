@@ -1,7 +1,7 @@
 import { HeroTrain } from "@/components/brand/HeroTrain";
-import { ClaimFlow } from "@/components/flow/ClaimFlow";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
+import { SimpleFlow } from "@/components/simple/SimpleFlow";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { clientFeatures, getFeatures } from "@/lib/config/env";
 import { getCopy } from "@/lib/i18n/server";
@@ -11,7 +11,7 @@ import { OFFICIAL_LINKS } from "@/lib/routes/official-links";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const { faq, hero, how, result, start } = await getCopy();
+  const { faq, hero, how, result } = await getCopy();
   const features = clientFeatures(getFeatures());
 
   return (
@@ -30,25 +30,11 @@ export default async function HomePage() {
                 ))}
               </h1>
               <p className="hero-lede">{hero.lede}</p>
-              <p className="hero-actions">
-                <a className="btn btn-primary btn-large" href="#rechner">
-                  {hero.cta}
-                </a>
-              </p>
+              <div className="hero-actions">
+                <SimpleFlow features={features} cta={hero.cta} />
+              </div>
             </div>
             <HeroTrain />
-          </div>
-        </section>
-
-        <section id="rechner" className="start-section" aria-labelledby="calc-title" tabIndex={-1}>
-          <div className="wrap start-inner">
-            <header className="start-head">
-              <h2 id="calc-title" className="section-title">
-                {start.title}
-              </h2>
-              <p className="start-intro">{start.intro}</p>
-            </header>
-            <ClaimFlow features={features} />
           </div>
         </section>
 

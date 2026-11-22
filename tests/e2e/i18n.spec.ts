@@ -1,34 +1,29 @@
 import { expect, test } from "@playwright/test";
-import { berlinDaysAgo, openForm } from "./helpers";
+import { berlinDaysAgo } from "./helpers";
 
-test("German by default; switching to English keeps typed values and re-renders in place", async ({ page }) => {
+test("German by default; English renders the check in place and the choice persists", async ({ page }) => {
   await page.goto("/");
-  await openForm(page);
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Zug verspätet?");
-
-  // Start filling in German, then switch.
-  await page.locator("#field-ticket-type").selectOption("db_single");
-  await page.locator("#field-outcome").selectOption("arrived_none");
-  await page.locator("#field-fare").fill("80,00");
 
   await page.getByRole("group", { name: "Sprache" }).getByRole("link", { name: "English" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Train delayed?");
-  await expect(page.locator("#field-fare")).toHaveValue("80,00");
   expect(new URL(page.url()).pathname).toBe("/");
 
-  // Finish the calculation in English.
-  await page.locator("#field-journey-date").fill(berlinDaysAgo(7));
-  await page.locator("#field-delay").fill("87");
-  await page.locator("#field-ticket-valid-yes").check();
-  await page.locator("#field-already-filed-no").check();
-  await page.locator("#field-disclosed-no").check();
-  await page.locator("#field-reimbursement-none").check();
-  await page.getByRole("button", { name: "Calculate compensation" }).click();
-  await expect(page.getByTestId("result-amount")).toHaveText("€20.00");
-  await expect(page.getByRole("heading", { name: "Estimated compensation" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Email the refund claim to me" })).toBeVisible();
+  // The whole check in English.
+  await page.getByTestId("start").click();
+  await page.getByTestId("sf-manual").click();
+  await page.getByTestId("ticket-db_single").click();
+  await page.getByTestId("ticket-next").click();
+  await page.getByTestId("fare").fill("80,00");
+  await page.getByTestId("journey-date").fill(berlinDaysAgo(7));
+  await page.getByTestId("details-next").click();
+  await page.getByTestId("band-60to119").click();
+  await page.getByTestId("delay-next").click();
+  await page.getByTestId("exclusions-next").click();
+  await expect(page.getByTestId("amount")).toHaveText("€20.00");
+  await expect(page.getByTestId("send-claim")).toBeVisible();
 
   // The choice persists across pages; legal pages say the German text is binding.
   await page.goto("/impressum");

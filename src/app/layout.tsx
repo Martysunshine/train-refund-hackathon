@@ -49,7 +49,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang={meta.htmlLang} className={sans.variable} data-scroll-behavior="smooth">
       <body>
         <LocaleProvider locale={locale}>
-          <a className="skip-link" href="#rechner">
+          <a className="skip-link" href="#main">
             {nav.skip}
           </a>
           {children}

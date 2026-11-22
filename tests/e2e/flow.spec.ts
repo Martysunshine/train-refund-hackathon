@@ -1,10 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { berlinDaysAgo, expectNoHorizontalScroll, openForm, uniqueEmail } from "./helpers";
+import { berlinDaysAgo, delayToResult, enterByHand, expectNoHorizontalScroll, openFlow, screen, uniqueEmail } from "./helpers";
 
 /**
- * The first screen and the photo path. Ticket reading is mocked in the browser (page.route), so
- * no request reaches Anthropic; email runs in sandbox without a provider, so nothing is sent.
+ * The one-button start and the step-by-step check. Ticket reading is mocked in the browser
+ * (page.route), so no request reaches Anthropic; email runs in sandbox without a provider.
  */
 
 const TRAVEL_DATE = berlinDaysAgo(7);
@@ -35,9 +35,16 @@ async function mockReader(page: Page, response: { status?: number; json: unknown
 
 const PNG = Buffer.from("89504e470d0a1a0a", "hex");
 
-/** Choose a file in the upload box, as a click on it and picking a file would. */
+/** Choose a file, as a tap on the photo card and picking a file would. */
 async function uploadPhoto(page: Page) {
   await page.getByTestId("photo-input").setInputFiles({ name: "ticket.png", mimeType: "image/png", buffer: PNG });
+}
+
+async function photoToCheck(page: Page, extraction: object = EXTRACTION) {
+  await mockReader(page, { json: { extraction } });
+  await openFlow(page);
+  await uploadPhoto(page);
+  await expect(screen(page)).toHaveAttribute("data-screen", "check");
 }
 
 test.beforeEach(async ({ page, context }) => {
@@ -46,114 +53,51 @@ test.beforeEach(async ({ page, context }) => {
   await page.goto("/");
 });
 
-test("the first screen offers two doors, upload or by hand, and asks for no email address", async ({ page }) => {
-  await expect(page.getByTestId("dropzone")).toContainText("Fahrkarte hochladen");
-  await expect(page.getByTestId("dropzone")).toContainText("JPG, PNG, WebP oder PDF");
-  await expect(page.getByTestId("manual-door")).toContainText("Fahrt selbst eingeben");
-  await expect(page.getByLabel("Welche Fahrkarte hattest du?")).toHaveCount(0);
-  await expect(page.getByLabel("Deine E-Mail-Adresse")).toHaveCount(0);
+test("the hero has one button; it opens a screen with the two ways to start and no email field", async ({ page }) => {
+  await expect(page.locator(".hero").getByRole("button")).toHaveText(["Jetzt prüfen"]);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 
-  await page.getByTestId("manual-door").click();
-  await expect(page.getByLabel("Welche Fahrkarte hattest du?")).toBeVisible();
-  await expect(page.getByTestId("dropzone")).toHaveCount(0);
+  await openFlow(page);
+  const dialog = screen(page);
+  await expect(dialog.getByRole("heading", { name: "Wie möchtest du starten?" })).toBeFocused();
+  await expect(page.getByTestId("sf-photo")).toContainText("Fahrkarte fotografieren");
+  await expect(page.getByTestId("sf-manual")).toContainText("Daten selbst eingeben");
+  await expect(dialog.getByTestId("email")).toHaveCount(0);
 
-  // "Zurück" leads back to both doors.
-  await page.getByTestId("back").click();
-  await expect(page.getByTestId("dropzone")).toBeVisible();
-  await expect(page.getByTestId("manual-door")).toBeVisible();
+  // "Zurück" on the first screen closes the check; Escape does too.
+  await page.getByTestId("sf-back").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await openFlow(page);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByTestId("start")).toBeVisible();
 });
 
-test("the form works without uploading, and an upload needs no email address", async ({ page }) => {
-  await mockReader(page, { json: { extraction: EXTRACTION } });
-  await uploadPhoto(page);
-  await expect(page.getByTestId("quick-result")).toBeVisible();
-  await page.getByTestId("band-60to119").click();
-  await expect(page.getByLabel("Deine E-Mail-Adresse")).toHaveValue("");
-});
-
-test("pasting a screenshot (Strg+V) is read like an upload", async ({ page }) => {
-  await mockReader(page, { json: { extraction: EXTRACTION } });
-  // A real paste comes after the page has loaded; here, retry until the paste listener is attached.
-  await expect(async () => {
-    await page.evaluate(() => {
-      const data = new DataTransfer();
-      data.items.add(new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])], "image.png", { type: "image/png" }));
-      document.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
-    });
-    await expect(page.getByTestId("quick-result")).toContainText("Köln Hbf – Berlin Hbf", { timeout: 1500 });
-  }).toPass({ timeout: 15_000 });
-});
-
-test("pasting text does nothing and does not stop the paste", async ({ page }) => {
-  await openForm(page);
-  const field = page.getByLabel("Gezahlter Fahrpreis in Euro");
-  await page.getByLabel("Welche Fahrkarte hattest du?").selectOption("db_single");
-  await page.getByLabel("Wie ist deine Reise verlaufen?").selectOption("arrived_none");
-  const prevented = await page.evaluate(() => {
-    const data = new DataTransfer();
-    data.setData("text/plain", "80,00");
-    const event = new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true });
-    document.dispatchEvent(event);
-    return event.defaultPrevented;
-  });
-  expect(prevented).toBe(false);
-  await expect(field).toBeVisible();
-  await expect(page.getByTestId("quick-result")).toHaveCount(0);
-});
-
-test("dropping a file on the box is read like an upload", async ({ page }) => {
-  await mockReader(page, { json: { extraction: EXTRACTION } });
-  const data = await page.evaluateHandle(() => {
-    const dt = new DataTransfer();
-    dt.items.add(new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])], "ticket.png", { type: "image/png" }));
-    return dt;
-  });
-  await page.getByTestId("dropzone").dispatchEvent("drop", { dataTransfer: data });
-  await expect(page.getByTestId("quick-result")).toBeVisible();
-});
-
-test("nothing is stored or requested about the passenger until they ask for the claim", async ({ page }) => {
-  await mockReader(page, { json: { extraction: EXTRACTION } });
-  const requests: string[] = [];
-  page.on("request", (r) => {
-    if (!r.url().includes("/_next/")) requests.push(`${r.method()} ${new URL(r.url()).pathname}`);
-  });
-  await uploadPhoto(page);
-  await page.getByTestId("band-60to119").click();
-  await expect(page.getByTestId("claim-email")).toBeVisible();
-  expect(requests.filter((r) => r.includes("/api/claim-email") || r.includes("/api/contact"))).toEqual([]);
-});
-
-test("photo path: instant amounts per delay band, then the result and the claim email", async ({ page }) => {
-  await mockReader(page, { json: { extraction: EXTRACTION } });
-  await uploadPhoto(page);
-
-  const quick = page.getByTestId("quick-result");
-  await expect(quick).toContainText("Köln Hbf – Berlin Hbf");
-  await expect(quick).toContainText("ICE 597");
-  await expect(page.getByTestId("quick-fare")).toHaveText("79,90 €");
+test("by hand: amounts per delay band, the result, and the claim email", async ({ page }) => {
+  await openFlow(page);
+  await enterByHand(page, { fare: "80,00" });
+  await expect(screen(page).getByRole("heading", { name: "Wie spät warst du am Ziel?" })).toBeVisible();
   await expect(page.getByTestId("band-under60")).toContainText("0 €");
-  await expect(page.getByTestId("band-60to119")).toContainText("19,98 €");
-  await expect(page.getByTestId("band-120plus")).toContainText("39,95 €");
-  await expect(page.getByTestId("claim-email")).toHaveCount(0);
+  await expect(page.getByTestId("band-60to119")).toContainText("20,00 €");
+  await expect(page.getByTestId("band-120plus")).toContainText("40,00 €");
 
-  await page.getByTestId("band-60to119").click();
-  await expect(page.getByTestId("result-amount")).toHaveText("19,98 €");
-  await expect(page.locator(".result")).toContainText("79,90 € Fahrpreis × 25 % bei 60 bis 119 Minuten Verspätung");
-  await expect(page.getByTestId("claim-preview")).toContainText("Verspätung am Zielbahnhof: mindestens 60 Minuten");
+  await delayToResult(page, "60to119");
+  await expect(page.getByTestId("amount")).toHaveText("20,00 €");
+  await expect(screen(page)).toContainText("25 % von 80,00 € bei 60–119 Min. Verspätung");
+  await expect(screen(page).getByRole("img", { name: /Vorschau deines Antrags/ })).toBeVisible();
 
-  // The email address is entered here, at the end, and the standard case must be confirmed.
-  const email = uniqueEmail();
-  await page.getByLabel("Deine E-Mail-Adresse").fill(email);
+  // Nothing leaves the browser without a valid address.
   let sent = 0;
   page.on("request", (r) => {
     if (r.url().endsWith("/api/claim-email")) sent += 1;
   });
   await page.getByTestId("send-claim").click();
-  await expect(page.getByText("Bestätige bitte diese Angaben")).toBeVisible();
+  await expect(screen(page)).toContainText("Gib eine gültige E-Mail-Adresse ein");
+  await expect(page.getByTestId("email")).toBeFocused();
   expect(sent).toBe(0);
 
-  await page.getByTestId("claim-email").getByRole("checkbox").check();
+  const email = uniqueEmail();
+  await page.getByTestId("email").fill(email);
   const request = page.waitForRequest("**/api/claim-email");
   await page.getByTestId("send-claim").click();
   const body = (await request).postDataJSON();
@@ -162,84 +106,230 @@ test("photo path: instant amounts per delay band, then the result and the claim 
     locale: "de",
     ticketType: "db_single",
     disruption: "none",
-    fare: "79,90",
+    fare: "80,00",
     journeyDate: TRAVEL_DATE,
     delay: { minutes: 60, exact: false },
-    journey: { origin: "Köln Hbf", destination: "Berlin Hbf", train: "ICE 597", bookingNumber: "123456789012" },
   });
   expect(body).not.toHaveProperty("amount");
-  await expect(page.getByTestId("claim-status")).toHaveText("Testbetrieb: Der Antrag wurde erstellt, aber keine E-Mail versendet.");
+  await expect(screen(page)).toHaveAttribute("data-screen", "sent");
+  await expect(screen(page)).toContainText("Testbetrieb: Der Antrag wurde erstellt");
   expect(sent).toBe(1);
+
+  await page.getByTestId("again").click();
+  await expect(screen(page)).toHaveAttribute("data-screen", "choose");
 });
 
-test("a delay shown in the picture gives one exact amount", async ({ page }) => {
-  await mockReader(page, { json: { extraction: { ...EXTRACTION, arrivalDelayMinutes: 125, fareAmount: "80,00" } } });
-  await uploadPhoto(page);
-  await expect(page.getByTestId("band-60to119")).toHaveCount(0);
-  await expect(page.getByTestId("quick-result")).toContainText("Laut deinem Bild 125 Minuten Verspätung");
-  await expect(page.getByTestId("result-amount")).toHaveText("40,00 €");
+test("by hand: a missing fare and a future date are shown at the fields", async ({ page }) => {
+  await openFlow(page);
+  await page.getByTestId("sf-manual").click();
+  await page.getByTestId("ticket-next").click();
+  await expect(screen(page)).toContainText("Wähle deine Fahrkarte.");
+  await page.getByTestId("ticket-db_single").click();
+  await page.getByTestId("ticket-next").click();
+  await page.getByTestId("details-next").click();
+  await expect(page.getByTestId("fare")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByTestId("fare")).toBeFocused();
+  await expect(page.getByTestId("journey-date")).toHaveAttribute("aria-invalid", "true");
+  await expect(screen(page)).toHaveAttribute("data-screen", "details");
 });
 
-test("a return ticket photo is calculated on half the price", async ({ page }) => {
-  await mockReader(page, { json: { extraction: { ...EXTRACTION, ticketKind: "return", fareAmount: "120,00" } } });
-  await uploadPhoto(page);
+test("a return ticket is calculated on half the price", async ({ page }) => {
+  await openFlow(page);
+  await enterByHand(page, { ticket: "return", fare: "120,00" });
   await expect(page.getByTestId("band-60to119")).toContainText("15,00 €");
-  await expect(page.getByTestId("band-120plus")).toContainText("30,00 €");
+  await delayToResult(page, "120plus");
+  await expect(page.getByTestId("amount")).toHaveText("30,00 €");
+  await expect(screen(page)).toContainText("50 % von der Hälfte von 120,00 €");
 });
 
-test("a Deutschlandticket photo shows DB's flat amount and no claim email", async ({ page }) => {
-  await mockReader(page, { json: { extraction: { ...EXTRACTION, ticketKind: "deutschlandticket", fareAmount: "58,00" } } });
-  await uploadPhoto(page);
-  await expect(page.locator(".result")).toContainText("pauschal 1,50 € je Verspätung ab 60 Minuten");
-  await expect(page.getByTestId("claim-email")).toHaveCount(0);
+test("under 60 minutes ends with 0 € and no claim email", async ({ page }) => {
+  await openFlow(page);
+  await enterByHand(page);
+  await page.getByTestId("band-under60").click();
+  await page.getByTestId("delay-next").click();
+  await expect(page.getByTestId("outcome")).toHaveAttribute("data-kind", "no_standard_compensation");
+  await expect(screen(page)).toContainText("Unter 60 Minuten zahlt die DB leider nichts.");
+  await expect(page.getByTestId("email")).toHaveCount(0);
 });
 
-test("a photo with missing details opens the form pre-filled and says what to check", async ({ page }) => {
-  await mockReader(page, { json: { extraction: { ...EXTRACTION, fareAmount: null } } });
-  await uploadPhoto(page);
-  await expect(page.getByTestId("photo-notice")).toContainText("Den Fahrpreis konnten wir nicht lesen.");
-  // "Zurück" leads back to the upload door, so a clearer screenshot can be tried at once.
-  await expect(page.getByTestId("back")).toBeVisible();
-  await expect(page.getByLabel("Welche Fahrkarte hattest du?")).toHaveValue("db_single");
-  await expect(page.getByLabel("Reisedatum")).toHaveValue(TRAVEL_DATE);
-  await expect(page.getByLabel("Gezahlter Fahrpreis in Euro")).toHaveValue("");
+test("a ticked exclusion leads to the matching outcome", async ({ page }) => {
+  await openFlow(page);
+  await enterByHand(page);
+  await page.getByTestId("band-60to119").click();
+  await page.getByTestId("delay-next").click();
+  await page.getByTestId("exclusion-filed").click();
+  await page.getByTestId("exclusions-next").click();
+  await expect(page.getByTestId("outcome")).toHaveAttribute("data-kind", "follow_up");
 });
 
-test("an unreadable photo falls back to the form with a clear message", async ({ page }) => {
+test("a Deutschlandticket goes straight to its official route", async ({ page }) => {
+  await openFlow(page);
+  await page.getByTestId("sf-manual").click();
+  await page.getByTestId("ticket-deutschlandticket").click();
+  await page.getByTestId("ticket-next").click();
+  await expect(page.getByTestId("outcome")).toHaveAttribute("data-kind", "outside_pilot");
+  await expect(page.getByTestId("email")).toHaveCount(0);
+});
+
+test("the browser's back button steps back one screen, and closes the check on the first", async ({ page }) => {
+  await openFlow(page);
+  await page.getByTestId("sf-manual").click();
+  await expect(screen(page)).toHaveAttribute("data-screen", "ticket");
+  await page.goBack();
+  await expect(screen(page)).toHaveAttribute("data-screen", "choose");
+  await page.goBack();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(new URL(page.url()).pathname).toBe("/");
+});
+
+test("photo: shows what was read, then amounts for this ticket, the result and the claim email", async ({ page }) => {
+  await photoToCheck(page);
+  const rows = page.getByTestId("check-rows");
+  await expect(rows).toContainText("Köln Hbf");
+  await expect(rows).toContainText("Berlin Hbf");
+  await expect(rows).toContainText("ICE 597");
+  await expect(rows).toContainText("79,90 €");
+
+  await page.getByTestId("check-confirm").click();
+  await expect(screen(page).getByRole("heading", { name: "Wie spät warst du in Berlin Hbf?" })).toBeVisible();
+  await expect(page.getByTestId("band-60to119")).toContainText("19,98 €");
+  await expect(page.getByTestId("band-120plus")).toContainText("39,95 €");
+
+  await delayToResult(page, "60to119");
+  await expect(page.getByTestId("amount")).toHaveText("19,98 €");
+  await page.getByTestId("email").fill(uniqueEmail());
+  const request = page.waitForRequest("**/api/claim-email");
+  await page.getByTestId("send-claim").click();
+  expect((await request).postDataJSON()).toMatchObject({
+    fare: "79,90",
+    journey: { origin: "Köln Hbf", destination: "Berlin Hbf", train: "ICE 597", bookingNumber: "123456789012" },
+  });
+  await expect(screen(page)).toHaveAttribute("data-screen", "sent");
+});
+
+test("photo: a wrongly read station can be corrected from the check screen", async ({ page }) => {
+  await photoToCheck(page);
+  await page.getByRole("button", { name: "Strecke ändern" }).click();
+  await page.getByLabel("Nach").fill("Berlin Ostbahnhof");
+  await page.getByTestId("details-next").click();
+  await expect(screen(page)).toHaveAttribute("data-screen", "check");
+  await expect(page.getByTestId("check-rows")).toContainText("Berlin Ostbahnhof");
+});
+
+test("photo: a delay shown in the picture is chosen already", async ({ page }) => {
+  await photoToCheck(page, { ...EXTRACTION, arrivalDelayMinutes: 125, fareAmount: "80,00" });
+  await page.getByTestId("check-confirm").click();
+  await expect(page.getByTestId("band-120plus").getByRole("radio")).toBeChecked();
+  await page.getByTestId("delay-next").click();
+  await page.getByTestId("exclusions-next").click();
+  await expect(page.getByTestId("amount")).toHaveText("40,00 €");
+  await expect(screen(page)).toContainText("125 Min. Verspätung");
+});
+
+test("photo: a missing fare is asked for after the check screen", async ({ page }) => {
+  await photoToCheck(page, { ...EXTRACTION, fareAmount: null });
+  await expect(page.getByTestId("check-rows")).toContainText("Nicht erkannt");
+  await page.getByTestId("check-confirm").click();
+  await expect(screen(page)).toHaveAttribute("data-screen", "details");
+  await expect(page.getByTestId("fare")).toHaveValue("");
+  await expect(page.getByTestId("journey-date")).toHaveValue(TRAVEL_DATE);
+});
+
+test("photo: a Deutschlandticket ends at its official route", async ({ page }) => {
+  await photoToCheck(page, { ...EXTRACTION, ticketKind: "deutschlandticket", fareAmount: "58,00" });
+  await page.getByTestId("check-confirm").click();
+  await expect(page.getByTestId("outcome")).toHaveAttribute("data-kind", "outside_pilot");
+});
+
+test("an unreadable photo offers a new photo or entering the details by hand", async ({ page }) => {
   await mockReader(page, { status: 502, json: { error: "read_failed" } });
+  await openFlow(page);
   await uploadPhoto(page);
-  await expect(page.getByTestId("photo-notice")).toHaveText("Wir konnten die Fahrkarte nicht lesen. Trag die Angaben bitte selbst ein.");
-  await expect(page.getByLabel("Welche Fahrkarte hattest du?")).toBeVisible();
+  await expect(screen(page)).toHaveAttribute("data-screen", "photoFailed");
+  await expect(screen(page)).toContainText("Das Foto konnten wir nicht lesen.");
+  await page.getByRole("button", { name: "Selbst eingeben" }).click();
+  await expect(screen(page)).toHaveAttribute("data-screen", "ticket");
 });
 
-test("'Check step by step' moves the photo data into the form", async ({ page }) => {
+test("pasting a screenshot (Strg+V) on the choose screen is read like a photo", async ({ page }) => {
   await mockReader(page, { json: { extraction: EXTRACTION } });
-  await uploadPhoto(page);
-  await page.getByRole("button", { name: "Schritt für Schritt prüfen" }).click();
-  await expect(page.getByLabel("Gezahlter Fahrpreis in Euro")).toHaveValue("79,90");
-  await expect(page.getByLabel("Wie ist deine Reise verlaufen?")).toHaveValue("arrived_none");
+  await openFlow(page);
+  await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.items.add(new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])], "image.png", { type: "image/png" }));
+    document.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+  });
+  await expect(screen(page)).toHaveAttribute("data-screen", "check");
 });
 
-test("photo path at 360 px: no horizontal scroll, and no serious axe violations", async ({ page }) => {
+test("pasting text does nothing and does not stop the paste", async ({ page }) => {
+  await openFlow(page);
+  const prevented = await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.setData("text/plain", "80,00");
+    const event = new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true });
+    document.dispatchEvent(event);
+    return event.defaultPrevented;
+  });
+  expect(prevented).toBe(false);
+  await expect(screen(page)).toHaveAttribute("data-screen", "choose");
+});
+
+test("dropping a file on the photo card is read like a photo", async ({ page }) => {
+  await mockReader(page, { json: { extraction: EXTRACTION } });
+  await openFlow(page);
+  const data = await page.evaluateHandle(() => {
+    const dt = new DataTransfer();
+    dt.items.add(new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])], "ticket.png", { type: "image/png" }));
+    return dt;
+  });
+  await page.getByTestId("sf-photo").dispatchEvent("drop", { dataTransfer: data });
+  await expect(screen(page)).toHaveAttribute("data-screen", "check");
+});
+
+test("nothing is requested about the passenger until they send the claim", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", (r) => {
+    if (!r.url().includes("/_next/")) requests.push(`${r.method()} ${new URL(r.url()).pathname}`);
+  });
+  await openFlow(page);
+  await enterByHand(page);
+  await delayToResult(page);
+  expect(requests.filter((r) => r.startsWith("POST"))).toEqual([]);
+});
+
+test("the send button points to the terms and the privacy policy", async ({ page }) => {
+  await openFlow(page);
+  await enterByHand(page);
+  await delayToResult(page);
+  const legal = page.getByTestId("claim-legal");
+  await expect(legal).toContainText("Es gelten Nutzungsbedingungen und Datenschutz.");
+  await expect(legal.getByRole("link", { name: "Nutzungsbedingungen" })).toHaveAttribute("href", "/nutzungsbedingungen");
+  await expect(legal.getByRole("link", { name: "Datenschutz" })).toHaveAttribute("href", "/datenschutz");
+});
+
+test("at 360 px: no horizontal scroll and no serious axe violations, from the hero to the result", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
-  await mockReader(page, { json: { extraction: EXTRACTION } });
+  const axe = async () =>
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations.filter((v) =>
+      ["serious", "critical"].includes(v.impact ?? ""),
+    );
   await expectNoHorizontalScroll(page);
-  await uploadPhoto(page);
-  await page.getByTestId("band-120plus").click();
-  await expect(page.getByTestId("claim-email")).toBeVisible();
+  await openFlow(page);
   await expectNoHorizontalScroll(page);
-  const violations = (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations.filter((v) =>
-    ["serious", "critical"].includes(v.impact ?? ""),
-  );
-  expect(violations).toEqual([]);
+  expect(await axe()).toEqual([]);
+  await enterByHand(page);
+  expect(await axe()).toEqual([]);
+  await delayToResult(page);
+  await expectNoHorizontalScroll(page);
+  expect(await axe()).toEqual([]);
 });
 
-test("English first screen", async ({ page }) => {
+test("English start", async ({ page }) => {
   await page.getByRole("group", { name: "Sprache" }).getByRole("link", { name: "English" }).click();
-  await expect(page.getByTestId("dropzone")).toContainText("Upload your ticket");
-  await expect(page.getByTestId("manual-door")).toContainText("Enter the journey yourself");
-  await page.getByTestId("manual-door").click();
-  await expect(page.getByLabel("Which ticket did you have?")).toBeVisible();
+  await page.getByRole("button", { name: "Check now" }).click();
+  await expect(screen(page).getByRole("heading", { name: "How do you want to start?" })).toBeVisible();
+  await expect(page.getByTestId("sf-manual")).toContainText("Enter the details yourself");
 });
 
 test.describe("API", () => {
@@ -300,13 +390,4 @@ test("footer links to the terms of use, and the old commission terms (AGB) are g
   expect(terms).toContain("Wir reichen keinen Antrag für dich ein");
   expect(terms).toContain("keine Provision");
   expect(terms).toContain("höchstens eine E-Mail alle 2 Minuten und höchstens 5 pro Tag");
-});
-
-test("the send button points to the terms and the privacy policy", async ({ page }) => {
-  await mockReader(page, { json: { extraction: EXTRACTION } });
-  await uploadPhoto(page);
-  await page.getByTestId("band-60to119").click();
-  const legal = page.getByTestId("claim-legal");
-  await expect(legal).toContainText("Es gelten die Nutzungsbedingungen und die Datenschutzerklärung.");
-  await expect(legal.getByRole("link", { name: "Nutzungsbedingungen" })).toHaveAttribute("href", "/nutzungsbedingungen");
 });

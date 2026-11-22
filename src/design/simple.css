@@ -1,0 +1,1030 @@
+/*
+ * The step-by-step check ("Mobile — simple flow" in Paper). One question per screen, a
+ * full-screen layer over the page; on wide screens the same 440 px column, centred.
+ * Type: titles -1 % tracking, line heights relative (130 % labels and titles, 160 % body).
+ */
+
+.hero-title-line + .hero-title-line {
+  color: var(--green);
+}
+
+.hero-actions {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hero-cta {
+  gap: 10px;
+}
+
+.hero-footnote {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 160%;
+}
+
+@media (max-width: 1023px) {
+  .hero {
+    padding: 40px 0 32px;
+  }
+
+  .hero-inner {
+    gap: 0;
+  }
+
+  /* Title and lede, then the train, then the button: the order of the design. */
+  .hero-copy {
+    display: contents;
+  }
+
+  .hero-lede {
+    padding-top: 16px;
+  }
+
+  .hero-train {
+    order: 1;
+    margin-top: 8px;
+  }
+
+  .hero-actions {
+    order: 2;
+    align-items: stretch;
+    padding-top: 16px;
+  }
+
+  .hero .hero-cta {
+    width: 100%;
+    min-height: 60px;
+    border-radius: 14px;
+    font-size: 1.125rem;
+  }
+
+  .hero-footnote {
+    margin-top: 16px;
+    text-align: center;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Layer and screen                                                    */
+/* ------------------------------------------------------------------ */
+
+.sf {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--surface);
+  color: var(--ink);
+  animation: sf-in var(--dur) var(--ease) both;
+}
+
+@keyframes sf-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+.sf-scroll {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sf-screen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 440px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 0 24px calc(32px + env(safe-area-inset-bottom));
+}
+
+.sf-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+@media (min-width: 768px) {
+  .sf-screen {
+    min-height: auto;
+    padding-top: 24px;
+  }
+
+  .sf-body {
+    min-height: min(720px, calc(100dvh - 120px));
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Header: back, progress, step                                         */
+/* ------------------------------------------------------------------ */
+
+.sf-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 16px;
+  height: 64px;
+}
+
+.sf-icon-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.sf-icon-btn:hover {
+  background: var(--soft);
+}
+
+.sf-progress {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+}
+
+.sf-progress span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  transition: background-color var(--dur) var(--ease);
+}
+
+.sf-progress span.is-done {
+  background: var(--green);
+}
+
+.sf-step {
+  flex: none;
+  width: 40px;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: 130%;
+  text-align: right;
+}
+
+.sf-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: var(--weight-bold);
+  line-height: 130%;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------------ */
+/* Type                                                                */
+/* ------------------------------------------------------------------ */
+
+.sf-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px 0 20px;
+}
+
+.sf-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 130%;
+  letter-spacing: -0.01em;
+  outline: none;
+}
+
+.sf-title--small {
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.sf-subtitle {
+  margin: 0 0 8px;
+  font-size: 1.375rem;
+  font-weight: var(--weight-bold);
+  line-height: 130%;
+  letter-spacing: -0.01em;
+  outline: none;
+}
+
+.sf-lede {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-md);
+  line-height: 160%;
+}
+
+.sf-footnote {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 160%;
+  text-align: center;
+}
+
+.sf-footnote--end {
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.sf-footnote .text-link {
+  color: var(--ink);
+}
+
+.sf-notice {
+  margin: 16px 0 0;
+}
+
+.sf-error {
+  margin: 8px 0 0;
+  color: var(--danger);
+  font-size: var(--text-sm);
+  line-height: 160%;
+}
+
+.sf-error:empty {
+  display: none;
+}
+
+.sf-error--center {
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ */
+/* Buttons                                                             */
+/* ------------------------------------------------------------------ */
+
+.sf-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.sf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-size: 1.0625rem;
+  font-weight: var(--weight-bold);
+  line-height: 130%;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.sf-btn:hover {
+  text-decoration: none;
+}
+
+.sf-btn--primary {
+  background: var(--green);
+  color: #fff;
+}
+
+.sf-btn--primary:hover {
+  background: var(--green-strong);
+  color: #fff;
+}
+
+.sf-btn--primary:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.sf-btn--secondary {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.sf-btn--secondary:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.sf-text-btn {
+  align-self: flex-start;
+  margin-top: 10px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: var(--weight-semibold);
+  line-height: 130%;
+  text-decoration: underline 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------------ */
+/* Start choice                                                        */
+/* ------------------------------------------------------------------ */
+
+.sf-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sf-method {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 21px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.sf-method:hover {
+  border-color: var(--ink);
+}
+
+.sf-method--photo {
+  padding: 20px;
+  border: 2px solid var(--green);
+  background: var(--green-tint);
+}
+
+.sf-method--photo:hover,
+.sf-method--photo.is-over {
+  border-color: var(--green-strong);
+}
+
+.sf-method--photo.is-over {
+  background: #fbdde1;
+}
+
+.sf-method:focus-within,
+.sf-method:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sf-method-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.sf-method-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--green);
+  color: #fff;
+}
+
+.sf-method-icon--plain {
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.sf-badge {
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--green-strong);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  line-height: 130%;
+}
+
+.sf-method-title {
+  font-size: 1.25rem;
+  font-weight: var(--weight-bold);
+  line-height: 130%;
+  letter-spacing: -0.01em;
+}
+
+.sf-method-text {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 160%;
+}
+
+/* ------------------------------------------------------------------ */
+/* Reading                                                             */
+/* ------------------------------------------------------------------ */
+
+.sf-center {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-bottom: 80px;
+  text-align: center;
+}
+
+.sf-scan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 220px;
+  height: 300px;
+  margin-bottom: 24px;
+  padding: 28px 22px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--soft);
+  rotate: -3deg;
+}
+
+.sf-scan span {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: #dcdcd8;
+}
+
+.sf-scan span:nth-child(1) {
+  width: 60%;
+}
+
+.sf-scan span:nth-child(2) {
+  width: 100%;
+  height: 18px;
+}
+
+.sf-scan span:nth-child(3) {
+  width: 90%;
+}
+
+.sf-scan span:nth-child(4) {
+  width: 70%;
+}
+
+.sf-scan i {
+  position: absolute;
+  left: -10%;
+  width: 120%;
+  height: 2px;
+  background: var(--green);
+  box-shadow: 0 0 16px 4px rgb(226 0 26 / 0.25);
+  animation: sf-scan 1.8s var(--ease) infinite alternate;
+}
+
+@keyframes sf-scan {
+  from {
+    top: 12%;
+  }
+  to {
+    top: 88%;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Rows (Stimmt das?)                                                  */
+/* ------------------------------------------------------------------ */
+
+.sf-rows {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.sf-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.sf-row-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sf-row-label {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 130%;
+}
+
+.sf-row-value {
+  font-size: 1.0625rem;
+  font-weight: var(--weight-semibold);
+  line-height: 130%;
+}
+
+.sf-row-value.is-missing {
+  color: var(--danger);
+}
+
+.sf-row-edit {
+  flex: none;
+  min-height: 44px;
+  padding: 0 0 0 8px;
+  border: 0;
+  background: none;
+  color: var(--green);
+  font-size: 0.9375rem;
+  font-weight: var(--weight-semibold);
+  line-height: 130%;
+  cursor: pointer;
+}
+
+.sf-row-edit:hover {
+  color: var(--green-strong);
+  text-decoration: underline;
+}
+
+/* ------------------------------------------------------------------ */
+/* Choices (ticket, delay band) and checks                              */
+/* ------------------------------------------------------------------ */
+
+.sf-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sf-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.sf-choice:hover {
+  border-color: var(--ink);
+}
+
+.sf-choice.is-selected {
+  padding: 17px;
+  border: 2px solid var(--green);
+  background: var(--green-tint);
+}
+
+.sf-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sf-choice:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sf-choice-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 1.0625rem;
+  font-weight: var(--weight-semibold);
+  line-height: 130%;
+}
+
+.sf-choice-note {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+}
+
+.sf-choice-amount {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 130%;
+}
+
+.sf-choice-amount.is-money {
+  color: var(--ink);
+  font-weight: var(--weight-bold);
+}
+
+.sf-choice.is-selected .sf-choice-amount.is-money {
+  color: var(--green);
+}
+
+.sf-lookup {
+  margin-top: 16px;
+}
+
+.sf-checks {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.sf-check {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.0625rem;
+  line-height: 130%;
+  cursor: pointer;
+}
+
+.sf-check input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sf-check-box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #c9c9c5;
+  border-radius: 6px;
+  color: transparent;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.sf-check input:checked + .sf-check-box {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
+.sf-check input:focus-visible + .sf-check-box {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Fields                                                              */
+/* ------------------------------------------------------------------ */
+
+.sf-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sf-field-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sf-label {
+  font-size: 0.9375rem;
+  font-weight: var(--weight-semibold);
+  line-height: 130%;
+}
+
+.sf-input {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 130%;
+}
+
+.sf-input:focus,
+.sf-input--affix:focus-within {
+  border-color: var(--ink);
+  outline: 1px solid var(--ink);
+}
+
+.sf-input.is-invalid {
+  border-color: var(--danger);
+}
+
+.sf-input--affix {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sf-input--affix input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  outline: none;
+}
+
+.sf-input--affix span {
+  color: var(--muted);
+}
+
+.sf-input--center {
+  font-size: 1.0625rem;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ */
+/* Result                                                              */
+/* ------------------------------------------------------------------ */
+
+.sf-amount-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 0 20px;
+}
+
+.sf-amount-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-md);
+  font-weight: 500;
+  line-height: 130%;
+}
+
+.sf-amount {
+  margin: 0;
+  color: var(--ink);
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 120%;
+  letter-spacing: -0.01em;
+  outline: none;
+}
+
+.sf-amount--zero {
+  color: #c4c4c0;
+}
+
+.sf-amount-basis {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 160%;
+}
+
+.sf-doc {
+  position: relative;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  height: 330px;
+  padding-top: 12px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--soft);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.sf-doc-paper {
+  position: relative;
+  top: 16px;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  width: 260px;
+  height: 400px;
+  padding: 22px 20px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(17 19 24 / 0.14), 0 1px 3px rgb(17 19 24 / 0.08);
+  rotate: -2.5deg;
+  pointer-events: none;
+}
+
+.sf-doc-paper p {
+  margin: 0;
+}
+
+.sf-doc-kicker {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: var(--weight-bold);
+  line-height: 130%;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sf-doc-title {
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+  line-height: 130%;
+}
+
+.sf-doc-text {
+  color: #3a3d44;
+  font-size: 10px;
+  line-height: 150%;
+}
+
+.sf-doc-rule {
+  display: block;
+  flex: none;
+  height: 1px;
+  background: var(--line);
+}
+
+.sf-doc-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: var(--weight-bold);
+  line-height: 130%;
+}
+
+.sf-doc-stamp {
+  position: absolute;
+  top: 130px;
+  right: max(16px, calc(50% - 160px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 106px;
+  height: 106px;
+  border: 3px solid var(--green);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--green);
+  rotate: 12deg;
+  pointer-events: none;
+}
+
+.sf-doc-stamp span {
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 130%;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sf-doc-stamp strong {
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 110%;
+  letter-spacing: -0.01em;
+}
+
+.sf-doc-fade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 64px;
+  background: linear-gradient(180deg, rgb(244 244 242 / 0) 0%, var(--soft) 85%);
+  pointer-events: none;
+}
+
+.sf-lock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: 130%;
+  text-align: center;
+}
+
+.sf-lock svg {
+  flex: none;
+}
+
+.sf-send {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 32px;
+  text-align: center;
+}
+
+.sf-send-title {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: 130%;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ------------------------------------------------------------------ */
+/* Outcome and sent                                                    */
+/* ------------------------------------------------------------------ */
+
+.sf-outcome {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-top: 40px;
+}
+
+.sf-outcome > .sf-title {
+  margin-bottom: 12px;
+}
+
+.sf-sent-mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-top: 56px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.sf-screen--sent .sf-intro {
+  gap: 16px;
+}
+
+.sf-screen--sent .sf-title {
+  font-size: 2.5rem;
+  line-height: 120%;
+}
+
+.sf-screen--sent .sf-lede {
+  font-size: 1.0625rem;
+}
+
+/* Honeypot: present for bots, invisible to people and assistive technology. */
+.hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf,
+  .sf-scan i {
+    animation: none;
+  }
+}

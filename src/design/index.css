@@ -1,13 +1,12 @@
 /*
  * Design layer entry point. Import once in src/app/layout.tsx, after ./globals.css.
- * Order: tokens, base, components, journey line, flow, page sections (site).
+ * Order: tokens, base, components, page sections (site), the step-by-step check (simple).
  */
 @import "./tokens.css";
 @import "./base.css";
 @import "./components.css";
-@import "./journey.css";
-@import "./flow.css";
 @import "./site.css";
+@import "./simple.css";
 
 /* next/font exposes the family as --font-inter on <html>. */
 :root {

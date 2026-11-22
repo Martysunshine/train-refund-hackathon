@@ -52,14 +52,14 @@ export const newTab = "(opens in a new tab)";
 
 export const hero = {
   /** Two lines: the question, then the promise. */
-  headline: ["Train delayed?", "Get your money back."],
-  lede: "Upload a photo of your ticket and see straight away how much you are owed. Free, no commission.",
+  headline: ["Train delayed?", "Money back."],
+  lede: "In a minute you know how much money you’re owed.",
   cta: "Check now",
 };
 
 export const nav = {
   homeLabel: "Home",
-  skip: "Skip to the calculator",
+  skip: "Skip to content",
 };
 
 export const form = {
@@ -676,4 +676,134 @@ export const chrome = {
   missedConnectionStation: "Station of the missed connection",
   euFormLanguageNote:
     "The official form is in German. DB also accepts it in English and then replies in English; the prefilled version is the German form.",
+};
+
+/** The step-by-step check that opens from "Check now". */
+export const simple = {
+  dialogLabel: "Check your compensation",
+  back: "Back",
+  close: "Close",
+  next: "Continue",
+  progress: (step: number) => `${step}/3`,
+  progressLabel: (step: number) => `Step ${step} of 3`,
+  footnote: "Free, no sign-up, no commission.",
+  choose: {
+    title: "How do you want to start?",
+    intro: "Either way takes about a minute.",
+    photoTitle: "Take a photo of your ticket",
+    photoText: "We read the route, date and price for you.",
+    photoBadge: "Fastest",
+    photoDrop: "Drop to upload",
+    manualTitle: "Enter the details yourself",
+    manualText: "No photo. A few short questions about your journey.",
+  },
+  reading: {
+    title: "Reading your ticket …",
+    note: "This usually takes a few seconds.",
+  },
+  photoFailed: {
+    title: "We couldn’t read that photo.",
+    body: "It works best with the whole ticket, straight and well lit. Or enter the details yourself, it takes a minute.",
+    retry: "Take a new photo",
+    manual: "Enter them myself",
+  },
+  check: {
+    title: "Is this right?",
+    intro: "This is what we read on your ticket.",
+    route: "Route",
+    dateTrain: "Date and train",
+    date: "Travel date",
+    ticket: "Ticket",
+    fare: "Fare",
+    missing: "Not found",
+    travelClass: (c: 1 | 2) => (c === 1 ? "1st class" : "2nd class"),
+    change: "Change",
+    changeLabel: (what: string) => `Change ${what.toLowerCase()}`,
+    confirm: "Yes, that’s right",
+    lowConfidence: "The photo was hard to read. Please check the details carefully.",
+  },
+  ticket: {
+    title: "Which ticket did you have?",
+    intro: "Bought from DB: bahn.de, DB Navigator, a travel centre or a ticket machine.",
+    options: {
+      db_single: "One-way ticket",
+      return: "Return ticket",
+      deutschlandticket: "Deutschlandticket",
+      unsure: "Something else",
+    },
+    required: "Choose your ticket.",
+  },
+  details: {
+    title: "What did it cost?",
+    intro: "It’s on your ticket. Without a seat reservation.",
+    editTitle: "Your journey",
+    editIntro: "Correct anything we read wrong.",
+    fare: "Fare",
+    date: "Travel date",
+    origin: "From",
+    destination: "To",
+  },
+  delay: {
+    title: (destination: string) => (destination ? `How late were you in ${destination}?` : "How late were you at your destination?"),
+    intro: "Only the arrival at the destination on your ticket counts.",
+    bands: { under60: "Under 60 minutes", "60to119": "60 to 119 minutes", "120plus": "120 minutes or more" },
+    lookup: "Not sure? Look it up",
+    required: "Choose how late you arrived.",
+    exact: (minutes: number) => `${minutes} ${minutes === 1 ? "minute" : "minutes"} per the archive`,
+  },
+  exclusions: {
+    title: "Does any of this apply?",
+    intro: "Then DB usually pays nothing. Tap what applies.",
+    items: {
+      disclosed: "I knew about the delay when I bought the ticket.",
+      refunded: "My fare has already been refunded.",
+      filed: "I’ve already filed a claim for this journey.",
+      invalid: "I didn’t have a valid ticket.",
+    },
+    none: "None of these, continue",
+  },
+  result: {
+    owed: "You’re owed",
+    basis: (rate: number, fareCents: number, half: boolean, delay: string) =>
+      `${rate} % of ${half ? "half of " : ""}${formatCentsEn(fareCents)} for a ${delay} delay`,
+    delayBand: { under60: "under 60 min", "60to119": "60–119 min", "120plus": "120+ min" },
+    delayExact: (minutes: number) => `${minutes} min`,
+    docLabel: "Preview of your claim to DB. You get the full text by email.",
+    docKicker: "Passenger rights · EU 2021/782",
+    docTitle: "Antrag auf Entschädigung",
+    docGreeting: "Sehr geehrte Damen und Herren,",
+    docBody:
+      "hiermit beantrage ich eine Fahrpreisentschädigung nach Art. 19 der Verordnung (EU) 2021/782 wegen Verspätung am Zielbahnhof.",
+    docDate: "Reisedatum",
+    docRoute: "Strecke",
+    docFare: "Fahrpreis",
+    docClaimed: "Beantragt",
+    stampTop: "Ready",
+    stampBottom: "to send",
+    lockNote: "You get the full claim by email",
+    sendTitle: "Your claim is ready. Where should we send it?",
+    emailLabel: "Your email address",
+    emailError: "Enter a valid email address, e.g. name@example.com.",
+    send: "Send claim",
+    sending: "Sending …",
+    legalBefore: "By sending you accept the",
+    termsLink: "terms of use",
+    legalAnd: "and the",
+    privacyLink: "privacy policy",
+    legalAfter: ".",
+    unavailable: "Sending email isn’t set up here right now. Please try again later.",
+  },
+  sent: {
+    title: "Check your inbox.",
+    body: (amount: string, email: string) =>
+      `Your claim for ${amount} is on its way to ${email}. Add your name and bank details, forward it to DB, done.`,
+    sandbox: "Test mode: the claim was created, but the email did not go to your address.",
+    again: "Check another journey",
+    spam: "No email? Check your spam folder.",
+  },
+  outcome: {
+    under60Title: "Under 60 minutes, DB doesn’t pay anything.",
+    under60Body: "From 60 minutes late at your destination you get 25 %, from 120 minutes 50 % of the fare.",
+    again: "Check another journey",
+  },
 };
