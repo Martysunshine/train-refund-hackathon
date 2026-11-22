@@ -77,11 +77,12 @@ test("by hand: amounts per delay band, the result, and the claim email", async (
   await openFlow(page);
   await enterByHand(page, { fare: "80,00" });
   await expect(screen(page).getByRole("heading", { name: "Wie spät warst du am Ziel?" })).toBeVisible();
-  // The share of the fare per band; the amount waits for the result screen.
+  // Only the bands; the amount waits for the result screen.
   await expect(page.getByTestId("band-under60")).toHaveText("Unter 60 Minuten");
-  await expect(page.getByTestId("band-60to119")).toHaveText("60 bis 119 Minuten25 %");
-  await expect(page.getByTestId("band-120plus")).toHaveText("120 Minuten oder mehr50 %");
+  await expect(page.getByTestId("band-60to119")).toHaveText("60 bis 119 Minuten");
+  await expect(page.getByTestId("band-120plus")).toHaveText("120 Minuten oder mehr");
   await expect(screen(page)).not.toContainText("€");
+  await expect(screen(page)).not.toContainText("%");
 
   await delayToResult(page, "60to119");
   await expect(page.getByTestId("amount")).toHaveText("20,00 €");
@@ -139,7 +140,6 @@ test("by hand: a missing fare and a future date are shown at the fields", async 
 test("a return ticket is calculated on half the price", async ({ page }) => {
   await openFlow(page);
   await enterByHand(page, { ticket: "return", fare: "120,00" });
-  await expect(page.getByTestId("band-60to119")).toContainText("25 %");
   await delayToResult(page, "120plus");
   await expect(page.getByTestId("amount")).toHaveText("30,00 €");
   await expect(screen(page)).toContainText("50 % von der Hälfte von 120,00 €");
@@ -195,8 +195,6 @@ test("photo: shows what was read, then amounts for this ticket, the result and t
 
   await page.getByTestId("check-confirm").click();
   await expect(screen(page).getByRole("heading", { name: "Wie spät warst du in Berlin Hbf?" })).toBeVisible();
-  await expect(page.getByTestId("band-60to119")).toContainText("25 %");
-  await expect(page.getByTestId("band-120plus")).toContainText("50 %");
 
   await delayToResult(page, "60to119");
   await expect(page.getByTestId("amount")).toHaveText("19,98 €");

@@ -5,7 +5,7 @@
 import { evaluate } from "@/lib/rules/evaluate";
 import type { ClaimFacts, EvaluationResult, FieldErrorCode, TicketType } from "@/lib/rules/types";
 import { EMPTY_JOURNEY, type JourneyDetails } from "@/lib/ticket/journey";
-import { BAND_MINUTES, DELAY_BANDS, type DelayBand, standardFacts } from "@/lib/ticket/quick";
+import { BAND_MINUTES, type DelayBand, standardFacts } from "@/lib/ticket/quick";
 
 export type Screen =
   | "choose"
@@ -78,19 +78,6 @@ function facts(draft: Draft, minutes: number, ex: Exclusions): ClaimFacts {
 /** Result for the draft as it stands. Without a delay it assumes the lowest paying band. */
 export function evaluateDraft(draft: Draft, exclusions: Exclusions, today: string): EvaluationResult {
   return evaluate(facts(draft, draft.delay?.minutes ?? BAND_MINUTES["60to119"], exclusions), { today });
-}
-
-/**
- * The share of the fare (in percent) DB pays per delay band; null where it pays nothing.
- * Shown before the amount, so it is worked out on a sample fare: the share does not depend on it.
- */
-export function bandRates(draft: Draft, today: string): Record<DelayBand, number | null> {
-  const ticketType = draft.ticketType === "return" ? "return" : "db_single";
-  const entries = DELAY_BANDS.map((band) => {
-    const r = evaluate(standardFacts({ ticketType, fare: "100,00", journeyDate: today }, BAND_MINUTES[band]), { today });
-    return [band, r.kind === "eligible_estimate" ? r.ratePercent : null] as const;
-  });
-  return Object.fromEntries(entries) as Record<DelayBand, number | null>;
 }
 
 export type DetailErrors = Partial<Record<"fare" | "journeyDate", FieldErrorCode>>;

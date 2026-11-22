@@ -349,6 +349,8 @@
 
 .site-footer-text p {
   margin: 0;
+  /* Safari's "pretty" evens out the lines and leaves the right third of the column empty. */
+  text-wrap: wrap;
 }
 
 .site-footer-text .text-link {

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
-const COLORS = ["#da0019", "#ff4d5e", "#111318", "#f5b700", "#ffd84d", "#d9d9d5"];
+/** The usual party mix: every colour of the rainbow, bright. */
+const COLORS = ["#ff4d4d", "#ff9f1c", "#ffd60a", "#3ddc84", "#2ec4f1", "#4d7cff", "#a259ff", "#ff5fa2"];
 const COUNT = 140;
 const DURATION_MS = 3200;
 

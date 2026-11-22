@@ -12,7 +12,6 @@ import { looksLikeEmail } from "@/lib/claim-email/address";
 import type { ClaimEmailRequest } from "@/lib/claim-email/request";
 import type { ClientFeatures } from "@/lib/config/env";
 import {
-  bandRates,
   type Draft,
   delayFromBand,
   detailErrors,
@@ -273,7 +272,6 @@ export function SimpleFlow({ features, cta }: Props) {
 
   // ---------------------------------------------------------------- derived
 
-  const rates = useMemo(() => bandRates(draft, today), [draft, today]);
   const result = useMemo(() => evaluateDraft(draft, exclusions, today), [draft, exclusions, today]);
   const fareCents = fareCentsOf(draft.fare);
   const route = [draft.journey.origin, draft.journey.destination].filter(Boolean).join(" – ");
@@ -724,7 +722,6 @@ export function SimpleFlow({ features, cta }: Props) {
                     {s.delay.bands[b]}
                     {band === b && draft.delay?.exact ? <span className="sf-choice-note">{s.delay.exact(draft.delay.minutes)}</span> : null}
                   </span>
-                  {rates[b] !== null ? <span className="sf-choice-amount is-money">{s.delay.rate(rates[b])}</span> : null}
                 </label>
               ))}
             </fieldset>
