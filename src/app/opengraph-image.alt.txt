@@ -1,1 +1,1 @@
-BahnRefund: Zug verspätet? Prüfe deine Entschädigung.
+BahnRefund: Zug verspätet? Geld zurück.
