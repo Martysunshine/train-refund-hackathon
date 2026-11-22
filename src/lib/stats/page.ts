@@ -55,6 +55,7 @@ export function renderStatsPage(s: Stats): string {
 <meta http-equiv="refresh" content="60">
 <title>BahnRefund · Live stats</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
   :root { --ink:#111217; --muted:#6b6e76; --line:#e8e6e3; --bg:#f7f6f4; --red:#da0019; --soft:#f3c9cd; }
   * { box-sizing:border-box; margin:0; }
