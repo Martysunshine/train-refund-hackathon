@@ -26,6 +26,8 @@ export interface ServerEnv {
   /** "true": emails go to the address the passenger typed. Otherwise to SANDBOX_EMAIL or nowhere. */
   EMAIL_LIVE?: string;
   SANDBOX_EMAIL?: string;
+  /** Password for the live stats page at /stats (any username). Unset: the page does not exist. */
+  STATS_PASSWORD?: string;
 }
 
 const KEYS: (keyof ServerEnv)[] = [
@@ -41,6 +43,7 @@ const KEYS: (keyof ServerEnv)[] = [
   "EMAIL_FROM",
   "EMAIL_LIVE",
   "SANDBOX_EMAIL",
+  "STATS_PASSWORD",
 ];
 
 export function readEnv(): ServerEnv {

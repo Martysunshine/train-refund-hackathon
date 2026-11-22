@@ -13,6 +13,16 @@
 
 <br>
 
+## 📊 Jury: see our live numbers
+
+BahnRefund is live and real people are using it. **We'd love for you to see it for yourself:** open our private stats page and watch users, visits and sent claims come in, hour by hour.
+
+> **[bahnrefund.com/stats](https://bahnrefund.com/stats)**<br>
+> Username: `jury`<br>
+> Password: `ice-late-money-back`
+
+The page updates every minute and shows totals only, never anyone's personal data.
+
 ## The problem
 
 In 2025, only **60 %** of Deutsche Bahn's long-distance trains arrived on time. Four in ten were late, and in October almost every second one was ([DB](https://ibir.deutschebahn.com/2025/de/zusammengefasster-lagebericht/entwicklung-der-geschaeftsfelder/geschaeftsfeld-db-fernverkehr/entwicklung-im-berichtsjahr/), [Statista](https://de.statista.com/statistik/daten/studie/1404488/umfrage/puenktlichkeit-der-fernzuege-der-deutschen-bahn)).
@@ -59,7 +69,7 @@ She snaps her ticket, confirms the details and taps "120 minutes or more". BahnR
 | **Writing the claim** | A claim letter in German plus the official EU form as a PDF, filled in automatically and sent by email via Resend. |
 | **Stack** | Next.js and React on Cloudflare Workers with a D1 database. Fast, cheap and served close to every user. |
 | **Quality** | Around 280 automated tests (rules engine, flows, real browsers on desktop and mobile) plus automated accessibility checks. |
-| **Privacy** | No cookies, no tracking. Our stats only count visits per day, without knowing who visited. |
+| **Privacy** | No cookies, no tracking. Our stats only count visits per day and hour, without knowing who visited. |
 
 ## What's next
 

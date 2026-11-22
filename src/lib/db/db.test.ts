@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -6,10 +6,19 @@ import { type Db, pgliteDb, runMigrations } from "./client";
 import { MAX_PER_DAY, normaliseEmail, purgeOldContacts, releaseSend, reserveSend } from "./contacts";
 import { type D1Like, d1Db, toPositional } from "./d1";
 import { MIGRATIONS } from "./migrations";
+import { countEvent } from "@/lib/analytics/count";
+import { loadStats } from "@/lib/stats/load";
 
 const T0 = new Date("2026-11-21T10:00:00Z");
 const at = (minutes: number) => new Date(T0.getTime() + minutes * 60_000);
 const TODAY = "2026-11-21";
+
+/** Every D1 migration file in order, as Wrangler applies them. */
+function applyD1Migrations(sqlite: DatabaseSync) {
+  for (const file of readdirSync("migrations/d1").filter((f) => f.endsWith(".sql")).sort()) {
+    sqlite.exec(readFileSync(`migrations/d1/${file}`, "utf8"));
+  }
+}
 
 /** A D1 stand-in on a real SQLite engine, running the real D1 migration file. */
 function fakeD1(sqlite: DatabaseSync): D1Like {
@@ -51,7 +60,7 @@ const d1: Backend = {
   name: "Cloudflare D1 (SQLite)",
   async open() {
     const sqlite = new DatabaseSync(":memory:");
-    sqlite.exec(readFileSync("migrations/d1/0001_init.sql", "utf8"));
+    applyD1Migrations(sqlite);
     return { db: d1Db(fakeD1(sqlite)), close: async () => sqlite.close() };
   },
 };
@@ -100,13 +109,13 @@ describe("D1 adapter", () => {
     await close();
   });
 
-  it("the D1 migration creates exactly the two tables the app uses", async () => {
+  it("the D1 migrations create exactly the tables the app uses", async () => {
     const sqlite = new DatabaseSync(":memory:");
-    sqlite.exec(readFileSync("migrations/d1/0001_init.sql", "utf8"));
+    applyD1Migrations(sqlite);
     const tables = (sqlite.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all() as { name: string }[]).map(
       (t) => t.name,
     );
-    expect(tables).toEqual(["contacts", "funnel_counts"]);
+    expect(tables).toEqual(["contacts", "funnel_counts", "funnel_hourly"]);
     sqlite.close();
   });
 });
@@ -196,5 +205,40 @@ describe.each([postgres, d1])("contacts on $name", (backend) => {
     await bump();
     const rows = (await db.query<{ count: number }>("SELECT count FROM funnel_counts WHERE event = 'visit'")).rows;
     expect(rows.map((r) => Number(r.count))).toEqual([3]);
+  });
+
+  it("countEvent adds to the day and the Berlin hour", async () => {
+    await countEvent(db, "visit", T0); // 10:00 UTC is 11:00 in Berlin
+    await countEvent(db, "visit", at(20));
+    await countEvent(db, "visit", at(70)); // next hour
+    const daily = (await db.query<{ count: number }>("SELECT count FROM funnel_counts WHERE event = 'visit'")).rows;
+    expect(daily.map((r) => Number(r.count))).toEqual([3]);
+    const hourly = (
+      await db.query<{ hour: string; count: number }>("SELECT hour, count FROM funnel_hourly ORDER BY hour")
+    ).rows;
+    expect(hourly.map((r) => [r.hour, Number(r.count)])).toEqual([
+      ["2026-11-21 11", 2],
+      ["2026-11-21 12", 1],
+    ]);
+  });
+
+  it("loadStats sums totals and buckets users and visits by hour, without emails", async () => {
+    await countEvent(db, "visit", T0);
+    await countEvent(db, "visit", T0);
+    await countEvent(db, "claim_email_sent", T0);
+    const addContact = (email: string, when: Date) =>
+      db.query("INSERT INTO contacts (email, created_at, claims_sent) VALUES ($1, $2, 1)", [email, when.toISOString()]);
+    await addContact("erika@example.com", T0);
+    await addContact("max@example.com", at(65));
+
+    const stats = await loadStats(db, at(90));
+    expect(stats.totals).toEqual({ visits: 2, users: 2, claims: 2, visitsToday: 2, usersToday: 2 });
+    expect(stats.hours).toHaveLength(24);
+    expect(stats.hours.at(-1)?.hour).toBe("2026-11-21 12");
+    expect(stats.hours.at(-2)).toEqual({ hour: "2026-11-21 11", visits: 2, newUsers: 1, claims: 1 });
+    expect(stats.hours.at(-1)).toMatchObject({ newUsers: 1, visits: 0 });
+    expect(stats.days[0]).toEqual({ day: TODAY, visits: 2, newUsers: 2, claims: 1 });
+    expect(stats.hourlySince).toBe("2026-11-21 11");
+    expect(JSON.stringify(stats)).not.toContain("@");
   });
 });

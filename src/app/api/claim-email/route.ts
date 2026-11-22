@@ -1,3 +1,4 @@
+import { countEvent } from "@/lib/analytics/count";
 import { sendClaimEmail } from "@/lib/claim-email/send";
 import { claimEmailRequestSchema } from "@/lib/claim-email/request";
 import { emailFrom, getFeatures, readEnv, siteUrl } from "@/lib/config/env";
@@ -53,13 +54,7 @@ export async function POST(request: Request) {
       // Enforces the retention limit in the privacy notice without a scheduled job.
       await purgeOldContacts(db, now).catch(() => undefined);
       if (result.ok && getFeatures(env).analytics) {
-        await db
-          .query(
-            `INSERT INTO funnel_counts (day, event, count) VALUES ($1, 'claim_email_sent', 1)
-             ON CONFLICT (day, event) DO UPDATE SET count = funnel_counts.count + 1`,
-            [berlinToday(now)],
-          )
-          .catch(() => undefined);
+        await countEvent(db, "claim_email_sent", now).catch(() => undefined);
       }
       return result;
     });

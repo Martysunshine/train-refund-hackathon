@@ -199,4 +199,17 @@ export const MIGRATIONS: Migration[] = [
       `CREATE INDEX contacts_last_seen ON contacts (last_seen_at)`,
     ],
   },
+  {
+    version: 6,
+    name: "hourly event totals for the live stats page",
+    statements: [
+      // Berlin hour as "YYYY-MM-DD HH". No identifiers. D1 twin: migrations/d1/0002_hourly_counts.sql.
+      `CREATE TABLE funnel_hourly (
+        hour text NOT NULL,
+        event text NOT NULL,
+        count integer NOT NULL DEFAULT 0,
+        PRIMARY KEY (hour, event)
+      )`,
+    ],
+  },
 ];
