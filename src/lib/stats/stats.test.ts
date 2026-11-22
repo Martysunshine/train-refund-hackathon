@@ -52,5 +52,10 @@ describe("renderStatsPage", () => {
     expect(html).toContain("3 new today");
     expect(html.match(/class="col/g)).toHaveLength(48);
     expect(html).toContain('http-equiv="refresh"');
+    expect(html).toContain("updated 22.11.2026, 11:07");
+    expect(html).toContain("since 22.11.2026, 11:00");
+    expect(html).toContain("Hour of day");
+    expect(html).not.toContain("Berlin");
+    expect(html).not.toContain("<table");
   });
 });

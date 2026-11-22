@@ -4,18 +4,26 @@ const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const fmt = (n: number) => new Intl.NumberFormat("en-GB").format(n);
 
+/** dd.MM.yyyy, HH:mm in Berlin time. */
 function berlinTime(d: Date): string {
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat("de-DE", {
     timeZone: "Europe/Berlin",
-    day: "numeric",
-    month: "short",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
   }).format(d);
 }
 
-function bars(rows: HourRow[], pick: (r: HourRow) => number, label: string): string {
+/** "YYYY-MM-DD HH" as dd.MM.yyyy, HH:00. */
+function hourLabel(hour: string): string {
+  const [y, m, d] = hour.slice(0, 10).split("-");
+  return `${d}.${m}.${y}, ${hour.slice(11)}:00`;
+}
+
+function bars(rows: HourRow[], pick: (r: HourRow) => number, label: string, yAxis: string): string {
   const max = Math.max(1, ...rows.map(pick));
   const cols = rows
     .map((r, i) => {
@@ -28,7 +36,11 @@ function bars(rows: HourRow[], pick: (r: HourRow) => number, label: string): str
         <span class="h">${i % 3 === 0 || now ? esc(hh) : ""}</span></div>`;
     })
     .join("");
-  return `<div class="chart" role="img" aria-label="${esc(label)} per hour, last 24 hours">${cols}</div>`;
+  return `<div class="plot">
+    <span class="y">${esc(yAxis)}</span>
+    <div class="chart" role="img" aria-label="${esc(label)} per hour, last 24 hours">${cols}</div>
+    <span class="x">Hour of day</span>
+  </div>`;
 }
 
 /** The stats page as one self-contained HTML document. Aggregate numbers only. */
@@ -36,16 +48,8 @@ export function renderStatsPage(s: Stats): string {
   const t = s.totals;
   const card = (value: number, name: string, note: string) =>
     `<div class="card"><b>${fmt(value)}</b><span>${esc(name)}</span><small>${esc(note)}</small></div>`;
-  // Days before launch are all zero: show the days with activity, and always today.
-  const dayRows = s.days
-    .filter((d, i) => i === 0 || d.visits + d.newUsers + d.claims > 0)
-    .map(
-      (d) =>
-        `<tr><td>${esc(d.day)}</td><td>${fmt(d.visits)}</td><td>${fmt(d.newUsers)}</td><td>${fmt(d.claims)}</td></tr>`,
-    )
-    .join("");
   const since = s.hourlySince
-    ? `Hourly visits are counted since ${esc(s.hourlySince)}:00.`
+    ? `Hourly visits are counted since ${esc(hourLabel(s.hourlySince))}.`
     : "Hourly visits are counted from now on.";
 
   return `<!doctype html>
@@ -74,21 +78,21 @@ export function renderStatsPage(s: Stats): string {
   .card.hi { background:var(--red); border-color:var(--red); color:#fff; } .card.hi small { color:#ffd9dc; }
   section { margin-top:20px; background:#fff; border:1px solid var(--line); border-radius:20px; padding:24px 20px 16px; }
   h2 { font-size:20px; letter-spacing:-0.02em; } h2 + p { color:var(--muted); font-size:14px; margin-top:4px; }
-  .chart { margin-top:20px; height:200px; display:grid; grid-template-columns:repeat(24, 1fr); gap:4px; align-items:end; }
+  .plot { margin-top:20px; display:grid; grid-template-columns:auto 1fr; column-gap:10px; }
+  .plot .y { grid-row:1; writing-mode:vertical-rl; transform:rotate(180deg); text-align:center; font-size:12px; font-weight:600; color:var(--muted); }
+  .plot .x { grid-column:2; text-align:center; font-size:12px; font-weight:600; color:var(--muted); margin-top:4px; }
+  .chart { height:200px; display:grid; grid-template-columns:repeat(24, 1fr); gap:4px; align-items:end; }
   .col { height:100%; display:grid; grid-template-rows:18px 1fr 18px; align-items:end; justify-items:center; }
   .bar { width:100%; max-width:26px; background:var(--soft); border-radius:6px 6px 2px 2px; align-self:end; min-height:0; }
   .col.now .bar { background:var(--red); }
   .v { font-size:12px; font-weight:600; } .h { font-size:11px; color:var(--muted); }
-  table { width:100%; border-collapse:collapse; margin-top:14px; font-size:15px; font-variant-numeric:tabular-nums; }
-  th, td { text-align:right; padding:9px 4px; border-bottom:1px solid var(--line); } th:first-child, td:first-child { text-align:left; }
-  th { font-size:13px; color:var(--muted); font-weight:600; } tr:last-child td { border-bottom:0; }
   footer { margin-top:20px; color:var(--muted); font-size:13px; line-height:1.6; }
   @media (max-width: 560px) { .v { font-size:9px; } .card b { font-size:32px; } }
 </style></head>
 <body><main>
 <header>
   <a class="brand" href="/"><img src="/icon.svg" alt=""><b>Bahn<span>Refund</span></b></a>
-  <span class="live">Live · updated ${esc(berlinTime(s.generatedAt))} Berlin time</span>
+  <span class="live">Live · updated ${esc(berlinTime(s.generatedAt))}</span>
 </header>
 <h1>Live stats</h1>
 <div class="cards">
@@ -97,16 +101,12 @@ export function renderStatsPage(s: Stats): string {
   ${card(t.claims, "Claims sent", "Ready-to-send claims emailed")}
 </div>
 <section>
-  <h2>New users per hour</h2><p>Last 24 hours, Berlin time. The red bar is the current hour.</p>
-  ${bars(s.hours, (r) => r.newUsers, "new users")}
+  <h2>New users per hour</h2><p>Last 24 hours. The red bar is the current hour.</p>
+  ${bars(s.hours, (r) => r.newUsers, "new users", "New users")}
 </section>
 <section>
-  <h2>Visits per hour</h2><p>Last 24 hours, Berlin time. ${since}</p>
-  ${bars(s.hours, (r) => r.visits, "visits")}
-</section>
-<section>
-  <h2>By day</h2><p>Last 14 days, days without activity left out.</p>
-  <table><thead><tr><th>Day</th><th>Visits</th><th>New users</th><th>Claims sent</th></tr></thead><tbody>${dayRows}</tbody></table>
+  <h2>Visits per hour</h2><p>Last 24 hours. ${since}</p>
+  ${bars(s.hours, (r) => r.visits, "visits", "Visits")}
 </section>
 <footer>Users are the email addresses that asked for a ready-to-send claim. Visits count page loads, not people: we use no cookies and store no identifiers. This page refreshes every minute and shows totals only.</footer>
 </main></body></html>`;
