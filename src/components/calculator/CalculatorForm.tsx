@@ -41,6 +41,8 @@ interface Props {
   initial?: { values: FormValues; journey: JourneyDetails };
   email: string;
   onEmailChange: (email: string) => void;
+  /** Back to the two ways in. Shown top left, opposite the step count. */
+  onBack?: () => void;
 }
 
 /**
@@ -48,7 +50,7 @@ interface Props {
  * written to the URL, browser storage, logs or analytics, and nothing leaves the browser until
  * the passenger asks for the claim by email.
  */
-export function CalculatorForm({ features, initial, email, onEmailChange }: Props) {
+export function CalculatorForm({ features, initial, email, onEmailChange, onBack }: Props) {
   const t = useCopy();
   const copy = t.form;
   const fieldErrorMessage = t.fieldErrorMessage;
@@ -152,6 +154,14 @@ export function CalculatorForm({ features, initial, email, onEmailChange }: Prop
 
   return (
     <div className="calc" data-handoff-opened={handoffOpened ? "true" : "false"} data-result-kind={result?.kind ?? ""}>
+      {onBack ? (
+        <button type="button" className="btn btn-link calc-back" onClick={onBack} data-testid="back">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+            <path d="M13 8H3M7 4 3 8l4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          {t.start.back}
+        </button>
+      ) : null}
       <JourneyTrack sticky view={deriveJourney({ facts, visible, errors, result, stale, handoffOpened }, t.journey)} />
       <form className="calc-form" noValidate onSubmit={handleSubmit} aria-describedby="calc-intro">
         <p className="calc-intro" id="calc-intro">

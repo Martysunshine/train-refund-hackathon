@@ -20,8 +20,8 @@ export function NutzungsbedingungenEn() {
         website. Details about the provider are in the <Link href="/impressum" prefetch={false}>legal notice</Link>.
       </p>
       <p>
-        {SITE.name} is a hackathon prototype, not a business: {o.name} runs the website as a private person, without any
-        intention to make a profit. {SITE.project.host} ran the hackathon and is not the operator.
+        {SITE.name} is a hackathon prototype and free to use. {SITE.project.host} ran the hackathon and is not the
+        operator.
       </p>
 
       <h2>2. What {SITE.name} does, and what it does not</h2>

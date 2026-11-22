@@ -1,0 +1,683 @@
+/*
+ * Page sections of the start page and the shared chrome (header, footer): the "Simple v3"
+ * design. Desktop values follow the 1440 px design (content 1056 px wide); smaller screens
+ * stack and scale the type down.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Layout                                                              */
+/* ------------------------------------------------------------------ */
+
+.wrap {
+  max-width: calc(var(--page-max) + 2 * var(--gutter));
+}
+
+.section-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.875rem, 1.45rem + 1.8vw, 2.5rem);
+  font-weight: var(--weight-bold);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.logo-accent {
+  color: var(--green);
+}
+
+/* ------------------------------------------------------------------ */
+/* Header                                                              */
+/* ------------------------------------------------------------------ */
+
+.site-header {
+  position: relative;
+  z-index: 40;
+  background: var(--surface);
+}
+
+.site-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--header-h);
+}
+
+.site-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: var(--weight-bold);
+  line-height: 24px;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.site-logo:hover {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.site-logo-mark {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+
+.lang-switch {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lang-switch-option {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.lang-switch-option:hover {
+  background: var(--soft);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.lang-switch-option--active {
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero                                                                */
+/* ------------------------------------------------------------------ */
+
+.hero {
+  position: relative;
+  overflow: clip;
+  padding: var(--space-6) 0 var(--space-7);
+  background: var(--surface);
+}
+
+.hero-inner {
+  position: relative;
+  display: grid;
+  gap: var(--space-5);
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(2.375rem, 1.5rem + 3.6vw, 3.75rem);
+  font-weight: var(--weight-bold);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.hero-title-line {
+  display: block;
+}
+
+.hero-lede {
+  max-width: 28rem;
+  margin: 0;
+  padding-top: 20px;
+  color: var(--muted);
+  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.25rem);
+  line-height: 1.6;
+}
+
+.hero-actions {
+  display: flex;
+  margin: 0;
+  padding-top: var(--space-6);
+}
+
+.hero .btn-large {
+  min-height: 56px;
+  padding: 0 28px 0 24px;
+  border-radius: var(--radius);
+  font-size: 1.0625rem;
+}
+
+/* Train render: the green source render is turned into the brand red with a filter. */
+.hero-train {
+  position: relative;
+  margin-inline: calc(var(--gutter) * -1);
+}
+
+.hero-train-stage {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  transform: perspective(1400px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition: transform 600ms var(--ease);
+  animation: hero-train-enter 900ms var(--ease) both;
+}
+
+.hero-train-picture,
+.hero-train-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hero-train-img {
+  filter: hue-rotate(208deg) saturate(340%) brightness(135%) contrast(115%);
+  /* The render ends in a cut-off carriage on the left; fade it into the white. */
+  -webkit-mask-image: linear-gradient(to right, transparent 0, transparent 12%, #000 52%);
+  mask-image: linear-gradient(to right, transparent 0, transparent 12%, #000 52%);
+  user-select: none;
+}
+
+@keyframes hero-train-enter {
+  from {
+    opacity: 0;
+    translate: -32px 0;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Start: two doors, then the form card                                */
+/* ------------------------------------------------------------------ */
+
+.start-section {
+  padding: var(--space-8) 0 var(--space-8);
+  background: var(--soft);
+  scroll-margin-top: 0;
+}
+
+.start-section:focus {
+  outline: none;
+}
+
+.start-inner {
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
+}
+
+.start-head {
+  display: grid;
+  gap: 12px;
+  padding-bottom: var(--space-6);
+  text-align: center;
+}
+
+.start-intro {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-lg);
+  line-height: 1.55;
+}
+
+.doors {
+  display: grid;
+  gap: 20px;
+}
+
+.door {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  width: 100%;
+  margin: 0;
+  padding: var(--space-6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+}
+
+.door--upload {
+  border: 1.5px dashed #cfcfcb;
+}
+
+.door:hover,
+.door--over {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.door--upload:hover,
+.door--over {
+  border-color: var(--green);
+}
+
+.door--over {
+  background: var(--green-tint);
+}
+
+.door:focus-visible,
+.door:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.door-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.door--upload .door-icon {
+  background: var(--green);
+  color: #fff;
+}
+
+.door-body {
+  display: grid;
+  gap: 6px;
+}
+
+.door-title {
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 26px;
+  letter-spacing: -0.01em;
+}
+
+.door-text {
+  color: var(--muted);
+  font-size: var(--text-md);
+  line-height: 24px;
+}
+
+.door-foot {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.door-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.door-cta svg {
+  transition: translate var(--dur-fast) var(--ease);
+}
+
+.door--manual:hover .door-cta svg {
+  translate: 3px 0;
+}
+
+.start-privacy {
+  margin: 0;
+  padding-top: 20px;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.start-section .notice {
+  margin: 0 0 20px;
+}
+
+/* The form card */
+.step-card {
+  --journey-bleed: var(--space-4);
+  position: relative;
+  padding: var(--space-5) var(--space-4) var(--space-6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(17 19 24 / 0.04);
+}
+
+.step-card > .notice {
+  margin: 0 0 var(--space-5);
+}
+
+.calc {
+  position: relative;
+}
+
+/* "Zurück" sits above the journey line, back to the two doors. */
+.calc-back {
+  display: inline-flex;
+  margin: -6px 0 var(--space-2);
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.calc-back:hover {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.step-card .journey-head {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 20px;
+}
+
+.step-card .journey-step {
+  color: var(--ink);
+}
+
+.journey-train img {
+  filter: hue-rotate(205deg) saturate(320%) brightness(155%) contrast(110%);
+}
+
+/* ------------------------------------------------------------------ */
+/* How it works: three signs on a track                                */
+/* ------------------------------------------------------------------ */
+
+.how {
+  padding: var(--space-8) 0;
+  background: var(--surface);
+}
+
+.how-track {
+  position: relative;
+  padding-top: var(--space-7);
+}
+
+.how-rails {
+  display: none;
+}
+
+.how-steps {
+  display: grid;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.how-step {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+}
+
+.how-sign {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--surface);
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.how-step:last-child .how-sign {
+  background: var(--green);
+}
+
+.how-step h3 {
+  margin: 0;
+  padding-top: var(--space-5);
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 26px;
+  letter-spacing: -0.01em;
+}
+
+.how-step p {
+  margin: 0;
+  padding-top: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-md);
+  line-height: 26px;
+}
+
+/* ------------------------------------------------------------------ */
+/* FAQ                                                                 */
+/* ------------------------------------------------------------------ */
+
+.faq {
+  padding: var(--space-6) 0 120px;
+  background: var(--surface);
+}
+
+.faq .section-title {
+  padding-bottom: var(--space-6);
+}
+
+.faq-list {
+  border-top: 1px solid var(--line);
+}
+
+.faq-item {
+  border-bottom: 1px solid var(--line);
+}
+
+.faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 64px;
+  padding: var(--space-3) 0;
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: var(--weight-semibold);
+  line-height: 22px;
+  list-style: none;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.faq-item summary::after {
+  width: 18px;
+  height: 18px;
+  background-size: 18px 18px;
+}
+
+.faq-item summary:hover {
+  color: var(--green);
+}
+
+.faq-item p {
+  max-width: 68ch;
+  margin: 0;
+  padding: 0 0 var(--space-5);
+  color: var(--muted);
+  font-size: var(--text-md);
+  line-height: 26px;
+}
+
+.faq-more {
+  margin: 0;
+  padding-top: 28px;
+  font-weight: var(--weight-semibold);
+}
+
+/* ------------------------------------------------------------------ */
+/* Footer                                                              */
+/* ------------------------------------------------------------------ */
+
+.site-footer {
+  padding: var(--space-6) 0 var(--space-7);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 20px;
+}
+
+.site-footer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.site-footer-text {
+  display: grid;
+  gap: 12px;
+  max-width: 520px;
+}
+
+.site-footer-text p {
+  margin: 0;
+}
+
+.site-footer-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 4px;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: var(--weight-bold);
+  line-height: 22px;
+  letter-spacing: -0.01em;
+}
+
+.site-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  align-content: flex-start;
+  padding-top: 4px;
+}
+
+.site-footer-nav a {
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.site-footer-nav a:hover {
+  color: var(--green);
+  text-decoration: underline;
+}
+
+/* ------------------------------------------------------------------ */
+/* Breakpoints                                                         */
+/* ------------------------------------------------------------------ */
+
+@media (min-width: 640px) {
+  .doors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .door {
+    padding: var(--space-6);
+  }
+
+  .step-card {
+    --journey-bleed: 40px;
+    padding: 28px 40px 40px;
+  }
+}
+
+@media (min-width: 768px) {
+  .how-track {
+    padding-top: 56px;
+  }
+
+  .how-rails {
+    position: absolute;
+    top: calc(56px + 15px);
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 14px;
+  }
+
+  .how-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-7);
+  }
+
+  .site-footer-inner {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .site-footer-nav {
+    flex-wrap: nowrap;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    display: flex;
+    align-items: center;
+    min-height: 632px;
+    padding: 0 0 40px;
+  }
+
+  .hero-inner {
+    display: block;
+    width: 100%;
+  }
+
+  .hero-copy {
+    max-width: 629px;
+  }
+
+  .hero-train {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--gutter) + 470px);
+    width: 650px;
+    margin: 0;
+    translate: 0 -50%;
+  }
+
+  .start-section,
+  .how {
+    padding: 96px 0 104px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-train-stage {
+    animation: none;
+    transform: none;
+    transition: none;
+  }
+
+  .door-cta svg {
+    transition: none;
+  }
+}

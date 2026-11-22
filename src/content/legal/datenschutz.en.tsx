@@ -19,6 +19,12 @@ export function DatenschutzEn({ features }: { features: Features }) {
       <h2>Controller</h2>
       <address>
         <Value>{o.name}</Value>
+        {filled(o.owner) ? (
+          <>
+            <br />
+            <Value>{o.owner}</Value>
+          </>
+        ) : null}
         {filled(o.street) || filled(o.city) ? (
           <>
             <br />
@@ -29,6 +35,12 @@ export function DatenschutzEn({ features }: { features: Features }) {
           <>
             <br />
             Email: <Value>{o.email}</Value>
+          </>
+        ) : null}
+        {filled(o.phone) ? (
+          <>
+            <br />
+            Phone: {o.phone}
           </>
         ) : null}
       </address>

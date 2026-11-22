@@ -13,20 +13,24 @@ for (const path of ["/impressum", "/nutzungsbedingungen", "/datenschutz", "/kont
   });
 }
 
-test("every page says openly that this is a hackathon prototype run by a private person", async ({ page }) => {
+test("every page says it is a hackathon prototype, and the legal pages name the operator", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByTestId("hackathon-note")).toContainText("Prototyp eines Hackathon-Projekts");
-  await expect(page.getByTestId("hackathon-note")).toContainText("Kein registriertes Unternehmen");
   await page.goto("/impressum");
-  await expect(page.getByRole("heading", { name: "Hackathon-Projekt, kein Unternehmen" })).toBeVisible();
-  await expect(page.locator("article")).toContainText("Sean Janke");
-  await expect(page.locator("article")).toContainText("nicht Betreiber dieser Website");
-  await expect(page.locator("article")).toContainText("keine Umsatzsteuer-Identifikationsnummer");
-  // Blank operator fields are left out: no placeholders, no dangling "E-Mail:" label.
-  await expect(page.locator("article")).not.toContainText("BITTE AUSFÜLLEN");
-  await expect(page.locator("article")).not.toContainText("E-Mail:");
+  await expect(page.getByRole("heading", { name: "Hackathon-Projekt" })).toBeVisible();
+  const article = page.locator("article");
+  await expect(article).toContainText("JNK Studios Sean Janke");
+  await expect(article).toContainText("Bodenseestraße 8");
+  await expect(article).toContainText("16341 Panketal");
+  await expect(article).toContainText("E-Mail: info@bahnrefund.com");
+  await expect(article).toContainText("DE366576996");
+  await expect(article).toContainText("nicht Betreiber dieser Website");
+  await expect(article).not.toContainText("BITTE AUSFÜLLEN");
+  await page.goto("/datenschutz");
+  await expect(page.locator("article address")).toContainText("JNK Studios Sean Janke");
+  await expect(page.locator("article address")).toContainText("info@bahnrefund.com");
   await page.goto("/kontakt");
-  await expect(page.locator("article")).toContainText("keine öffentliche Kontaktadresse");
+  await expect(page.locator("article").getByRole("link", { name: "info@bahnrefund.com" })).toBeVisible();
 });
 
 test("security headers and noindex outside production", async ({ request }) => {

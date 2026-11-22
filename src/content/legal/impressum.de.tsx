@@ -10,6 +10,12 @@ export function ImpressumDe() {
       <h2>Angaben gemäß § 5 DDG</h2>
       <address>
         <Value>{o.name}</Value>
+        {filled(o.owner) ? (
+          <>
+            <br />
+            <Value>{o.owner}</Value>
+          </>
+        ) : null}
         {filled(o.street) ? (
           <>
             <br />
@@ -73,14 +79,12 @@ export function ImpressumDe() {
         <Value>{o.contentResponsible}</Value>
       </p>
 
-      <h2>Hackathon-Projekt, kein Unternehmen</h2>
+      <h2>Hackathon-Projekt</h2>
       <p>
         {SITE.name} ist ein Prototyp, der von einem Team aus {SITE.project.team} im Rahmen eines von {SITE.project.host}{" "}
-        veranstalteten Hackathons entwickelt wurde. Betreiber dieser Website ist ausschließlich {o.name} als
-        Privatperson. {SITE.project.host} hat den Hackathon veranstaltet, ist aber nicht Betreiber dieser Website. Es
-        besteht kein Unternehmen: keine Gesellschaft, kein Handelsregister- oder sonstiger Registereintrag und keine
-        Umsatzsteuer-Identifikationsnummer. Das Angebot ist kostenlos und nicht kommerziell. Es kann jederzeit geändert oder
-        eingestellt werden.
+        veranstalteten Hackathons entwickelt wurde. Betreiber dieser Website ist ausschließlich {o.name}.{" "}
+        {SITE.project.host} hat den Hackathon veranstaltet, ist aber nicht Betreiber dieser Website. Das Angebot ist
+        kostenlos und kann jederzeit geändert oder eingestellt werden.
       </p>
 
       <h2>Unabhängigkeit</h2>

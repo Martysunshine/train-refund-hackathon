@@ -15,6 +15,12 @@ export function DatenschutzDe({ features }: { features: Features }) {
       <h2>Verantwortlicher</h2>
       <address>
         <Value>{o.name}</Value>
+        {filled(o.owner) ? (
+          <>
+            <br />
+            <Value>{o.owner}</Value>
+          </>
+        ) : null}
         {filled(o.street) || filled(o.city) ? (
           <>
             <br />
@@ -25,6 +31,12 @@ export function DatenschutzDe({ features }: { features: Features }) {
           <>
             <br />
             E-Mail: <Value>{o.email}</Value>
+          </>
+        ) : null}
+        {filled(o.phone) ? (
+          <>
+            <br />
+            Telefon: {o.phone}
           </>
         ) : null}
       </address>

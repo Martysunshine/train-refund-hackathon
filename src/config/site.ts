@@ -15,28 +15,29 @@ export const SITE = {
   /** Canonical origin without trailing slash. Overridden at runtime by SITE_URL. */
   defaultUrl: "http://localhost:3000",
   operator: {
-    /** Legal name, e.g. "Muster GmbH" or full name of a sole trader. */
-    name: "Sean Janke",
-    /** Persons authorised to represent (for a GmbH: Geschäftsführer). Empty string for a private person. */
+    /** Legal name, e.g. "Muster GmbH" or the trading name of a sole trader. */
+    name: "JNK Studios Sean Janke",
+    /** Owner of a sole proprietorship, shown under the name. Empty to hide. */
+    owner: "Sean Janke",
+    /** Persons authorised to represent (for a GmbH: Geschäftsführer). Empty for a sole trader. */
     representedBy: "",
-    // Left blank on purpose (hackathon prototype run by a private person): blank fields are not shown.
-    street: "",
-    postalCode: "",
-    city: "",
+    street: "Bodenseestraße 8",
+    postalCode: "16341",
+    city: "Panketal",
     country: "Deutschland",
-    email: "",
+    email: "info@bahnrefund.com",
     /** Optional. Leave empty to hide. */
-    phone: "",
+    phone: "+49 157 59717515",
     /** e.g. "Amtsgericht Berlin-Charlottenburg, HRB 123456". Leave empty if not registered. */
     register: "",
     /** USt-IdNr. per § 27a UStG. Leave empty if none. */
-    vatId: "",
+    vatId: "DE366576996",
     /** Responsible for content per § 18 Abs. 2 MStV (name and address). */
-    contentResponsible: "Sean Janke",
+    contentResponsible: "Sean Janke, Bodenseestraße 8, 16341 Panketal",
   },
   /**
-   * What this site is, stated openly on every page: a hackathon prototype, not a registered business.
-   * The operator is a private person; the hackathon host is named only as the host.
+   * What this site is, stated openly on every page: a prototype built at a hackathon.
+   * The operator is named above; the hackathon host is named only as the host.
    */
   project: {
     host: "Layla AI",

@@ -5,335 +5,8 @@
  */
 
 /* ------------------------------------------------------------------ */
-/* Header                                                              */
-/* ------------------------------------------------------------------ */
-
-.site-header {
-  position: relative;
-  z-index: 40;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-}
-
-.site-header-inner {
-  min-height: var(--header-h);
-  gap: var(--space-4);
-}
-
-.site-logo {
-  gap: 10px;
-  color: var(--ink);
-  font-size: 1.0625rem;
-  font-weight: var(--weight-bold);
-  letter-spacing: -0.02em;
-  text-decoration: none;
-  border-radius: var(--radius-sm);
-}
-
-.site-logo:hover {
-  color: var(--ink);
-}
-
-.site-logo-mark {
-  flex: none;
-  width: 30px;
-  height: 30px;
-}
-
-.site-nav {
-  gap: var(--space-5);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-}
-
-.site-nav a {
-  color: var(--muted);
-  text-decoration: none;
-  transition: color var(--dur-fast) var(--ease);
-}
-
-.site-nav a:hover {
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.site-nav .site-nav-cta {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  color: var(--green);
-  font-weight: var(--weight-semibold);
-  transition:
-    border-color var(--dur-fast) var(--ease),
-    background-color var(--dur-fast) var(--ease);
-}
-
-.site-nav .site-nav-cta:hover {
-  border-color: var(--green);
-  background: var(--green-tint);
-  color: var(--green-strong);
-}
-
-/* ------------------------------------------------------------------ */
-/* Hero                                                                */
-/* ------------------------------------------------------------------ */
-
-.hero {
-  display: block;
-  padding: var(--space-6) 0 var(--space-8);
-  background: var(--soft);
-  border-bottom: 1px solid var(--line);
-}
-
-.hero-inner {
-  display: grid;
-  gap: var(--space-5);
-  align-items: center;
-}
-
-.eyebrow {
-  margin: 0 0 var(--space-3);
-  color: var(--green);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.hero-title {
-  max-width: 19ch;
-  margin: 0 0 var(--space-4);
-  font-size: var(--text-3xl);
-  font-weight: var(--weight-bold);
-  line-height: var(--leading-tight);
-  letter-spacing: -0.03em;
-}
-
-.hero-lede {
-  max-width: 36rem;
-  margin: 0 0 var(--space-5);
-  color: var(--muted);
-  font-size: var(--text-lg);
-  line-height: 1.5;
-}
-
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin: 0 0 var(--space-5);
-}
-
-.hero-trust {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--ink);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-}
-
-.hero-trust li {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.hero-trust li::before {
-  content: "";
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  border-radius: 50%;
-  background: var(--green-tint)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.3l2.6 2.5L13 6.4' fill='none' stroke='%23235640' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    center / 18px 18px no-repeat;
-}
-
-/* Train render */
-.hero-train {
-  position: relative;
-  margin-inline: calc(var(--gutter) * -1);
-}
-
-.hero-train-stage {
-  --tilt-x: 0deg;
-  --tilt-y: 0deg;
-  transform: perspective(1400px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
-  transition: transform 600ms var(--ease);
-  animation: hero-train-enter 900ms var(--ease) both;
-}
-
-.hero-train-picture,
-.hero-train-img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.hero-train-img {
-  /* The render ends in a cut-off carriage on the left; fade it into the band. */
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%);
-  mask-image: linear-gradient(to right, transparent 0, #000 22%);
-  user-select: none;
-}
-
-@keyframes hero-train-enter {
-  from {
-    opacity: 0;
-    translate: -32px 0;
-  }
-}
-
-/* Example estimate, laid over the render on larger screens */
-.hero-example {
-  display: none;
-  margin: 0;
-  padding: 0;
-  background: none;
-  border-radius: 0;
-}
-
-.example-ticket {
-  max-width: none;
-  margin: 0;
-  overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-raised);
-}
-
-.example-ticket-head {
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--line);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-}
-
-.example-ticket-brand {
-  color: var(--ink);
-}
-
-.tag {
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--soft-2);
-  color: var(--muted);
-  font-size: 0.6875rem;
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.example-ticket-body {
-  align-items: flex-start;
-  gap: var(--space-1);
-  padding: var(--space-4);
-  text-align: left;
-}
-
-.example-ticket-label {
-  color: var(--muted);
-  font-size: var(--text-xs);
-}
-
-.example-ticket-amount {
-  font-size: 2.25rem;
-  font-weight: var(--weight-bold);
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.chip {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--green-tint);
-  color: var(--green-strong);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
-}
-
-.example-ticket-route {
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-  padding-top: var(--space-3);
-  border-top: 1px dashed var(--line);
-  color: var(--ink);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
-}
-
-.example-ticket-line {
-  position: relative;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--green);
-}
-
-.example-ticket-line::after {
-  content: "";
-  position: absolute;
-  right: -3px;
-  top: -3px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--lime);
-  box-shadow: 0 0 0 2px var(--green);
-}
-
-.example-ticket-foot {
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px dashed var(--line);
-  color: var(--subtle);
-  font-size: var(--text-xs);
-  text-align: left;
-}
-
-.hero-example-note {
-  margin-top: var(--space-2);
-  color: var(--subtle);
-  font-size: var(--text-xs);
-  text-align: left;
-}
-
-/* ------------------------------------------------------------------ */
 /* Cards and calculator                                                */
 /* ------------------------------------------------------------------ */
-
-.card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  padding: var(--space-5) var(--space-4) var(--space-6);
-}
-
-.calc-card {
-  --journey-bleed: var(--space-4);
-  position: relative;
-  z-index: 1;
-  max-width: var(--content-max);
-  margin: calc(var(--space-7) * -1) auto 0;
-  scroll-margin-top: var(--space-4);
-}
-
-.calc-title {
-  margin: 0 0 var(--space-4);
-  font-size: var(--text-2xl);
-  font-weight: var(--weight-bold);
-  letter-spacing: -0.02em;
-}
 
 .calc-intro {
   margin: var(--space-4) 0 0;
@@ -481,7 +154,7 @@
   color: var(--ink);
   font-size: 1rem;
   line-height: 1.4;
-  box-shadow: 0 1px 1px rgb(24 54 45 / 0.04);
+  box-shadow: 0 1px 1px rgb(17 19 24 / 0.04);
   transition:
     border-color var(--dur-fast) var(--ease),
     box-shadow var(--dur-fast) var(--ease);
@@ -522,7 +195,7 @@
 .field-select {
   appearance: none;
   padding-right: 42px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23536760' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%235C5F66' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-position: right 14px center;
   background-repeat: no-repeat;
   background-size: 16px 16px;
@@ -671,7 +344,7 @@ input[type="date"].field-control {
   border-color: var(--green);
   background: var(--green);
   color: #fff;
-  box-shadow: 0 1px 2px rgb(24 54 45 / 0.16);
+  box-shadow: 0 1px 2px rgb(17 19 24 / 0.16);
 }
 
 .btn-primary:hover {
@@ -1015,7 +688,7 @@ input[type="date"].field-control {
   flex: none;
   width: 16px;
   height: 16px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23235640' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%235C5F66' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
     center / 16px 16px no-repeat;
   transition: transform var(--dur) var(--ease);
 }
@@ -1150,156 +823,6 @@ input[type="date"].field-control {
 }
 
 /* ------------------------------------------------------------------ */
-/* How it works                                                        */
-/* ------------------------------------------------------------------ */
-
-.how,
-.faq {
-  max-width: var(--content-max);
-  margin-inline: auto;
-  padding: var(--space-8) 0 0;
-}
-
-.how h2,
-.faq h2 {
-  margin: 0 0 var(--space-5);
-  font-size: var(--text-2xl);
-  font-weight: var(--weight-bold);
-  letter-spacing: -0.02em;
-}
-
-.how-steps {
-  position: relative;
-  gap: var(--space-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-}
-
-.how-step {
-  position: relative;
-  padding: 0 0 0 56px;
-  counter-increment: step;
-}
-
-.how-step::before {
-  content: counter(step);
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--soft);
-  color: var(--green);
-  font-size: var(--text-md);
-  font-weight: var(--weight-bold);
-  font-variant-numeric: tabular-nums;
-}
-
-.how-step h3 {
-  margin: 0 0 var(--space-1);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-}
-
-.how-step p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
-/* ------------------------------------------------------------------ */
-/* FAQ                                                                 */
-/* ------------------------------------------------------------------ */
-
-.faq-list {
-  border-top: 1px solid var(--line);
-}
-
-.faq-item {
-  padding: 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.faq-item summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  min-height: 56px;
-  padding: var(--space-3) 0;
-  color: var(--ink);
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
-  list-style: none;
-  cursor: pointer;
-  transition: color var(--dur-fast) var(--ease);
-}
-
-.faq-item summary:hover {
-  color: var(--green);
-}
-
-.faq-item p {
-  max-width: 62ch;
-  margin: 0;
-  padding: 0 0 var(--space-5);
-  color: var(--muted);
-}
-
-.faq-more {
-  margin: var(--space-5) 0 0;
-}
-
-/* ------------------------------------------------------------------ */
-/* Footer                                                              */
-/* ------------------------------------------------------------------ */
-
-.site-footer {
-  margin-top: var(--space-9);
-  padding: var(--space-6) 0 var(--space-7);
-  border-top: 1px solid var(--line);
-  background: var(--soft);
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-
-.site-footer-inner {
-  gap: var(--space-5);
-}
-
-.site-footer-text p {
-  max-width: 60ch;
-  margin: 0 0 var(--space-2);
-}
-
-.site-footer-text strong {
-  color: var(--ink);
-}
-
-.site-footer-nav {
-  flex: none;
-  gap: var(--space-2) var(--space-5);
-  align-content: flex-start;
-}
-
-.site-footer-nav a {
-  color: var(--ink);
-  font-weight: var(--weight-medium);
-  text-decoration: none;
-}
-
-.site-footer-nav a:hover {
-  color: var(--green);
-  text-decoration: underline;
-}
-
-/* ------------------------------------------------------------------ */
 /* Content pages: legal, demo, status                                  */
 /* ------------------------------------------------------------------ */
 
@@ -1368,11 +891,6 @@ input[type="date"].field-control {
   font-weight: var(--weight-semibold);
 }
 
-.card > h2:first-child,
-.card > h3:first-child {
-  margin-top: 0;
-}
-
 @media (max-width: 639.98px) {
   /* Label above value: long values wrap left-aligned instead of ragged right. */
   .review-list > div {
@@ -1410,10 +928,6 @@ input[type="date"].field-control {
 /* ------------------------------------------------------------------ */
 
 @media (max-width: 639.98px) {
-  .site-nav .site-nav-cta {
-    min-height: 40px;
-  }
-
   /* Answer options keep their natural width and grow to fill each row, so rows end flush.
      Sized so "Ja / Nein / Unsicher" fits one row at 360 px, also inside the context panel. */
   .field-radios--inline .radio-options {
@@ -1436,95 +950,9 @@ input[type="date"].field-control {
 }
 
 @media (min-width: 640px) {
-  .hero {
-    padding-top: var(--space-7);
-  }
-
-  .hero-example {
-    display: block;
-    position: absolute;
-    left: var(--gutter);
-    bottom: -8px;
-    width: 252px;
-  }
-
-  .hero-train {
-    padding-bottom: var(--space-6);
-  }
-
-  .card {
-    padding: var(--space-6) var(--space-6) var(--space-7);
-  }
-
-  .calc-card {
-    --journey-bleed: var(--space-6);
-  }
-
   .result {
     padding: var(--space-6);
   }
-
-  .how-steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-6);
-  }
-
-  .how-step {
-    padding: 56px 0 0;
-  }
-
-  /* The three steps sit on the same rail as the journey line. */
-  .how-steps::before {
-    content: "";
-    position: absolute;
-    left: 20px;
-    right: 0;
-    top: 19px;
-    height: 2px;
-    background: var(--line);
-  }
-
-  .how-step::before {
-    z-index: 1;
-  }
 }
 
-@media (min-width: 1024px) {
-  .hero {
-    padding: var(--space-8) 0 calc(var(--space-9) + var(--space-5));
-  }
 
-  .hero-inner {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: var(--space-6);
-  }
-
-  .hero-train {
-    margin-inline: 0 calc(var(--gutter) * -1);
-    padding-bottom: 0;
-  }
-
-  .hero-example {
-    left: -8px;
-    bottom: -40px;
-  }
-
-  .calc-card {
-    margin-top: calc(var(--space-9) * -1);
-  }
-}
-
-/* Wide screens have room beside the page column: let the render run past it. */
-@media (min-width: 1280px) {
-  .hero-train {
-    margin-right: calc(var(--gutter) * -1 - 56px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-train-stage {
-    animation: none;
-    transform: none;
-    transition: none;
-  }
-}

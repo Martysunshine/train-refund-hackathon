@@ -29,6 +29,12 @@ export async function chooseRadio(page: Page, group: string, option: string) {
   await page.getByRole("group", { name: group }).getByLabel(option, { exact: true }).check();
 }
 
+/** The start screen shows two doors; this opens the by-hand form. */
+export async function openForm(page: Page) {
+  await page.getByTestId("manual-door").click();
+  await expect(page.getByLabel("Welche Fahrkarte hattest du?")).toBeVisible();
+}
+
 export async function fillJourney(page: Page, j: Journey = {}) {
   await page.getByLabel("Welche Fahrkarte hattest du?").selectOption(j.ticket ?? "db_single");
   await page.getByLabel("Wie ist deine Reise verlaufen?").selectOption(j.outcome ?? "arrived_none");

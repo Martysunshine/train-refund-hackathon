@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { berlinDaysAgo } from "./helpers";
+import { berlinDaysAgo, openForm } from "./helpers";
 
 test("German by default; switching to English keeps typed values and re-renders in place", async ({ page }) => {
   await page.goto("/");
+  await openForm(page);
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Zug verspätet?");
 

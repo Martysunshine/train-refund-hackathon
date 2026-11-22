@@ -14,6 +14,12 @@ export function ImpressumEn() {
       <h2>Information pursuant to § 5 DDG</h2>
       <address>
         <Value>{o.name}</Value>
+        {filled(o.owner) ? (
+          <>
+            <br />
+            <Value>{o.owner}</Value>
+          </>
+        ) : null}
         {filled(o.street) ? (
           <>
             <br />
@@ -77,12 +83,11 @@ export function ImpressumEn() {
         <Value>{o.contentResponsible}</Value>
       </p>
 
-      <h2>Hackathon project, not a business</h2>
+      <h2>Hackathon project</h2>
       <p>
         {SITE.name} is a prototype built by a team from {SITE.project.team} at a hackathon run by {SITE.project.host}. The
-        sole operator of this website is {o.name}, as a private person. {SITE.project.host} ran the hackathon but is not
-        the operator of this website. There is no business: no company, no commercial register or other register entry and
-        no VAT ID. The service is free and non-commercial, and may be changed or discontinued at any time.
+        sole operator of this website is {o.name}. {SITE.project.host} ran the hackathon but is not the operator of this
+        website. The service is free and may be changed or discontinued at any time.
       </p>
 
       <h2>Independence</h2>

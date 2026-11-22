@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { berlinDaysAgo, expectNoHorizontalScroll, uniqueEmail } from "./helpers";
+import { berlinDaysAgo, expectNoHorizontalScroll, openForm, uniqueEmail } from "./helpers";
 
 /**
  * The first screen and the photo path. Ticket reading is mocked in the browser (page.route), so
@@ -46,14 +46,21 @@ test.beforeEach(async ({ page, context }) => {
   await page.goto("/");
 });
 
-test("both ways in are on the first screen: the upload box and the form, with no gate and no email field", async ({ page }) => {
+test("the first screen offers two doors, upload or by hand, and asks for no email address", async ({ page }) => {
   await expect(page.getByTestId("dropzone")).toContainText("Fahrkarte hochladen");
-  await expect(page.getByTestId("dropzone")).toContainText("Sofort-Ergebnis");
-  await expect(page.getByTestId("dropzone")).toContainText("Strg+V");
-  await expect(page.getByTestId("upload").getByText("oder gib die Fahrt selbst ein", { exact: true })).toBeVisible();
-  await expect(page.getByLabel("Welche Fahrkarte hattest du?")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Selbst eingeben" })).toHaveCount(0);
+  await expect(page.getByTestId("dropzone")).toContainText("JPG, PNG, WebP oder PDF");
+  await expect(page.getByTestId("manual-door")).toContainText("Fahrt selbst eingeben");
+  await expect(page.getByLabel("Welche Fahrkarte hattest du?")).toHaveCount(0);
   await expect(page.getByLabel("Deine E-Mail-Adresse")).toHaveCount(0);
+
+  await page.getByTestId("manual-door").click();
+  await expect(page.getByLabel("Welche Fahrkarte hattest du?")).toBeVisible();
+  await expect(page.getByTestId("dropzone")).toHaveCount(0);
+
+  // "Zurück" leads back to both doors.
+  await page.getByTestId("back").click();
+  await expect(page.getByTestId("dropzone")).toBeVisible();
+  await expect(page.getByTestId("manual-door")).toBeVisible();
 });
 
 test("the form works without uploading, and an upload needs no email address", async ({ page }) => {
@@ -78,6 +85,7 @@ test("pasting a screenshot (Strg+V) is read like an upload", async ({ page }) =>
 });
 
 test("pasting text does nothing and does not stop the paste", async ({ page }) => {
+  await openForm(page);
   const field = page.getByLabel("Gezahlter Fahrpreis in Euro");
   await page.getByLabel("Welche Fahrkarte hattest du?").selectOption("db_single");
   await page.getByLabel("Wie ist deine Reise verlaufen?").selectOption("arrived_none");
@@ -190,8 +198,8 @@ test("a photo with missing details opens the form pre-filled and says what to ch
   await mockReader(page, { json: { extraction: { ...EXTRACTION, fareAmount: null } } });
   await uploadPhoto(page);
   await expect(page.getByTestId("photo-notice")).toContainText("Den Fahrpreis konnten wir nicht lesen.");
-  // The upload box stays on the page, so a clearer screenshot can be tried at once.
-  await expect(page.getByTestId("dropzone")).toBeVisible();
+  // "Zurück" leads back to the upload door, so a clearer screenshot can be tried at once.
+  await expect(page.getByTestId("back")).toBeVisible();
   await expect(page.getByLabel("Welche Fahrkarte hattest du?")).toHaveValue("db_single");
   await expect(page.getByLabel("Reisedatum")).toHaveValue(TRAVEL_DATE);
   await expect(page.getByLabel("Gezahlter Fahrpreis in Euro")).toHaveValue("");
@@ -229,8 +237,8 @@ test("photo path at 360 px: no horizontal scroll, and no serious axe violations"
 test("English first screen", async ({ page }) => {
   await page.getByRole("group", { name: "Sprache" }).getByRole("link", { name: "English" }).click();
   await expect(page.getByTestId("dropzone")).toContainText("Upload your ticket");
-  await expect(page.getByTestId("dropzone")).toContainText("Ctrl/⌘+V");
-  await expect(page.getByTestId("upload").getByText("or enter the journey yourself", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("manual-door")).toContainText("Enter the journey yourself");
+  await page.getByTestId("manual-door").click();
   await expect(page.getByLabel("Which ticket did you have?")).toBeVisible();
 });
 

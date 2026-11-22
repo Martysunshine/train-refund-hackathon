@@ -1,25 +1,26 @@
 /*
  * Design tokens. Everything visual reads from here.
+ * Brand: ink #111318 and signal red #e2001a (the --green* names are kept as the primary-colour slots).
  * Names shared with src/app/globals.css (--ink, --muted, --line, --green, --lime, --soft,
  * --danger, --danger-soft, --focus, --radius) are redefined so this layer wins.
  */
 :root {
   /* Colour: brand */
-  --ink: #18362d;
-  --green: #235640;
-  --green-strong: #1a4231;
-  --green-tint: #e7f0ea;
-  --lime: #ddf49c; /* decoration only: almost no contrast on white */
-  --lime-strong: #c9ea6b;
+  --ink: #111318;
+  --green: #da0019; /* brand signal red (#e2001a), a touch darker for 4.5:1 on --soft and --green-tint */
+  --green-strong: #b50015;
+  --green-tint: #fdecee;
+  --lime: #fdd5da; /* decoration only: almost no contrast on white */
+  --lime-strong: #f9b8c1;
 
-  /* Colour: neutrals, tinted toward the brand green */
+  /* Colour: neutrals (warm grey "platform") */
   --surface: #ffffff;
-  --soft: #f4f8f4;
-  --soft-2: #ecf2ed;
-  --line: #dce5df;
-  --line-strong: #b9c8bf;
-  --muted: #536760; /* 6.0:1 on white, 5.6:1 on --soft */
-  --subtle: #5f716a; /* 5.2:1 on white, 4.8:1 on --soft, 4.6:1 on --soft-2: small print */
+  --soft: #f4f4f2;
+  --soft-2: #ececea;
+  --line: #e4e4e2;
+  --line-strong: #d3d3d0;
+  --muted: #5c5f66; /* 6.4:1 on white, 5.9:1 on --soft */
+  --subtle: #64676e; /* 5.8:1 on white, 5.3:1 on --soft, 4.9:1 on --soft-2: small print */
 
   /* Colour: states */
   --danger: #b3261e;
@@ -30,7 +31,7 @@
   --notice-line: #f0dcae;
   --info-soft: #eef4f8;
   --info-line: #cddce6;
-  --focus: #235640;
+  --focus: #111318;
 
   /* Type */
   /* System stack until the self-hosted face is wired in index.css. */
@@ -64,15 +65,15 @@
 
   /* Shape */
   --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 14px;
+  --radius: 12px;
+  --radius-lg: 20px;
   --radius-pill: 999px;
-  --shadow-card: 0 1px 2px rgb(24 54 45 / 0.05), 0 12px 32px -16px rgb(24 54 45 / 0.18);
-  --shadow-raised: 0 1px 2px rgb(24 54 45 / 0.08), 0 16px 40px -18px rgb(24 54 45 / 0.28);
+  --shadow-card: 0 1px 2px rgb(17 19 24 / 0.05), 0 12px 32px -16px rgb(17 19 24 / 0.18);
+  --shadow-raised: 0 1px 2px rgb(17 19 24 / 0.08), 0 16px 40px -18px rgb(17 19 24 / 0.28);
 
   /* Layout */
-  --page-max: 1120px;
-  --content-max: 760px;
+  --page-max: 1056px;
+  --content-max: 860px;
   --header-h: 64px;
   --journey-h: 56px;
 

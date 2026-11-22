@@ -5,6 +5,7 @@ import {
   chooseRadio,
   expectNoHorizontalScroll,
   fillJourney,
+  openForm,
   openOtherWays,
   sendClaim,
   submit,
@@ -15,6 +16,7 @@ import {
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
+  await openForm(page);
 });
 
 test("eligible journey: estimate, explanation, claim email first, DB online as an alternative", async ({ page }) => {

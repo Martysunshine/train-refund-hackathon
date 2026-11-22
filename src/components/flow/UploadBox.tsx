@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { useCopy } from "@/lib/i18n/client";
 import { ACCEPTED_TICKET_TYPES } from "@/lib/ticket/file";
@@ -21,9 +20,9 @@ function ticketFileFrom(files: FileList | null | undefined, items?: DataTransfer
 }
 
 /**
- * The upload box: drop a file, click to choose one, or paste a screenshot (Strg+V / ⌘V).
- * On a phone the file picker offers the camera and the gallery. It sits above the by-hand form,
- * so the visitor chooses between the two without any gate.
+ * The upload door: drop a file, click to choose one, or paste a screenshot (Strg+V / ⌘V)
+ * anywhere on the page while the doors are shown. On a phone the file picker offers the
+ * camera and the gallery.
  */
 export function UploadBox({ onFile }: Props) {
   const { start: copy } = useCopy();
@@ -43,66 +42,50 @@ export function UploadBox({ onFile }: Props) {
   }, [onFile]);
 
   return (
-    <div className="upload" data-testid="upload">
-      <p className="start-intro">{copy.intro}</p>
-      <label
-        className={`dropzone${over ? " dropzone--over" : ""}`}
-        htmlFor={id}
-        data-testid="dropzone"
-        onDragEnter={(e) => {
-          e.preventDefault();
-          setOver(true);
-        }}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setOver(true);
-        }}
-        onDragLeave={() => setOver(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setOver(false);
-          const file = ticketFileFrom(e.dataTransfer.files, e.dataTransfer.items);
+    <label
+      className={`door door--upload${over ? " door--over" : ""}`}
+      htmlFor={id}
+      data-testid="dropzone"
+      onDragEnter={(e) => {
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setOver(false);
+        const file = ticketFileFrom(e.dataTransfer.files, e.dataTransfer.items);
+        if (file) onFile(file);
+      }}
+    >
+      <input
+        id={id}
+        className="visually-hidden"
+        type="file"
+        accept={[...ACCEPTED_TICKET_TYPES, "image/*"].join(",")}
+        data-testid="photo-input"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
           if (file) onFile(file);
         }}
-      >
-        <input
-          id={id}
-          className="visually-hidden"
-          type="file"
-          accept={[...ACCEPTED_TICKET_TYPES, "image/*"].join(",")}
-          data-testid="photo-input"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            e.target.value = "";
-            if (file) onFile(file);
-          }}
-        />
-        <span className="dropzone-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 16V4" />
-            <path d="m7 9 5-5 5 5" />
-            <path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" />
-          </svg>
-        </span>
-        <span className="dropzone-body">
-          <span className="dropzone-title">
-            {copy.dropTitle}
-            <span className="start-badge">{copy.photoBadge}</span>
-          </span>
-          <span className="dropzone-text">{over ? copy.dropOver : copy.dropText}</span>
-          <span className="dropzone-sub">{copy.dropSub}</span>
-        </span>
-      </label>
-      <p className="start-privacy">
-        {copy.privacyNote}{" "}
-        {/* No prefetch: the page must not make any request of its own while the visitor fills in the form. */}
-        <Link href="/datenschutz" prefetch={false} className="text-link">
-          {copy.privacyLink}
-        </Link>
-      </p>
-      <p className="or-divider" aria-hidden="false">
-        <span>{copy.manualDivider}</span>
-      </p>
-    </div>
+      />
+      <span className="door-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 16V4" />
+          <path d="m7 9 5-5 5 5" />
+          <path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" />
+        </svg>
+      </span>
+      <span className="door-body">
+        <span className="door-title">{copy.dropTitle}</span>
+        <span className="door-text">{over ? copy.dropOver : copy.dropText}</span>
+      </span>
+      <span className="door-foot">{copy.dropSub}</span>
+    </label>
   );
 }

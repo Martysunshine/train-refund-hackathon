@@ -17,8 +17,8 @@ export function NutzungsbedingungenDe() {
         Website {SITE.name}. Die Angaben zum Anbieter stehen im <Link href="/impressum" prefetch={false}>Impressum</Link>.
       </p>
       <p>
-        {SITE.name} ist ein Hackathon-Prototyp, kein Unternehmen: {o.name} betreibt die Website als Privatperson, ohne
-        Gewinnabsicht. {SITE.project.host} hat den Hackathon veranstaltet und ist nicht Betreiber.
+        {SITE.name} ist ein Hackathon-Prototyp und kostenlos. {SITE.project.host} hat den Hackathon veranstaltet und ist
+        nicht Betreiber.
       </p>
 
       <h2>2. Was {SITE.name} macht, und was nicht</h2>

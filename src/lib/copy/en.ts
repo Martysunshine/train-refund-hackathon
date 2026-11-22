@@ -51,30 +51,14 @@ function articleFor(n: number): "a" | "an" {
 export const newTab = "(opens in a new tab)";
 
 export const hero = {
-  eyebrow: "Free · no commission · DB long-distance trains",
-  headline: "Train delayed? Get your money back.",
-  lede: "Upload a photo of your ticket or enter the journey yourself. You see straight away how much you are owed and get the finished claim by email. You send it to DB yourself.",
+  /** Two lines: the question, then the promise. */
+  headline: ["Train delayed?", "Get your money back."],
+  lede: "Upload a photo of your ticket and see straight away how much you are owed. Free, no commission.",
   cta: "Check now",
-  trust: ["Free, no commission", "Instant result from a photo", "Only your email is stored"],
-  example: {
-    tag: "Example",
-    label: "Possible compensation",
-    amount: "€40.00",
-    chip: "120 min delay · 50%",
-    from: "Berlin Hbf",
-    to: "Hamburg Hbf",
-    foot: "€80.00 fare. Example calculation.",
-    ariaLabel:
-      "Example: with an 80 euro fare and a 120-minute delay, the possible compensation is 40 euros.",
-    note: "Example only. DB checks every claim itself.",
-  },
 };
 
 export const nav = {
   homeLabel: "Home",
-  how: "How it works",
-  faq: "Questions",
-  check: "Check",
   skip: "Skip to the calculator",
 };
 
@@ -438,7 +422,7 @@ export const how = {
       body: "From 60 minutes' delay you get 25% of the fare, from 120 minutes 50%. For a return ticket, half the price counts. DB pays amounts from €4.",
     },
     {
-      title: "Get the claim by email and forward it",
+      title: "Forward the claim",
       body: "At the end, enter your email address. You receive the finished claim and the completed EU form. Add your name and bank details and forward it to DB. DB pays you directly.",
     },
   ],
@@ -487,9 +471,9 @@ export const faq: {
 
 export const footer = {
   hackathon: (host: string, team: string) =>
-    `A hackathon prototype: built by team ${team} at the hackathon run by ${host}. Not a registered business and not a commercial service.`,
-  independence: (product: string, operator: string) =>
-    `${product} is an independent service by ${operator} and is not affiliated with Deutsche Bahn AG.`,
+    `A hackathon prototype: built by team ${team} at the hackathon run by ${host}.`,
+  independence: (product: string) =>
+    `${product} is an independent service and is not affiliated with Deutsche Bahn AG.`,
   disclaimer:
     "All information is provided without guarantee and is not legal advice. DB checks every claim and makes its own decision.",
   impressum: "Legal notice",
@@ -529,14 +513,15 @@ export const lookup = {
 
 export const start = {
   title: "What are you owed?",
-  intro:
-    "Drop a screenshot or photo of your ticket into the box and see what you are owed straight away. Or enter the journey yourself below. We only need your email address at the very end.",
+  intro: "Choose how you want to start. We only need your email address at the end.",
   dropTitle: "Upload your ticket",
-  photoBadge: "Instant result",
-  dropText: "Drop a screenshot or photo here, paste it with Ctrl/⌘+V, or tap to choose a file.",
+  dropText: "Drag a photo or screenshot here or click. You see straight away what you are owed.",
   dropOver: "Release to upload",
-  dropSub: "JPG, PNG, WebP or PDF, up to 5 MB. We read the ticket and do not store it.",
-  manualDivider: "or enter the journey yourself",
+  dropSub: "JPG, PNG, WebP or PDF · up to 5 MB",
+  manualTitle: "Enter the journey yourself",
+  manualText: "No ticket to hand? Enter the ticket, fare and delay in a few steps.",
+  manualCta: "Let’s go",
+  back: "Back",
   privacyNote: "The only thing we store is your email address, and only when you ask for the claim by email.",
   privacyLink: "Privacy",
   startOver: "Start again",
@@ -675,7 +660,6 @@ export const meta = {
 };
 
 export const chrome = {
-  mainNav: "Main navigation",
   legalNav: "Legal",
   language: {
     label: "Language",

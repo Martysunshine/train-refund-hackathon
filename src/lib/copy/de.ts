@@ -20,30 +20,14 @@ import { formatCents, formatMinutes, spokenCents } from "./format";
 export const newTab: string = "(öffnet in einem neuen Tab)";
 
 export const hero = {
-  eyebrow: "Kostenlos · ohne Provision · DB-Fernverkehr",
-  headline: "Zug verspätet? Hol dir dein Geld zurück.",
-  lede: "Lade ein Foto deiner Fahrkarte hoch oder gib die Fahrt selbst ein. Du siehst sofort, wie viel dir zusteht, und bekommst den fertigen Antrag per E-Mail. Den schickst du selbst an die DB.",
+  /** Two lines: the question, then the promise. */
+  headline: ["Zug verspätet?", "Hol dir dein Geld zurück."],
+  lede: "Foto der Fahrkarte hochladen und sofort sehen, wie viel dir zusteht. Kostenlos, ohne Provision.",
   cta: "Jetzt prüfen",
-  trust: ["Kostenlos, ohne Provision", "Sofort-Ergebnis per Foto", "Gespeichert wird nur deine E-Mail"],
-  example: {
-    tag: "Beispiel",
-    label: "Mögliche Entschädigung",
-    amount: "40,00 €",
-    chip: "120 Min. Verspätung · 50 %",
-    from: "Berlin Hbf",
-    to: "Hamburg Hbf",
-    foot: "80,00 € Fahrpreis. Beispielrechnung.",
-    ariaLabel:
-      "Beispiel: Bei 80 Euro Fahrpreis und 120 Minuten Verspätung beträgt die mögliche Entschädigung 40 Euro.",
-    note: "Beispiel. Die DB prüft jeden Anspruch selbst.",
-  },
 };
 
 export const nav = {
   homeLabel: "Startseite",
-  how: "So funktioniert’s",
-  faq: "Fragen",
-  check: "Prüfen",
   skip: "Zum Rechner springen",
 };
 
@@ -407,7 +391,7 @@ export const how = {
       body: "Ab 60 Minuten Verspätung 25 %, ab 120 Minuten 50 % des Fahrpreises. Bei Hin- und Rückfahrt zählt der halbe Preis. Die DB zahlt ab 4 €.",
     },
     {
-      title: "Antrag per E-Mail bekommen und weiterleiten",
+      title: "Antrag weiterleiten",
       body: "Gib am Ende deine E-Mail-Adresse ein. Du bekommst den fertigen Antrag und das ausgefüllte EU-Formular. Name und Bankverbindung ergänzen, an die DB weiterleiten. Die DB zahlt direkt an dich.",
     },
   ],
@@ -456,9 +440,9 @@ export const faq: {
 
 export const footer = {
   hackathon: (host: string, team: string) =>
-    `Prototyp eines Hackathon-Projekts: entstanden im Team ${team} beim Hackathon von ${host}. Kein registriertes Unternehmen, kein kommerzielles Angebot.`,
-  independence: (product: string, operator: string) =>
-    `${product} ist ein unabhängiges Angebot von ${operator} und steht in keiner Verbindung zur Deutschen Bahn AG.`,
+    `Prototyp eines Hackathon-Projekts: entstanden im Team ${team} beim Hackathon von ${host}.`,
+  independence: (product: string) =>
+    `${product} ist ein unabhängiges Angebot und steht in keiner Verbindung zur Deutschen Bahn AG.`,
   disclaimer:
     "Alle Angaben ohne Gewähr und keine Rechtsberatung. Die DB prüft jeden Antrag und entscheidet selbst.",
   impressum: "Impressum",
@@ -498,14 +482,15 @@ export const lookup = {
 
 export const start = {
   title: "Was steht dir zu?",
-  intro:
-    "Zieh einen Screenshot oder ein Foto deiner Fahrkarte in das Feld und sieh sofort, was dir zusteht. Oder gib die Fahrt weiter unten selbst ein. Deine E-Mail-Adresse brauchen wir erst ganz am Ende.",
+  intro: "Wähle, wie du anfangen möchtest. Deine E-Mail brauchen wir erst am Ende.",
   dropTitle: "Fahrkarte hochladen",
-  photoBadge: "Sofort-Ergebnis",
-  dropText: "Screenshot oder Foto hierher ziehen, mit Strg+V einfügen oder tippen, um eine Datei zu wählen.",
+  dropText: "Foto oder Screenshot hierher ziehen oder klicken. Du siehst sofort, was dir zusteht.",
   dropOver: "Zum Hochladen loslassen",
-  dropSub: "JPG, PNG, WebP oder PDF, bis 5 MB. Wir lesen die Fahrkarte und speichern sie nicht.",
-  manualDivider: "oder gib die Fahrt selbst ein",
+  dropSub: "JPG, PNG, WebP oder PDF · bis 5 MB",
+  manualTitle: "Fahrt selbst eingeben",
+  manualText: "Keine Fahrkarte zur Hand? Gib Fahrkarte, Preis und Verspätung in wenigen Schritten ein.",
+  manualCta: "Los geht’s",
+  back: "Zurück",
   privacyNote: "Gespeichert wird nur deine E-Mail-Adresse, und nur wenn du den Antrag per E-Mail anforderst.",
   privacyLink: "Datenschutz",
   startOver: "Neu starten",
@@ -646,7 +631,6 @@ export const meta = {
 };
 
 export const chrome = {
-  mainNav: "Hauptnavigation",
   legalNav: "Rechtliches",
   language: {
     label: "Sprache",

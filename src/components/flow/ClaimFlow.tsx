@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CalculatorForm } from "@/components/calculator/CalculatorForm";
 import { EMPTY_FORM, type FormValues } from "@/components/calculator/form-model";
@@ -24,8 +25,11 @@ type Notice = { kind: "issues"; issues: ReadIssue[] } | { kind: "error"; code: P
 type Stage =
   | { kind: "reading" }
   | { kind: "quick"; reading: TicketReading & { ticketType: TicketType } }
-  /** The upload box and the by-hand form, both on the page. `initial` carries what a photo gave. */
-  | { kind: "form"; initial?: { values: FormValues; journey: JourneyDetails }; notice?: Notice };
+  /**
+   * The two doors (upload, by hand), or the by-hand form once it is opened. `initial` carries
+   * what a photo gave; it and a failed read (`notice`) open the form.
+   */
+  | { kind: "form"; initial?: { values: FormValues; journey: JourneyDetails }; notice?: Notice; manual?: boolean };
 
 const READ_TIMEOUT_MS = 90_000;
 
@@ -52,10 +56,10 @@ function formFrom(reading: TicketReading): { values: FormValues; journey: Journe
 }
 
 /**
- * The whole check on one card. Both ways in are on the page from the start: an upload box (drop,
- * click or paste a screenshot, instant result) and, below it, the by-hand form. Either ends at the
- * result on the site and the button that emails the claim to the passenger, who enters their
- * email address only there.
+ * The whole check. It starts with two doors side by side: upload a ticket (drop, click or paste a
+ * screenshot, instant result) or enter the journey by hand, which opens the form card. Either
+ * ends at the result on the site and the button that emails the claim to the passenger, who
+ * enters their email address only there. Without the ticket reader the form is shown at once.
  */
 export function ClaimFlow({ features }: { features: ClientFeatures }) {
   const t = useCopy();
@@ -104,7 +108,7 @@ export function ClaimFlow({ features }: { features: ClientFeatures }) {
       setDemoRead(Boolean(data.demo));
       if (!response.ok || !data.extraction) {
         track("photo_failed");
-        show({ kind: "form", notice: { kind: "error", code: photoError(response.status, data.error) } });
+        show({ kind: "form", notice: { kind: "error", code: photoError(response.status, data.error) }, manual: true });
         return;
       }
       track("photo_read");
@@ -118,7 +122,7 @@ export function ClaimFlow({ features }: { features: ClientFeatures }) {
     } catch {
       if (id !== request.current) return;
       track("photo_failed");
-      show({ kind: "form", notice: { kind: "error", code: "read_failed" } });
+      show({ kind: "form", notice: { kind: "error", code: "read_failed" }, manual: true });
     }
   }
 
@@ -126,6 +130,10 @@ export function ClaimFlow({ features }: { features: ClientFeatures }) {
     request.current += 1;
     setDemoRead(false);
     show({ kind: "form" });
+  }
+
+  function openManual() {
+    show({ kind: "form", manual: true });
   }
 
   const demoNotice =
@@ -168,8 +176,10 @@ export function ClaimFlow({ features }: { features: ClientFeatures }) {
       )
     ) : null;
 
-  // The "start again" link is only needed once a photo has been read or has failed.
-  const showRestart = stage.kind !== "form" || Boolean(stage.initial || stage.notice);
+  // The doors come first; the form card replaces them once opened or filled from a photo.
+  const formOpen = stage.kind === "form" && (!features.photoReading || stage.manual || Boolean(stage.initial));
+  // The "start again" link is for the photo path; the form card has its own back link.
+  const showRestart = stage.kind === "reading" || stage.kind === "quick";
 
   return (
     <div className="flow" ref={top} data-stage={stage.kind}>
@@ -210,19 +220,52 @@ export function ClaimFlow({ features }: { features: ClientFeatures }) {
         </>
       ) : null}
 
-      {stage.kind === "form" ? (
+      {stage.kind === "form" && !formOpen ? (
         <>
+          <div className="doors" data-testid="upload">
+            <UploadBox onFile={handlePhoto} />
+            <button type="button" className="door door--manual" onClick={openManual} data-testid="manual-door">
+              <span className="door-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+              </span>
+              <span className="door-body">
+                <span className="door-title">{t.start.manualTitle}</span>
+                <span className="door-text">{t.start.manualText}</span>
+              </span>
+              <span className="door-foot door-cta">
+                {t.start.manualCta}
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                  <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            </button>
+          </div>
+          <p className="start-privacy">
+            {t.start.privacyNote}{" "}
+            {/* No prefetch: the page must not make any request of its own while the visitor fills in the form. */}
+            <Link href="/datenschutz" prefetch={false} className="text-link">
+              {t.start.privacyLink}
+            </Link>
+          </p>
+        </>
+      ) : null}
+
+      {formOpen && stage.kind === "form" ? (
+        <div className="step-card">
           {demoNotice}
           {notice}
-          {features.photoReading ? <UploadBox onFile={handlePhoto} /> : null}
           <CalculatorForm
             key={formKey}
             features={features}
             initial={stage.initial}
             email={email}
             onEmailChange={setEmail}
+            onBack={features.photoReading ? restart : undefined}
           />
-        </>
+        </div>
       ) : null}
     </div>
   );
