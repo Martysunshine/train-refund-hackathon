@@ -2,7 +2,7 @@
  * What the site stores, at a glance: visits per day and the email addresses.
  *   npm run stats                 local or Postgres database (DATABASE_URL from .env.local)
  *   npm run stats:prod            production: the Cloudflare D1 database (needs `npx wrangler login`)
- *   add --days 90 for a longer period, --export for all addresses as CSV
+ *   add --days 90 for a longer period, --export for all addresses as CSV (totals at the end)
  * In PowerShell, pass options after the script name: npx tsx scripts/stats.ts --d1 --export
  */
 import { execSync } from "node:child_process";
@@ -43,6 +43,9 @@ if (args.includes("--export")) {
   const rows = await query("SELECT email, locale, created_at, claims_sent FROM contacts ORDER BY created_at");
   console.log("email,locale,created_at,claims_sent");
   for (const r of rows) console.log([r.email, r.locale, new Date(String(r.created_at)).toISOString(), n(r.claims_sent)].join(","));
+  // The totals go to stderr: they show in the terminal but stay out of a CSV file made with `> file.csv`.
+  const claims = rows.reduce((sum, r) => sum + n(r.claims_sent), 0);
+  console.error(`\nTotal: ${rows.length} email addresses, ${claims} claim emails sent`);
   process.exit(0);
 }
 
