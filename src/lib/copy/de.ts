@@ -460,6 +460,7 @@ export const footer = {
   disclaimer:
     "Alle Angaben ohne Gewähr und keine Rechtsberatung. Die DB prüft jeden Antrag und entscheidet selbst.",
   impressum: "Impressum",
+  terms: "Nutzungsbedingungen",
   privacy: "Datenschutz",
   contact: "Kontakt",
   lookupAttribution: "Verspätungsarchiv: bahnhoftafel.de",
@@ -605,6 +606,10 @@ export const claimEmail = {
     generic: "Das Senden hat nicht geklappt. Versuche es noch einmal, oder kopiere den Antrag unten.",
   },
   unavailable: "Der E-Mail-Versand ist hier nicht eingerichtet. Kopiere den Antrag und lade das Formular unten herunter.",
+  legalBefore: "Es gelten die",
+  termsLink: "Nutzungsbedingungen",
+  legalAnd: "und die",
+  privacyLink: "Datenschutzerklärung",
   copyText: "Antragstext kopieren",
   copied: "Kopiert",
   otherWays: "Andere Wege: online bei der DB oder Formular selbst ausfüllen",

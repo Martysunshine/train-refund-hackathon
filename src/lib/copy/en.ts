@@ -491,6 +491,7 @@ export const footer = {
   disclaimer:
     "All information is provided without guarantee and is not legal advice. DB checks every claim and makes its own decision.",
   impressum: "Legal notice",
+  terms: "Terms of use",
   privacy: "Privacy",
   contact: "Contact",
   lookupAttribution: "Delay archive: bahnhoftafel.de",
@@ -634,6 +635,10 @@ export const claimEmail = {
     generic: "Sending did not work. Try again, or copy the claim below.",
   },
   unavailable: "Sending email is not set up here. Copy the claim and download the form below.",
+  legalBefore: "Our",
+  termsLink: "terms of use",
+  legalAnd: "and",
+  privacyLink: "privacy policy",
   copyText: "Copy claim text",
   copied: "Copied",
   otherWays: "Other ways: online with DB, or fill in the form yourself",

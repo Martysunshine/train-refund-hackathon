@@ -285,6 +285,20 @@ for (const path of ["/admin", "/agb", "/einreichen", "/demo/einreichen", "/statu
   });
 }
 
-test("footer has no terms link any more", async ({ page }) => {
+test("footer links to the terms of use, and the old commission terms (AGB) are gone", async ({ page, request }) => {
   await expect(page.locator("footer").getByRole("link", { name: "AGB" })).toHaveCount(0);
+  await expect(page.locator("footer").getByRole("link", { name: "Nutzungsbedingungen" })).toHaveAttribute("href", "/nutzungsbedingungen");
+  const terms = await (await request.get("/nutzungsbedingungen")).text();
+  expect(terms).toContain("Wir reichen keinen Antrag für dich ein");
+  expect(terms).toContain("keine Provision");
+  expect(terms).toContain("höchstens eine E-Mail alle 2 Minuten und höchstens 5 pro Tag");
+});
+
+test("the send button points to the terms and the privacy policy", async ({ page }) => {
+  await mockReader(page, { json: { extraction: EXTRACTION } });
+  await uploadPhoto(page);
+  await page.getByTestId("band-60to119").click();
+  const legal = page.getByTestId("claim-legal");
+  await expect(legal).toContainText("Es gelten die Nutzungsbedingungen und die Datenschutzerklärung.");
+  await expect(legal.getByRole("link", { name: "Nutzungsbedingungen" })).toHaveAttribute("href", "/nutzungsbedingungen");
 });

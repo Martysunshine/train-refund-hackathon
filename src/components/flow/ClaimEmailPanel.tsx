@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useMemo, useState } from "react";
 import { TextField } from "@/components/calculator/fields";
 import { looksLikeEmail } from "@/lib/claim-email/address";
@@ -258,6 +259,17 @@ export function ClaimEmailPanel(props: ClaimEmailPanelProps) {
             {state.kind === "sending" ? copy.sending : copy.button}
           </button>
           <p className="claim-email-free">{copy.free}</p>
+          <p className="claim-email-legal" data-testid="claim-legal">
+            {copy.legalBefore}{" "}
+            <Link href="/nutzungsbedingungen" prefetch={false} className="text-link">
+              {copy.termsLink}
+            </Link>{" "}
+            {copy.legalAnd}{" "}
+            <Link href="/datenschutz" prefetch={false} className="text-link">
+              {copy.privacyLink}
+            </Link>
+            {locale === "en" ? " apply." : "."}
+          </p>
         </div>
       ) : (
         <p className="notice notice--info">{copy.unavailable}</p>

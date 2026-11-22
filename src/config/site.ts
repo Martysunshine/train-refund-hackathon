@@ -39,7 +39,9 @@ export const SITE = {
     privacyUrl: "https://www.cloudflare.com/de-de/privacypolicy/",
   },
   /** Date the privacy notice was last reviewed (shown on /datenschutz). */
-  privacyUpdated: "21.11.2026",
+  privacyUpdated: "22.11.2026",
+  /** Date the terms of use were last reviewed (shown on /nutzungsbedingungen). */
+  termsUpdated: "22.11.2026",
 } as const;
 
 export function hasPlaceholder(value: string): boolean {

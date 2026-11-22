@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-for (const path of ["/impressum", "/datenschutz", "/kontakt"]) {
+for (const path of ["/impressum", "/nutzungsbedingungen", "/datenschutz", "/kontakt"]) {
   test(`legal page ${path} renders and is accessible`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator("h1")).toBeVisible();

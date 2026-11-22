@@ -407,6 +407,12 @@
   font-size: var(--text-sm);
 }
 
+.claim-email-legal {
+  margin: 0;
+  color: var(--subtle);
+  font-size: var(--text-sm);
+}
+
 .claim-email-status {
   margin: var(--space-3) 0 0;
   font-weight: var(--weight-semibold);
