@@ -13,18 +13,18 @@ for (const path of ["/impressum", "/nutzungsbedingungen", "/datenschutz", "/kont
   });
 }
 
-test("every page says it is a hackathon prototype, and the legal pages name the operator", async ({ page }) => {
+test("the legal pages name the operator, and no page calls the site a hackathon project", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByTestId("hackathon-note")).toContainText("Prototyp eines Hackathon-Projekts");
+  await expect(page.locator("main")).not.toContainText(/hackathon/i);
+  await expect(page.locator("footer")).not.toContainText(/hackathon/i);
   await page.goto("/impressum");
-  await expect(page.getByRole("heading", { name: "Hackathon-Projekt" })).toBeVisible();
   const article = page.locator("article");
   await expect(article).toContainText("JNK Studios Sean Janke");
   await expect(article).toContainText("Bodenseestraße 8");
   await expect(article).toContainText("16341 Panketal");
   await expect(article).toContainText("E-Mail: info@bahnrefund.com");
   await expect(article).toContainText("DE366576996");
-  await expect(article).toContainText("nicht Betreiber dieser Website");
+  await expect(article).not.toContainText(/hackathon/i);
   await expect(article).not.toContainText("BITTE AUSFÜLLEN");
   await page.goto("/datenschutz");
   await expect(page.locator("article address")).toContainText("JNK Studios Sean Janke");

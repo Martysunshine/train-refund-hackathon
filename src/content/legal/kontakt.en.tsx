@@ -22,7 +22,7 @@ export function KontaktEn() {
           </p>
         </>
       ) : (
-        <p>{SITE.name} is a hackathon prototype. There is currently no public contact address for this project.</p>
+        <p>There is currently no public contact address for {SITE.name}.</p>
       )}
 
       <h2>Questions about your claim with DB</h2>

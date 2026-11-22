@@ -26,6 +26,26 @@ export class AgentRefusalError extends Error {
   }
 }
 
+/**
+ * A log-safe summary of a failed read: the error class, the HTTP status and Anthropic's error
+ * type and message (for example 401 authentication_error, 404 not_found_error for an unknown
+ * model, 400 for a billing problem). Holds nothing from the ticket.
+ */
+export function describeAgentError(error: unknown): { name: string; status?: number; type?: string; message?: string } {
+  if (error instanceof Anthropic.APIError) {
+    const body = error.error as { error?: { type?: string; message?: string } } | undefined;
+    return {
+      name: error.name,
+      status: error.status,
+      type: body?.error?.type,
+      message: body?.error?.message?.slice(0, 200),
+    };
+  }
+  if (error instanceof AgentRefusalError) return { name: error.name };
+  if (error instanceof Error) return { name: error.name, message: error.message.slice(0, 200) };
+  return { name: "unknown" };
+}
+
 export function createClaudeAgent(apiKey: string): AgentModel {
   // Worst case about 2 × 40 s; the browser shows the by-hand form if it takes longer.
   const client = new Anthropic({ apiKey, maxRetries: 1, timeout: 40_000 });

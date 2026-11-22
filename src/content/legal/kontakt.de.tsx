@@ -20,7 +20,7 @@ export function KontaktDe() {
         </>
       ) : (
         <p>
-          {SITE.name} ist ein Hackathon-Prototyp. Für dieses Projekt gibt es derzeit keine öffentliche Kontaktadresse.
+          Für {SITE.name} gibt es derzeit keine öffentliche Kontaktadresse.
         </p>
       )}
 

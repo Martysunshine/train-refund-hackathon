@@ -16,7 +16,6 @@ export async function SiteFooter({ showLookupAttribution = false }: { showLookup
           </p>
           <p>{footer.independence(SITE.name)}</p>
           <p>{footer.disclaimer}</p>
-          <p data-testid="hackathon-note">{footer.hackathon(SITE.project.host, SITE.project.team)}</p>
           {showLookupAttribution ? (
             <p>
               <ExternalLink href="https://developer.bahnhoftafel.de/" className="text-link">

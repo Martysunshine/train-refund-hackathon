@@ -35,14 +35,6 @@ export const SITE = {
     /** Responsible for content per § 18 Abs. 2 MStV (name and address). */
     contentResponsible: "Sean Janke, Bodenseestraße 8, 16341 Panketal",
   },
-  /**
-   * What this site is, stated openly on every page: a prototype built at a hackathon.
-   * The operator is named above; the hackathon host is named only as the host.
-   */
-  project: {
-    host: "Layla AI",
-    team: "Los Angeles",
-  },
   hosting: {
     name: "Cloudflare, Inc.",
     address: "101 Townsend St, San Francisco, CA 94107, USA",

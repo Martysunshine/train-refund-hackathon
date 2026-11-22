@@ -439,8 +439,6 @@ export const faq: {
 };
 
 export const footer = {
-  hackathon: (host: string, team: string) =>
-    `Prototyp eines Hackathon-Projekts: entstanden im Team ${team} beim Hackathon von ${host}.`,
   independence: (product: string) =>
     `${product} ist ein unabhängiges Angebot und steht in keiner Verbindung zur Deutschen Bahn AG.`,
   disclaimer:

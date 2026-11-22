@@ -1,4 +1,4 @@
-import { createClaudeAgent } from "@/lib/agent/claude";
+import { createClaudeAgent, describeAgentError } from "@/lib/agent/claude";
 import { SAMPLE_EXTRACTION } from "@/lib/agent/fake";
 import { demoReaderOn, readEnv } from "@/lib/config/env";
 import { createRateLimiter, isSameOrigin, json, withinIpLimit } from "@/lib/http/guards";
@@ -41,8 +41,9 @@ export async function POST(request: Request) {
   try {
     const extraction = await createClaudeAgent(apiKey!).extractTicket({ bytes, mediaType });
     return json({ extraction });
-  } catch {
-    console.info(JSON.stringify({ event: "ticket_read_failed" }));
+  } catch (error) {
+    // Why it failed (HTTP status and error type from Anthropic), never what the ticket said.
+    console.info(JSON.stringify({ event: "ticket_read_failed", ...describeAgentError(error) }));
     return json({ error: "read_failed" }, 502);
   }
 }

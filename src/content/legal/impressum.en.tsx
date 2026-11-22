@@ -83,13 +83,6 @@ export function ImpressumEn() {
         <Value>{o.contentResponsible}</Value>
       </p>
 
-      <h2>Hackathon project</h2>
-      <p>
-        {SITE.name} is a prototype built by a team from {SITE.project.team} at a hackathon run by {SITE.project.host}. The
-        sole operator of this website is {o.name}. {SITE.project.host} ran the hackathon but is not the operator of this
-        website. The service is free and may be changed or discontinued at any time.
-      </p>
-
       <h2>Independence</h2>
       <p>
         {SITE.name} is an independent service and has no connection with Deutsche Bahn AG or its subsidiaries. “DB” and

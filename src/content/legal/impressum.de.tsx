@@ -79,14 +79,6 @@ export function ImpressumDe() {
         <Value>{o.contentResponsible}</Value>
       </p>
 
-      <h2>Hackathon-Projekt</h2>
-      <p>
-        {SITE.name} ist ein Prototyp, der von einem Team aus {SITE.project.team} im Rahmen eines von {SITE.project.host}{" "}
-        veranstalteten Hackathons entwickelt wurde. Betreiber dieser Website ist ausschließlich {o.name}.{" "}
-        {SITE.project.host} hat den Hackathon veranstaltet, ist aber nicht Betreiber dieser Website. Das Angebot ist
-        kostenlos und kann jederzeit geändert oder eingestellt werden.
-      </p>
-
       <h2>Unabhängigkeit</h2>
       <p>
         {SITE.name} ist ein unabhängiges Angebot und steht in keiner Verbindung zur Deutschen Bahn AG oder ihren

@@ -104,7 +104,7 @@
 .hero {
   position: relative;
   overflow: clip;
-  padding: var(--space-6) 0 var(--space-7);
+  padding: var(--space-7) 0 var(--space-8);
   background: var(--surface);
 }
 
@@ -557,6 +557,15 @@
   margin: 0;
 }
 
+.site-footer-text .text-link {
+  color: var(--ink);
+}
+
+.site-footer-text .text-link:hover {
+  color: var(--ink);
+  text-decoration-thickness: 2px;
+}
+
 .site-footer-logo {
   display: inline-flex;
   align-items: center;
@@ -642,7 +651,7 @@
   .hero {
     display: flex;
     align-items: center;
-    min-height: 632px;
+    min-height: 760px;
     padding: 0 0 40px;
   }
 
