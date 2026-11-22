@@ -15,9 +15,9 @@
 
 ## The problem
 
-In 2025, only **60 %** of Deutsche Bahn's long-distance trains arrived on time. Four in ten were late, and in October almost every second one was ([DB](https://ibir.deutschebahn.com/2025/de/zusammengefasster-lagebericht/entwicklung-der-geschaeftsfelder/geschaeftsfeld-db-fernverkehr/entwicklung-im-berichtsjahr/), [Statista](https://de.statista.com/statistik/daten/studie/1404488/umfrage/puenktlichkeit-der-fernzuege-der-deutschen-bahn)). That puts Germany among the least punctual railways in Europe ([NPR](https://www.npr.org/2025/12/12/g-s1-100794/germany-train-rail-deutsche-bahn)).
+In 2025, only **60 %** of Deutsche Bahn's long-distance trains arrived on time. Four in ten were late, and in October almost every second one was ([DB](https://ibir.deutschebahn.com/2025/de/zusammengefasster-lagebericht/entwicklung-der-geschaeftsfelder/geschaeftsfeld-db-fernverkehr/entwicklung-im-berichtsjahr/), [Statista](https://de.statista.com/statistik/daten/studie/1404488/umfrage/puenktlichkeit-der-fernzuege-der-deutschen-bahn)).
 
-Your ICE arrives 70 minutes late. Annoying, but most people just shrug it off. Many don't even know they're entitled to money back, and those who do rarely bother to claim it.
+So picture it: your ICE rolls in 70 minutes late, you grab your bag and head home. That's usually where it ends. Many people don't even know they're entitled to money back, and those who do rarely bother to claim it.
 
 The rule itself is simple. Arrive **60 minutes** late and you get **25 %** of your fare back. Arrive **120 minutes** late and it's **50 %**. It's EU law, and Deutsche Bahn has to pay. Getting there is the hard part: a long form full of legal terms, train numbers and times to dig up, and you still don't know whether it's worth the effort. So most people just leave the money on the table.
 
@@ -51,7 +51,7 @@ She snaps her ticket, confirms the details and taps "120 minutes or more". BahnR
 
 ## Under the hood
 
-| | |
+| Part | How it works |
 | --- | --- |
 | **Reading the ticket** | Claude by Anthropic reads the photo and returns structured journey data. The image is never stored. |
 | **Finding the delay** | An optional lookup in the bahnhoftafel.de delay archive: train number and date in, recorded arrival at your station out. |
@@ -63,7 +63,15 @@ She snaps her ticket, confirms the details and taps "120 minutes or more". BahnR
 
 ## What's next
 
-Look up the delay on its own as soon as the ticket is read, so you don't even have to tap. Remind you when one of your trips was late. Add more rail operators across Europe, since the regulation applies in every EU country.
+**More trains, more countries.** The EU regulation covers every rail operator in the EU, from FlixTrain to ÖBB, SNCF and Trenitalia, so the same flow works for all of them. Countries with their own passenger rights, like Switzerland or the UK, can follow.
+
+**A smoother flow.** Look up the delay on its own as soon as the ticket is read, so you don't even have to tap. Remind you when one of your trips was late.
+
+**Room to make money.** BahnRefund is free today, and there are several clear ways to earn from it later:
+
+- **A full-service option.** We send the claim in our name, handle all the back and forth with Deutsche Bahn, and keep a small share of the money we get back. The do-it-yourself path stays free for anyone who wants it.
+- **A growing user list.** Every claim request comes with an email address, and the list grows with every delay. With the users' consent, it becomes a direct channel for new features, the full-service option and partner offers.
+- **Partners.** Travel insurers, booking platforms and employers who reimburse business trips all care about delays, and the same engine can run inside their products.
 
 ## For developers
 
