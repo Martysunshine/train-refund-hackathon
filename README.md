@@ -15,6 +15,8 @@
 
 ## The problem
 
+In 2025, only **60 %** of Deutsche Bahn's long-distance trains arrived on time. Four in ten were late, and in October almost every second one was ([DB](https://ibir.deutschebahn.com/2025/de/zusammengefasster-lagebericht/entwicklung-der-geschaeftsfelder/geschaeftsfeld-db-fernverkehr/entwicklung-im-berichtsjahr/), [Statista](https://de.statista.com/statistik/daten/studie/1404488/umfrage/puenktlichkeit-der-fernzuege-der-deutschen-bahn)). That puts Germany among the least punctual railways in Europe ([NPR](https://www.npr.org/2025/12/12/g-s1-100794/germany-train-rail-deutsche-bahn)).
+
 Your ICE arrives 70 minutes late. Annoying, but most people just shrug it off. Many don't even know they're entitled to money back, and those who do rarely bother to claim it.
 
 The rule itself is simple. Arrive **60 minutes** late and you get **25 %** of your fare back. Arrive **120 minutes** late and it's **50 %**. It's EU law, and Deutsche Bahn has to pay. Getting there is the hard part: a long form full of legal terms, train numbers and times to dig up, and you still don't know whether it's worth the effort. So most people just leave the money on the table.
