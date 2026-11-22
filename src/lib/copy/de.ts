@@ -734,8 +734,8 @@ export const simple = {
   },
   result: {
     owed: "Dir stehen zu",
-    basis: (rate: number, fareCents: number, half: boolean, delay: string) =>
-      `${rate} % von ${half ? "der Hälfte von " : ""}${formatCents(fareCents)} bei ${delay} Verspätung`,
+    basis: (rate: number, baseCents: number, delay: string) => `${rate} % von ${formatCents(baseCents)} · ${delay} zu spät`,
+    halfNote: "Bei Hin- und Rückfahrt zählt die halbe Fahrkarte.",
     delayBand: { under60: "unter 60 Min.", "60to119": "60–119 Min.", "120plus": "120+ Min." },
     delayExact: (minutes: number) => `${minutes} Min.`,
     docLabel: "Vorschau deines Antrags an die DB. Den vollständigen Text bekommst du per E-Mail.",

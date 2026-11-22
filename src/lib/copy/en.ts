@@ -764,8 +764,8 @@ export const simple = {
   },
   result: {
     owed: "You’re owed",
-    basis: (rate: number, fareCents: number, half: boolean, delay: string) =>
-      `${rate} % of ${half ? "half of " : ""}${formatCentsEn(fareCents)} for a ${delay} delay`,
+    basis: (rate: number, baseCents: number, delay: string) => `${rate}% of ${formatCentsEn(baseCents)} · ${delay} late`,
+    halfNote: "On a return ticket, half the fare counts.",
     delayBand: { under60: "under 60 min", "60to119": "60–119 min", "120plus": "120+ min" },
     delayExact: (minutes: number) => `${minutes} min`,
     docLabel: "Preview of your claim to DB. You get the full text by email.",

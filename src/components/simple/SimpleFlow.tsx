@@ -786,6 +786,7 @@ export function SimpleFlow({ features, cta }: Props) {
 
       case "result": {
         if (result.kind !== "eligible_estimate") return null;
+        const half = result.fareBasis === "half_return";
         const delayText = draft.delay?.exact ? s.result.delayExact(draft.delay.minutes) : s.result.delayBand[band ?? "60to119"];
         const emailError = showErrors && !looksLikeEmail(email);
         return (
@@ -796,9 +797,11 @@ export function SimpleFlow({ features, cta }: Props) {
               <h2 className="sf-amount" tabIndex={-1} id={`${uid}-title`} data-testid="amount">
                 {t.fmt.money(result.estimatedCents)}
               </h2>
+              {/* The halving is done for the passenger: they see the base the share is taken from. */}
               <p className="sf-amount-basis">
-                {s.result.basis(result.ratePercent, result.fareCents, result.fareBasis === "half_return", delayText)}
+                {s.result.basis(result.ratePercent, half ? Math.round(result.fareCents / 2) : result.fareCents, delayText)}
               </p>
+              {half ? <p className="sf-amount-note">{s.result.halfNote}</p> : null}
             </div>
             <DocPreview amountCents={result.estimatedCents} fareCents={result.fareCents} journeyDate={draft.journeyDate} route={route} />
             <p className="sf-lock">

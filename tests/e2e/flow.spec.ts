@@ -86,7 +86,8 @@ test("by hand: amounts per delay band, the result, and the claim email", async (
 
   await delayToResult(page, "60to119");
   await expect(page.getByTestId("amount")).toHaveText("20,00 €");
-  await expect(screen(page)).toContainText("25 % von 80,00 € bei 60–119 Min. Verspätung");
+  await expect(screen(page)).toContainText("25 % von 80,00 € · 60–119 Min. zu spät");
+  await expect(screen(page)).not.toContainText("halbe Fahrkarte");
   await expect(screen(page).getByRole("img", { name: /Vorschau deines Antrags/ })).toBeVisible();
   await expect(page.locator(".sf-confetti")).toHaveAttribute("aria-hidden", "true");
 
@@ -142,7 +143,8 @@ test("a return ticket is calculated on half the price", async ({ page }) => {
   await enterByHand(page, { ticket: "return", fare: "120,00" });
   await delayToResult(page, "120plus");
   await expect(page.getByTestId("amount")).toHaveText("30,00 €");
-  await expect(screen(page)).toContainText("50 % von der Hälfte von 120,00 €");
+  await expect(screen(page)).toContainText("50 % von 60,00 € · 120+ Min. zu spät");
+  await expect(screen(page)).toContainText("Bei Hin- und Rückfahrt zählt die halbe Fahrkarte.");
 });
 
 test("under 60 minutes ends with 0 € and no claim email", async ({ page }) => {
@@ -224,7 +226,7 @@ test("photo: a delay shown in the picture is chosen already", async ({ page }) =
   await page.getByTestId("delay-next").click();
   await page.getByTestId("exclusions-next").click();
   await expect(page.getByTestId("amount")).toHaveText("40,00 €");
-  await expect(screen(page)).toContainText("125 Min. Verspätung");
+  await expect(screen(page)).toContainText("125 Min. zu spät");
 });
 
 test("photo: a missing fare is asked for after the check screen", async ({ page }) => {
