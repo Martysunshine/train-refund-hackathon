@@ -154,7 +154,7 @@
   font-size: 1.0625rem;
 }
 
-/* Train render: the green source render is turned into the brand red with a filter. */
+/* Train render: white ICE-like livery with a red band (recoloured from the green source render). */
 .hero-train {
   position: relative;
   margin-inline: calc(var(--gutter) * -1);
@@ -176,7 +176,6 @@
 }
 
 .hero-train-img {
-  filter: hue-rotate(208deg) saturate(340%) brightness(135%) contrast(115%);
   /* The render ends in a cut-off carriage on the left; fade it into the white. */
   -webkit-mask-image: linear-gradient(to right, transparent 0, transparent 12%, #000 52%);
   mask-image: linear-gradient(to right, transparent 0, transparent 12%, #000 52%);

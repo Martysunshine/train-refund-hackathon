@@ -2,6 +2,7 @@
  * Generated brand imagery (Higgsfield renders, optimised to AVIF and WebP).
  * Files live in public/brand with a content hash in the name, so they can be cached forever.
  * Regenerate the files and this manifest together; do not edit by hand.
+ * The hero is the green render recoloured to a white ICE-like livery with scripts/ice-livery.py.
  */
 export interface ResponsiveImage {
   /** Intrinsic aspect ratio, width / height. */
@@ -16,9 +17,9 @@ export interface ResponsiveImage {
 export const heroTrain: ResponsiveImage = {
   width: 1440,
   height: 726,
-  avifSrcSet: "/brand/hero-480.276dc0d9.avif 480w, /brand/hero-720.4c41e5a6.avif 720w, /brand/hero-1080.0c286b23.avif 1080w, /brand/hero-1440.30e5945c.avif 1440w",
-  webpSrcSet: "/brand/hero-480.590b24cd.webp 480w, /brand/hero-720.a7192e0a.webp 720w, /brand/hero-1080.6c4ea22f.webp 1080w",
-  fallback: "/brand/hero-720.a7192e0a.webp",
+  avifSrcSet: "/brand/hero-480.b665d0ce.avif 480w, /brand/hero-720.456b6c45.avif 720w, /brand/hero-1080.d85d72ba.avif 1080w, /brand/hero-1440.eea3c5a7.avif 1440w",
+  webpSrcSet: "/brand/hero-480.0d94c3a1.webp 480w, /brand/hero-720.cbfb5d71.webp 720w, /brand/hero-1080.6bf51f4e.webp 1080w",
+  fallback: "/brand/hero-720.cbfb5d71.webp",
 };
 
 export const trainSide: ResponsiveImage = {
