@@ -999,6 +999,13 @@
   text-wrap: balance;
 }
 
+/* Phones: 2 px larger; the desktop column keeps the original size. */
+@media (max-width: 767px) {
+  .sf-send-title {
+    font-size: calc(var(--text-md) + 2px);
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* Outcome and sent                                                    */
 /* ------------------------------------------------------------------ */
